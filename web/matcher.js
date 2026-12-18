@@ -753,6 +753,9 @@ export function rankQuestions(programs, answers, lookup, proportional, results, 
  * Returns [] when the person already asked for utility help (or "staying",
  * which includes it), so nothing is listed twice.
  */
+// Help for bills already overdue: nothing a new tenant needs yet.
+const BEHIND_ON_BILLS = /shut-?off|disconnect|delinquen|arrear|payment arrangement|past[- ]due|crisis/i;
+
 export function moveInPrograms(programs, answers, lookup, proportional, mainResults = [], options = {}) {
   const help = answers.help || [];
   if (!help.includes('rental') || help.includes('utility') || help.includes('staying')) return [];
@@ -761,7 +764,7 @@ export function moveInPrograms(programs, answers, lookup, proportional, mainResu
   return screenAll(programs, tenantAnswers(answers), lookup, proportional, options).results.filter((r) =>
     !shown.has(r.program.program_id) &&
     HELP_PATTERNS.utility.test(r.program.category || '') &&
-    (inCrisis || !(r.open || []).includes('crisis')));
+    (inCrisis || (!(r.open || []).includes('crisis') && !BEHIND_ON_BILLS.test(r.program.program_name || ''))));
 }
 
 /** The same person, asked as a new tenant who needs help with a utility bill. */

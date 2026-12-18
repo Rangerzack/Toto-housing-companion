@@ -14,6 +14,7 @@ const market = [
   prog('RENT', 'Housing - rental assistance'),
   prog('LIHEAP', 'Utility - energy assistance', { utility_required: 'Yes' }),
   prog('SHUTOFF', 'Utility - energy assistance', { crisis_required: 'Yes - shutoff notice required' }),
+  prog('City Water - delinquency and shutoff', 'Utility - water'),
 ];
 const renter = { state: 'OR', counties: ['Jackson'], help: ['rental'], householdSize: 2, income: 28000, circumstances: {} };
 const ids = (rs) => rs.map((r) => r.program.program_id);
@@ -30,7 +31,7 @@ Deno.test('a renter also sees utility help for when they move in', () => {
 Deno.test('shutoff help shows only for someone in a crisis', () => {
   const crisis = { ...renter, circumstances: { crisis: true } };
   const main = screenAll(market, crisis, lookup, new Set(), { today }).results;
-  assertEquals(ids(moveInPrograms(market, crisis, lookup, new Set(), main, { today })).sort(), ['LIHEAP', 'SHUTOFF']);
+  assertEquals(ids(moveInPrograms(market, crisis, lookup, new Set(), main, { today })).sort(), ['City Water - delinquency and shutoff', 'LIHEAP', 'SHUTOFF']);
 });
 
 Deno.test('nothing extra when utility help was already asked for', () => {
