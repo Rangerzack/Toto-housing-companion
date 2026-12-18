@@ -7,6 +7,7 @@ import {
   answersToProfile,
 } from '../profile.js?v=__BUILD__';
 import { $, el, renderField, renderAccountNav, setMessage, busy } from '../account-ui.js?v=__BUILD__';
+import { renderReleaseSection } from '../signature.js?v=__BUILD__';
 
 // The redirect is a courtesy, not the security boundary — RLS is. See the note
 // on requireAuth in auth.js.
@@ -51,6 +52,10 @@ async function start() {
 
   render();
   offerScreenerImport();
+  // Separate from the profile fields: it is signed, not saved, and it never
+  // counts towards completion.
+  const defaultName = [saved.first_name, saved.last_name].filter(Boolean).join(' ');
+  renderReleaseSection($('#release'), { defaultName }).catch(() => {});
 
   if (new URLSearchParams(location.search).get('welcome')) {
     setMessage(

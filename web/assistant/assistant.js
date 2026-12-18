@@ -6,6 +6,7 @@
 import { requireAuth, signOut, currentUser, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
+import { intake, loadRelease, localDate, renderReleaseForm, RELEASE_TITLE } from '../signature.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) throw new Error('redirecting to sign in');
 
@@ -152,6 +153,7 @@ function renderReview(prep) {
       status.textContent = channel === 'email' ? `Sent to ${user.email}.` : channel === 'save' ? 'Saved to your Annum account.' : '';
     } catch (e) { status.textContent = e.message; }
   };
+  const signHost = el('div', { class: 'review__sign' });
   const actions = el('div', { class: 'review__actions', hidden: true }, [
     el('button', { type: 'button', class: 'btn btn--ghost', text: 'Download PDF', onclick: deliver('download') }),
     el('button', { type: 'button', class: 'btn btn--ghost', text: `Email to ${user.email}`, onclick: deliver('email') }),
@@ -171,6 +173,7 @@ function renderReview(prep) {
         approveBtn.hidden = true;
         actions.hidden = false;
         status.textContent = 'Approved. Choose how you want it.';
+        if (p.route === 'form') renderSignStep(signHost, prep, status);
       } catch (e) { approveBtn.disabled = false; status.textContent = e.message; }
     },
   });
@@ -187,9 +190,38 @@ function renderReview(prep) {
     p.blanks.length ? el('p', { text: `Left blank for you to fill in: ${p.blanks.join(', ')}.` }) : null,
     p.documents.length ? el('div', {}, [el('h3', { text: 'Documents to bring' }), el('ul', {}, p.documents.map((d) => el('li', { text: d })))]) : null,
     el('p', { text: `If you email it, it goes only to ${user.email}.` }),
-    approveBtn, actions, status,
+    approveBtn, signHost, actions, status,
   ]));
   host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// --- Signing ---------------------------------------------------------------
+// A filled form can be signed with the person's signature on file. If they
+// haven't signed the ROI and E-signature release yet, it appears here first.
+// Signing is optional: they can still download it and sign by hand.
+async function renderSignStep(host, prep, status) {
+  const p = prep.preview;
+  const signBtn = el('button', { type: 'button', class: 'btn btn--primary', text: 'Sign with my signature on file' });
+  signBtn.addEventListener('click', async () => {
+    signBtn.disabled = true;
+    try {
+      await intake('sign', { application_id: prep.application_id, idempotency_key: crypto.randomUUID(), local_date: localDate() });
+      host.replaceChildren(el('p', { class: 'review__signed', text: 'Signed. Download, email or save the signed copy below.' }));
+    } catch (e) { signBtn.disabled = false; status.textContent = e.message; }
+  });
+  const showSign = () => host.replaceChildren(el('div', {}, [
+    el('p', { text: 'This form needs your signature. Toto will put your signature, printed name and today’s date where the form asks for them.' }),
+    signBtn,
+  ]));
+  const release = await loadRelease().catch(() => null);
+  if (release?.active) { showSign(); return; }
+  const formHost = el('div', {});
+  host.replaceChildren(el('div', {}, [
+    el('p', { text: `Before Toto can sign forms for you, sign your ${RELEASE_TITLE} once. It is saved on your profile.` }),
+    formHost,
+  ]));
+  const defaultName = [p.fields['First name'], p.fields['Last name']].filter(Boolean).join(' ');
+  renderReleaseForm(formHost, { defaultName, onSigned: showSign });
 }
 
 // --- Chat ------------------------------------------------------------------

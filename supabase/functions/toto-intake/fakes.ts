@@ -1,5 +1,5 @@
 // In-memory Store/Files/EmailSender for tests.
-import type { Action, Application, Deps, EmailSender, Files, Store } from './intake.ts';
+import type { Action, Application, Deps, EmailSender, Files, Release, Store } from './intake.ts';
 import type { FieldMapRow } from './fill.ts';
 import type { Profile } from './values.ts';
 
@@ -7,6 +7,7 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
   const apps = new Map<string, Application>();
   const actions: Action[] = [];
   const files = new Map<string, Uint8Array>();
+  const releases = new Map<string, Release>();
   const sent: { to: string; key: string }[] = [];
   const providerKeys = new Set<string>();
   let failNextActionUpdate = false;
@@ -23,7 +24,7 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
         : null,
     ),
     getDelivery: (id) => Promise.resolve(
-      id === 'EAP-PH-01' ? { route: 'form' as const, form_file: 'eap.pdf', link_url: null }
+      id === 'EAP-PH-01' ? { route: 'form' as const, form_file: 'mn-energy-programs-application-2025-26.pdf', link_url: null }
         : id === 'LINK-1' ? { route: 'link' as const, form_file: null, link_url: 'https://apply.example/start' }
         : id === 'REF-1' ? { route: 'referral' as const, form_file: null, link_url: null }
         : null,
@@ -61,6 +62,9 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
       Object.assign(a, patch);
       return Promise.resolve();
     },
+    getRelease: (u) => Promise.resolve(releases.has(u) ? { ...releases.get(u)! } : null),
+    saveRelease: (row) => { releases.set(row.user_id, { ...row }); return Promise.resolve(); },
+    revokeRelease: (u, at) => { const r = releases.get(u); if (r) r.revoked_at = at; return Promise.resolve(); },
   };
   const fileStore: Files = {
     put: (p, pdf) => { files.set(p, pdf); return Promise.resolve(); },
@@ -78,5 +82,5 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
     store, files: fileStore, email,
     formPdf: () => Promise.resolve(opts.formPdf ?? new Uint8Array()),
   };
-  return { deps, apps, actions, files, sent, providerCalls: () => providerKeys, failNextActionUpdate: () => { failNextActionUpdate = true; } };
+  return { deps, apps, actions, files, releases, sent, providerCalls: () => providerKeys, failNextActionUpdate: () => { failNextActionUpdate = true; } };
 }

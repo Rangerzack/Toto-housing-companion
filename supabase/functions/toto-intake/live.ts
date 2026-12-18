@@ -1,6 +1,6 @@
 // Production wiring for intake: PostgREST, Storage, Resend.
 import { eq, serviceRest, type Rest } from '../_shared/rest.ts';
-import type { Action, Application, Deps, EmailSender, Program, Store } from './intake.ts';
+import type { Action, Application, Deps, EmailSender, Program, Release, Store } from './intake.ts';
 import type { FieldMapRow } from './fill.ts';
 import type { Profile } from './values.ts';
 
@@ -45,6 +45,15 @@ export function liveStore(rest: Rest): Store {
     updateAction(id, patch) {
       return rest.update('application_actions', `id=${eq(id)}`, { ...patch, updated_at: new Date().toISOString() });
     },
+    async getRelease(userId) {
+      return (await rest.select<Release>('signature_releases', `user_id=${eq(userId)}&limit=1`))[0] ?? null;
+    },
+    async saveRelease(row) {
+      await rest.insert('signature_releases', row, { onConflict: 'user_id' });
+    },
+    revokeRelease(userId, at) {
+      return rest.update('signature_releases', `user_id=${eq(userId)}`, { revoked_at: at });
+    },
   };
 }
 
@@ -75,7 +84,7 @@ export function liveDeps(): Deps {
   return {
     store: liveStore(rest),
     files: {
-      put: (p, pdf) => rest.storagePut('applications', p, pdf, 'application/pdf'),
+      put: (p, data) => rest.storagePut('applications', p, data, p.endsWith('.png') ? 'image/png' : 'application/pdf'),
       get: (p) => rest.storageGet('applications', p),
       signedUrl: (p) => rest.storageSign('applications', p, 600),
     },
