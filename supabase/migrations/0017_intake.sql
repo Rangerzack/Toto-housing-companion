@@ -21,23 +21,33 @@
 begin;
 
 -- ---------------------------------------------------------------------------
--- Form audit (scripts/audit_forms.py fills these)
+-- Why nothing here references programs or forms
 -- ---------------------------------------------------------------------------
-alter table forms add column if not exists form_kind text not null default 'unknown';
-alter table forms drop constraint if exists forms_form_kind_check;
-alter table forms add constraint forms_form_kind_check
-    check (form_kind in ('fillable_pdf', 'flat_pdf', 'web_application', 'unknown'));
-alter table forms add column if not exists field_count integer;
-alter table forms add column if not exists audited_at timestamptz;
+-- scripts/load_data.py replaces a state's catalogue by deleting its programs
+-- (cascading to forms) and inserting them again, so forms.form_id changes on
+-- every load and any row with an ON DELETE CASCADE reference to programs is
+-- wiped. Someone's application must survive a data refresh, and so must the
+-- hand-written field maps. These tables therefore key on stable values: the
+-- program_id text, the form URL, and the mirrored form's file name.
 
--- Which PDF field takes which profile value. A field whose profile_field is
--- null is known and deliberately left for the person (signatures, SSNs).
+-- Form audit (scripts/audit_forms.py), one row per form URL.
+create table if not exists form_audit (
+    form_url    text primary key,
+    form_kind   text not null default 'unknown'
+                check (form_kind in ('fillable_pdf', 'flat_pdf', 'web_application', 'unknown')),
+    field_count integer,
+    audited_at  timestamptz not null default now()
+);
+
+-- Which PDF field takes which profile value, per mirrored form file in
+-- web/forms/. A null profile_field marks a field deliberately left for the
+-- person (signatures, SSNs, account numbers).
 create table if not exists form_field_map (
-    form_id       bigint not null references forms(form_id) on delete cascade,
-    pdf_field     text   not null,
+    form_file     text not null,
+    pdf_field     text not null,
     profile_field text,
     transform     text,
-    primary key (form_id, pdf_field)
+    primary key (form_file, pdf_field)
 );
 
 -- ---------------------------------------------------------------------------
@@ -47,12 +57,17 @@ create table if not exists form_field_map (
 -- (a partner inbox), form (fillable PDF we can fill), link (the program's own
 -- online application), packet (a PDF of everything we know plus the
 -- documents to bring). direct and referral are reserved for a later phase.
+-- A program with no row here gets a packet.
 create table if not exists program_delivery (
-    program_id text primary key references programs(program_id) on delete cascade,
+    program_id text primary key,
     route      text not null default 'packet'
                check (route in ('direct', 'referral', 'form', 'link', 'packet')),
-    form_id    bigint references forms(form_id) on delete set null,
-    connection jsonb
+    form_file  text,
+    link_url   text,
+    connection jsonb,
+    constraint delivery_route_has_target check (
+        (route <> 'form' or form_file is not null) and (route <> 'link' or link_url is not null)
+    )
 );
 
 -- ---------------------------------------------------------------------------
@@ -61,7 +76,10 @@ create table if not exists program_delivery (
 create table if not exists applications (
     id                 uuid primary key default gen_random_uuid(),
     user_id            uuid not null references auth.users(id) on delete cascade,
-    program_id         text not null references programs(program_id) on delete cascade,
+    -- No foreign key: see above. program_name is kept for when the program
+    -- leaves the catalogue.
+    program_id         text not null,
+    program_name       text not null,
     route              text not null
                        check (route in ('direct', 'referral', 'form', 'link', 'packet')),
     status             text not null default 'draft'
@@ -115,6 +133,7 @@ create index if not exists idx_assistant_messages_user on assistant_messages (us
 -- ---------------------------------------------------------------------------
 -- Row-level security
 -- ---------------------------------------------------------------------------
+alter table form_audit          enable row level security;
 alter table form_field_map      enable row level security;
 alter table program_delivery    enable row level security;
 alter table applications        enable row level security;
@@ -122,8 +141,10 @@ alter table application_actions enable row level security;
 alter table profile_consent     enable row level security;
 alter table assistant_messages  enable row level security;
 
+drop policy if exists "Public read access" on form_audit;
 drop policy if exists "Public read access" on form_field_map;
 drop policy if exists "Public read access" on program_delivery;
+create policy "Public read access" on form_audit       for select using (true);
 create policy "Public read access" on form_field_map   for select using (true);
 create policy "Public read access" on program_delivery for select using (true);
 

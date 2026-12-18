@@ -1,0 +1,27 @@
+{
+  "form_file": "mn-energy-programs-application-2025-26.pdf",
+  "programs": ["EAP-PH-01", "EAP-CRISIS-02", "EAP-ERR-03"],
+  "note": "Profile values Toto may prefill. Fields listed under leave_blank are deliberately never filled: the person writes them on the printed form or the agency collects them.",
+  "fields": {
+    "PrimaryFirstName": "first_name",
+    "PrimaryLastName": "last_name",
+    "Primary Phone": "phone",
+    "Email Address": "email",
+    "Home Address County": "county",
+    "How many people live in your home": "household_size",
+    "RentAmount": "current_rent",
+    "Pay Rent": "is_renting:/Yes",
+    "Pay Mortgage": "is_homeowner:/Yes",
+    "Rent home": "is_renting:/Yes|/No",
+    "Homeowner": "is_homeowner:/Yes|/No",
+    "Veteran 1": "is_veteran:Y|N",
+    "Disabled 1": "has_disability:Y|N",
+    "Contact Preference": "prefers_email:/Email|/US Mail"
+  },
+  "leave_blank": [
+    "PrimarySSN", "Member 2 SSN", "Member 3 SSN", "Member 4 SSN", "Member 5 SSN",
+    "MainHeatAcctNo", "OtherHeatAcctNo", "SolarAcctNo",
+    "Primary DOB", "DOB Member 1", "DOB Member 2", "DOB Member 3", "DOB Member 4", "DOB Member 5",
+    "PrintName", "TodaysDate"
+  ]
+}

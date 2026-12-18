@@ -3,9 +3,9 @@
 \set ON_ERROR_STOP on
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
 insert into programs (program_id, program_name) values ('EAP-TEST', 'Energy Assistance');
-insert into applications (id, user_id, program_id, route, preview, preview_hash) values
-  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'EAP-TEST', 'packet', '{}', 'h'),
-  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'EAP-TEST', 'packet', '{}', 'h');
+insert into applications (id, user_id, program_id, program_name, route, preview, preview_hash) values
+  ('10000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'EAP-TEST', 'EA', 'packet', '{}', 'h'),
+  ('10000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'EAP-TEST', 'EA', 'packet', '{}', 'h');
 insert into application_actions (application_id, action, idempotency_key) values
   ('10000000-0000-0000-0000-00000000000b', 'email', 'key-b-0001');
 insert into storage.objects (bucket_id, name) values
@@ -23,6 +23,13 @@ do $$ begin
   begin update applications set status = 'approved' where id = '10000000-0000-0000-0000-00000000000a';
         raise exception 'FAIL: approval without a hash accepted';
   exception when check_violation then null; end;
+  begin insert into program_delivery (program_id, route) values ('EAP-TEST', 'form');
+        raise exception 'FAIL: form route without a form file accepted';
+  exception when check_violation then null; end;
+  -- A catalogue reload must not take anyone's application with it.
+  delete from programs where program_id = 'EAP-TEST';
+  if (select count(*) from applications) <> 2 then raise exception 'FAIL: reload deleted applications'; end if;
+  insert into programs (program_id, program_name) values ('EAP-TEST', 'Energy Assistance');
   if (select public from storage.buckets where id = 'applications') then
     raise exception 'FAIL: applications bucket is public'; end if;
 end $$;
@@ -35,8 +42,8 @@ do $$ begin
   if exists (select 1 from applications where user_id <> auth.uid()) then raise exception 'FAIL: A sees B'; end if;
   if (select count(*) from application_actions) <> 0 then raise exception 'FAIL: A sees B actions'; end if;
   if (select count(*) from storage.objects) <> 1 then raise exception 'FAIL: A sees B files'; end if;
-  begin insert into applications (user_id, program_id, route, preview, preview_hash)
-        values (auth.uid(), 'EAP-TEST', 'packet', '{}', 'h');
+  begin insert into applications (user_id, program_id, program_name, route, preview, preview_hash)
+        values (auth.uid(), 'EAP-TEST', 'EA', 'packet', '{}', 'h');
         raise exception 'FAIL: client inserted an application directly';
   exception when insufficient_privilege then null; end;
   begin insert into storage.objects (bucket_id, name) values ('applications', '00000000-0000-0000-0000-00000000000a/z.pdf');
