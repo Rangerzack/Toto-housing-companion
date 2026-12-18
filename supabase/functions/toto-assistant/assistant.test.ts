@@ -169,3 +169,24 @@ Deno.test('a Sonnet or Opus override keeps the refusal fallback', async () => {
   assertEquals(h.requests[0].fallbacks, 'default');
   assertEquals(h.requests[0].betas, ['server-side-fallback-2026-07-01']);
 });
+
+Deno.test('a program with a fillable-form or online route counts as having a form', async () => {
+  const base = { category: 'Utility energy', program_counties: [{ county: 'Stearns', state_code: 'MN' }],
+    eligibility: { utility_required: 'Yes' }, verification: { confidence: 'High' }, forms: [{ has_real_form: false }] };
+  const programs = [
+    { ...base, program_id: 'EAP', program_name: 'EAP' },
+    { ...base, program_id: 'WEB', program_name: 'Web' },
+    { ...base, program_id: 'PACKET', program_name: 'Packet' },
+  ];
+  const out = await screen({ state: 'MN', preferred_counties: ['Stearns'], support_needs: [], has_utility_account: true }, 'utility', {
+    catalogue: () => Promise.resolve({ programs, proportionalStandards: new Set() }), limits: () => Promise.resolve(new Map()),
+    routes: () => Promise.resolve(new Map([['EAP', 'form'], ['WEB', 'link'], ['PACKET', 'packet']])),
+  });
+  assert('results' in out);
+  const by = Object.fromEntries(out.results.map((r) => [r.program_id, r]));
+  assertEquals([by.EAP.has_form, by.WEB.has_form, by.PACKET.has_form], [true, true, false]);
+});
+
+Deno.test('the prompt asks for plain text, since the chat does not render Markdown', () => {
+  assert(SYSTEM_PROMPT.includes('plain text only'));
+});
