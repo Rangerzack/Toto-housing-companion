@@ -82,10 +82,20 @@ const nonEmpty = (row: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(row ?? {}).filter(([k, v]) =>
     v != null && v !== '' && !(Array.isArray(v) && !v.length) && !['user_id', 'created_at', 'updated_at'].includes(k)));
 
+// Saved form answers (addresses, landlord) only matter to forms, which the
+// intake function fills itself: the model sees which ones are saved, never
+// their values, so it doesn't re-ask them and they never enter a prompt.
+function forModel(row: Record<string, unknown>) {
+  const { form_answers, ...rest } = row ?? {};
+  const out = nonEmpty(rest);
+  const saved = form_answers && typeof form_answers === 'object' ? Object.keys(form_answers) : [];
+  return saved.length ? { ...out, saved_form_answers: saved } : out;
+}
+
 export async function runTool(name: string, input: any, deps: ToolDeps): Promise<ToolOutcome> {
   switch (name) {
     case 'get_profile':
-      return { content: JSON.stringify(nonEmpty(await deps.getProfile())) };
+      return { content: JSON.stringify(forModel(await deps.getProfile())) };
     case 'update_profile': {
       const fields = input?.fields;
       if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
@@ -94,7 +104,7 @@ export async function runTool(name: string, input: any, deps: ToolDeps): Promise
       const refused = Object.keys(fields).filter((k) => !(WRITABLE_PROFILE_FIELDS as readonly string[]).includes(k));
       if (refused.length) return { content: `Not allowed: ${refused.join(', ')}`, isError: true };
       try {
-        return { content: JSON.stringify(nonEmpty(await deps.updateProfile(redactDeep(fields)))) };
+        return { content: JSON.stringify(forModel(await deps.updateProfile(redactDeep(fields)))) };
       } catch {
         return { content: 'The profile rejected one of those values. Check the allowed values and try again.', isError: true };
       }

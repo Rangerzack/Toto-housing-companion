@@ -54,6 +54,9 @@ export function liveStore(rest: Rest): Store {
     revokeRelease(userId, at) {
       return rest.update('signature_releases', `user_id=${eq(userId)}`, { revoked_at: at });
     },
+    async saveFormAnswers(userId, answers) {
+      await rest.insert('profiles', { user_id: userId, form_answers: answers }, { onConflict: 'user_id' });
+    },
   };
 }
 

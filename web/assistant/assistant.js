@@ -7,6 +7,7 @@ import { requireAuth, signOut, currentUser, getAccessToken, authedFetch } from '
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { intake, loadRelease, localDate, renderReleaseForm, RELEASE_TITLE } from '../signature.js?v=__BUILD__';
+import { ANSWER_FIELDS } from '../form-answers.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) throw new Error('redirecting to sign in');
 
@@ -187,12 +188,42 @@ function renderReview(prep) {
     el('p', { text: kind }),
     p.link ? el('p', {}, [el('a', { href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Online application' })]) : null,
     el('dl', {}, Object.entries(p.fields).flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])),
-    p.blanks.length ? el('p', { text: `Left blank for you to fill in: ${p.blanks.join(', ')}.` }) : null,
+    p.ask?.length ? renderAsk(prep, status) : null,
+    p.blanks.length ? el('p', { text: `Left blank for you to fill in by hand: ${p.blanks.join(', ')}.` }) : null,
     p.documents.length ? el('div', {}, [el('h3', { text: 'Documents to bring' }), el('ul', {}, p.documents.map((d) => el('li', { text: d })))]) : null,
     el('p', { text: `If you email it, it goes only to ${user.email}.` }),
     approveBtn, signHost, actions, status,
   ]));
   host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// --- Questions the form needs ----------------------------------------------
+// Answers typed here are saved to the profile (toto-intake/answers) and the
+// form is prepared again with them, so this form and every later one has them.
+function renderAsk(prep, status) {
+  const inputs = prep.preview.ask.map(({ key, label }) => {
+    const input = el('input', { type: 'text', id: `ask-${key}`, name: key, autocomplete: 'off', maxlength: String(ANSWER_FIELDS[key]?.max ?? 100) });
+    return { key, input, row: el('div', { class: 'field' }, [el('label', { for: `ask-${key}`, text: label }), input]) };
+  });
+  const btn = el('button', { type: 'submit', class: 'btn btn--ghost', text: 'Save and update the form' });
+  const form = el('form', { class: 'review__ask' }, [
+    el('h3', { text: 'A few more answers for this form' }),
+    el('p', { text: 'Optional. Whatever you fill in is saved to your profile, so the next form fills it in for you.' }),
+    ...inputs.map((i) => i.row),
+    btn,
+  ]);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const answers = Object.fromEntries(inputs.map(({ key, input }) => [key, input.value.trim()]).filter(([, v]) => v));
+    if (!Object.keys(answers).length) { status.textContent = 'Fill in at least one answer, or approve the form as it is.'; return; }
+    btn.disabled = true;
+    try {
+      const next = await callFunction('toto-intake/answers', { application_id: prep.application_id, answers });
+      renderReview(next);
+      $('#chat-review .form-message').textContent = 'Saved to your profile. The form below now includes those answers.';
+    } catch (e) { btn.disabled = false; status.textContent = e.message; }
+  });
+  return form;
 }
 
 // --- Signing ---------------------------------------------------------------

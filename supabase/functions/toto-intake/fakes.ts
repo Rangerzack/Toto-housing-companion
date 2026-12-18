@@ -34,6 +34,9 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
       { pdf_field: 'How many people live in your home', profile_field: 'household_size' },
       { pdf_field: 'Disabled 1', profile_field: 'has_disability:Y|N' },
       { pdf_field: 'PrimarySSN', profile_field: null },
+      { pdf_field: 'Home Address Street', profile_field: 'home_street' },
+      { pdf_field: 'Home Address City', profile_field: 'home_city' },
+      { pdf_field: 'Mailing Address City', profile_field: 'home_city' },
       { pdf_field: 'Sneaky SSN copy', profile_field: 'first_name' },
     ]),
     insertApplication: (a) => {
@@ -65,6 +68,11 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
     getRelease: (u) => Promise.resolve(releases.has(u) ? { ...releases.get(u)! } : null),
     saveRelease: (row) => { releases.set(row.user_id, { ...row }); return Promise.resolve(); },
     revokeRelease: (u, at) => { const r = releases.get(u); if (r) r.revoked_at = at; return Promise.resolve(); },
+    saveFormAnswers: (u, answers) => {
+      opts.profiles ??= {};
+      opts.profiles[u] = { ...(opts.profiles[u] ?? {}), form_answers: { ...answers } };
+      return Promise.resolve();
+    },
   };
   const fileStore: Files = {
     put: (p, pdf) => { files.set(p, pdf); return Promise.resolve(); },

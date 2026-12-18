@@ -12,7 +12,7 @@
 // Every call is scoped to the session user; an application that belongs to
 // someone else is indistinguishable from one that does not exist (404).
 import { HttpError, canonicalJson, sha256 } from '../_shared/http.ts';
-import { profileValues, VALUE_LABELS, type Profile } from './values.ts';
+import { ANSWER_FIELDS, cleanAnswers, profileValues, VALUE_LABELS, type Profile } from './values.ts';
 import { plan, fillForm, type FieldMapRow } from './fill.ts';
 import { buildPacket } from './packet.ts';
 import { RELEASE_TEXT, RELEASE_TITLE, RELEASE_VERSION, isPng, releasePdf, sha256Bytes, signForm, type SignatureInput } from './sign.ts';
@@ -81,6 +81,8 @@ export interface Preview {
   fields: Record<string, string>; // review-screen label -> value
   form_fill: Record<string, string>; // pdf field -> value (form route)
   blanks: string[];
+  /** Questions the form needs that the person can answer here and keep (ANSWER_FIELDS). */
+  ask?: { key: string; label: string }[];
   documents: string[];
   link: string | null;
   contact: { phone: string | null; website: string | null; how_to_apply: string | null };
@@ -102,6 +104,8 @@ export interface Store {
   /** Replaces any earlier release for the same person. */
   saveRelease(row: Release): Promise<void>;
   revokeRelease(userId: string, at: string): Promise<void>;
+  /** Replaces the profile's form_answers (creating the profile row if needed). */
+  saveFormAnswers(userId: string, answers: Record<string, string>): Promise<void>;
 }
 
 export interface Files {
@@ -152,8 +156,9 @@ export async function prepare(deps: Deps, user: { userId: string; email: string 
 
   let form_fill: Record<string, string> = {};
   let blanks: string[] = [];
+  let ask: string[] = [];
   if (delivery.route === 'form' && delivery.form_file) {
-    ({ fill: form_fill, blanks } = plan(await deps.store.getFieldMap(delivery.form_file), values));
+    ({ fill: form_fill, blanks, ask } = plan(await deps.store.getFieldMap(delivery.form_file), values));
   }
 
   const preview: Preview = {
@@ -164,6 +169,7 @@ export async function prepare(deps: Deps, user: { userId: string; email: string 
     fields,
     form_fill,
     blanks,
+    ask: ask.map((key) => ({ key, label: ANSWER_FIELDS[key].label })),
     documents: splitDocuments(program.required_documents),
     link: delivery.route === 'link' ? delivery.link_url : null,
     contact: { phone: program.phone ?? null, website: program.source_url ?? null, how_to_apply: program.application_method ?? null },
@@ -174,6 +180,34 @@ export async function prepare(deps: Deps, user: { userId: string; email: string 
     route: delivery.route, status: 'draft', preview, preview_hash,
   });
   return { application_id: app.id, route: delivery.route, preview, preview_hash };
+}
+
+/**
+ * The person typed answers on a draft's review screen. They are saved to the
+ * profile (form_answers) so no later form asks again, and the draft is
+ * prepared afresh with them filled in. An empty answer removes a saved one.
+ */
+export async function saveAnswers(
+  deps: Deps,
+  user: { userId: string; email: string | null },
+  body: { application_id?: unknown; answers?: unknown },
+) {
+  const answers = cleanAnswers(body.answers);
+  if (!answers || !Object.keys(answers).length) throw new HttpError(400, 'Those answers could not be saved. Check them and try again.');
+  const app = await deps.store.getOwnApplication(user.userId, String(body.application_id ?? ''));
+  if (!app) throw new HttpError(404, 'No such application.');
+  if (app.status !== 'draft') throw new HttpError(409, 'This application was already approved.');
+  const profile = (await deps.store.getProfile(user.userId)) ?? {};
+  const saved: Record<string, string> = {};
+  for (const [k, v] of Object.entries(profile.form_answers ?? {})) {
+    if (ANSWER_FIELDS[k] && typeof v === 'string' && v) saved[k] = v;
+  }
+  for (const [k, v] of Object.entries(answers)) {
+    if (v == null) delete saved[k];
+    else saved[k] = v;
+  }
+  await deps.store.saveFormAnswers(user.userId, saved);
+  return await prepare(deps, user, app.program_id);
 }
 
 async function render(deps: Deps, preview: Preview): Promise<Uint8Array> {

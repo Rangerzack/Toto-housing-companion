@@ -175,6 +175,14 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   the unsigned copy. The wording lives in `web/release-text.js`; changing it
   means bumping `RELEASE_VERSION` (everyone re-signs). Draft wording — needs
   legal review before real applicants.
+- **Saved form answers** (`0019_form_answers.sql`, zack 2026-12-18: "every doc
+  filled out should be saved to the profile and any info inputted saved for the
+  next one"): a form's non-sensitive blanks that map to an `ANSWER_FIELDS` key
+  (`web/form-answers.js`: address, mailing, landlord, utility companies) are
+  asked on the review screen; `toto-intake/answers` saves them to
+  `profiles.form_answers` and re-prepares the draft. They never count toward
+  completion and the model sees only which keys are saved, not values. The
+  profile shows them (editable) plus "Your documents" (every approved form).
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,

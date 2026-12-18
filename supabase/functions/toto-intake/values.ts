@@ -15,6 +15,30 @@ export interface Profile {
   is_veteran?: boolean | null;
   has_disability?: boolean | null;
   annual_income?: number | string | null;
+  /** Answers typed on a form's review screen, kept for the next form. Keys: ANSWER_FIELDS. */
+  form_answers?: Record<string, unknown> | null;
+}
+
+// The catalog of answers a form may keep (labels and length limits) lives in
+// web/form-answers.js, so the profile page and the function agree on it.
+import { ANSWER_FIELDS as CATALOG } from '../../../web/form-answers.js';
+export const ANSWER_FIELDS: Record<string, { label: string; max: number }> = CATALOG;
+
+/** Cleans typed answers: known keys only, trimmed, length-capped. Empty means "remove". */
+export function cleanAnswers(input: unknown): Record<string, string | null> | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const out: Record<string, string | null> = {};
+  for (const [k, v] of Object.entries(input as Record<string, unknown>)) {
+    const spec = ANSWER_FIELDS[k];
+    if (!spec) return null;
+    if (v == null) { out[k] = null; continue; }
+    if (typeof v !== 'string') return null;
+    // deno-lint-ignore no-control-regex
+    const t = v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (t.length > spec.max) return null;
+    out[k] = t === '' ? null : t;
+  }
+  return out;
 }
 
 export type Values = Record<string, string | boolean | null>;
@@ -36,7 +60,18 @@ export function profileValues(profile: Profile, email: string | null): Values {
     is_veteran: p.is_veteran ?? null,
     has_disability: p.has_disability ?? null,
     prefers_email: p.contact_preference == null ? null : p.contact_preference === 'email',
+    ...savedAnswers(p.form_answers),
   };
+}
+
+function savedAnswers(raw: unknown): Values {
+  const out: Values = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const key of Object.keys(ANSWER_FIELDS)) {
+    const v = (raw as Record<string, unknown>)[key];
+    if (typeof v === 'string' && v.trim()) out[key] = v.trim();
+  }
+  return out;
 }
 
 /** Plain-language labels for the review screen. */
@@ -46,4 +81,5 @@ export const VALUE_LABELS: Record<string, string> = {
   current_rent: 'Monthly rent', is_renting: 'You rent', is_homeowner: 'You own your home',
   is_veteran: 'Veteran', has_disability: 'Disability in household',
   prefers_email: 'Contact by email',
+  ...Object.fromEntries(Object.entries(ANSWER_FIELDS).map(([k, v]) => [k, v.label])),
 };
