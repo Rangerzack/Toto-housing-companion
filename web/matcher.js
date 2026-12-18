@@ -1,3 +1,4 @@
+import { openness, benefitValue, isUrgentHelp, bundles, bestQuestions } from './insights.js?v=__BUILD__';
 // ---------------------------------------------------------------------------
 // Matching engine
 // ---------------------------------------------------------------------------
@@ -257,6 +258,12 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   // someone why it is there rather than only what is missing. The screener
   // ignores this field; the profile dashboard shows it.
   const matched = [];
+  // Which answer would settle each check (an insights.js QUESTIONS key), or
+  // null when no answer can (unpublished limits, unverified records). Kept in
+  // step with `checks`, so bestQuestions() can tell which questions settle
+  // the most programs.
+  const open = [];
+  const note = (text, key = null) => { checks.push(text); open.push(key); };
   const eligibility = program.eligibility || {};
 
   // --- County (hard) ---------------------------------------------------
@@ -286,7 +293,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     return { verdict: 'excluded', checks, matched, reason: `Does not serve ${areaLabel}` };
   }
   if (!servesCounty && countyUnspecified) {
-    checks.push(`Service area isn't clearly documented — confirm they cover ${areaLabel}.`);
+    note(`Service area isn't clearly documented — confirm they cover ${areaLabel}.`);
   } else if (wantedCounties.length) {
     matched.push(
       inState.includes('Statewide')
@@ -353,7 +360,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     return { verdict: 'excluded', checks, matched, reason: 'Serves a different housing situation' };
   }
   if (tenure === 'unknown') {
-    checks.push('Confirm the program serves your housing situation.');
+    note('Confirm the program serves your housing situation.');
   } else if (tenure === 'match' && situations.length) {
     matched.push('Serves people in your housing situation');
   }
@@ -379,25 +386,33 @@ export function evaluateProgram(program, answers, lookup, proportional) {
 
   if (amiMax && answers.income != null) {
     if (!limit) {
-      checks.push(`Has an income limit (${amiMax}% of median) that isn't published for your area yet — ask the program directly.`);
+      note(`Has an income limit (${amiMax}% of median) that isn't published for your area yet — ask the program directly.`);
     } else if (limit.approximate) {
       // Never exclude on a scaled figure; it isn't a published limit.
       if (answers.income > limit.amount) {
-        checks.push(`Your income may be above this program's ${amiMax}% limit — the exact figure isn't published for your area, so it's worth asking.`);
+        note(`Your income may be above this program's ${amiMax}% limit — the exact figure isn't published for your area, so it's worth asking.`);
       }
     } else if (answers.income > limit.amount * OVER_LIMIT_MARGIN) {
+      // Kept for "near misses": how far over, and whether one more person in
+      // the household would bring them under (limits rise with size).
+      const bigger = resolveLimit(lookup, standardId, amiMax, answers.householdSize + 1, proportional);
       return {
         verdict: 'excluded',
         checks,
         matched,
         reason: `Household income is above the program limit of ${money(limit.amount)} for a household of ${answers.householdSize}`,
+        income: {
+          limit: limit.amount,
+          over: answers.income - limit.amount,
+          biggerHouseholdLimit: bigger && !bigger.approximate ? bigger.amount : null,
+        },
       };
     } else if (answers.income > limit.amount) {
       // The annual figure typed here is an estimate, and programs measure
       // income their own way — different windows, different members counted.
       // Being modestly over on that basis is not a decision, so it is a
       // prompt, not a cut.
-      checks.push(`Your income is a little above the published limit of ${money(limit.amount)}, but programs measure income their own way — some count only your most recent month — so it's still worth applying.`);
+      note(`Your income is a little above the published limit of ${money(limit.amount)}, but programs measure income their own way — some count only your most recent month — so it's still worth applying.`);
     } else {
       matched.push(
         `Your income is within the published limit of ${money(limit.amount)} for a household of ${answers.householdSize}`,
@@ -415,15 +430,16 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   if (amiMin && answers.income != null) {
     const floor = resolveLimit(lookup, standardId, amiMin, answers.householdSize, proportional);
     if (floor && answers.income < floor.amount) {
-      checks.push(`This program also has a minimum income of about ${money(floor.amount)} — confirm you qualify.`);
+      note(`This program also has a minimum income of about ${money(floor.amount)} — confirm you qualify.`);
     }
   }
 
   if (amiMax && answers.income == null) {
-    checks.push(
+    note(
       limit && !limit.approximate
         ? `Income must be under about ${money(limit.amount)} for a household of ${answers.householdSize}.`
         : `Has an income limit (${amiMax}% of median) — check where your household falls.`,
+      'income',
     );
   }
 
@@ -446,6 +462,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   // matching ANY one path satisfies the whole group, and only when none
   // matches does the program get a single combined note.
   const qualifyingUnmet = [];
+  const qualifyingKeys = [];
   let qualifyingMet = false;
 
   for (const { key, field, label } of CIRCUMSTANCE_RULES) {
@@ -463,7 +480,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
 
     if (state === 'qualifying') {
       if (personHasIt) qualifyingMet = true;
-      else qualifyingUnmet.push(label);
+      else { qualifyingUnmet.push(label); qualifyingKeys.push(key); }
       continue;
     }
 
@@ -484,18 +501,20 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     // someone who skipped the checkboxes with a single result.
     if (!personHasIt) {
       if (state === 'required') {
-        checks.push(`Only for households with ${label} — confirm this applies to you.`);
+        note(`Only for households with ${label} — confirm this applies to you.`, key);
       } else if (state === 'unknown') {
-        checks.push(`May have requirements around ${label}.`);
+        note(`May have requirements around ${label}.`, key);
       }
     }
   }
 
   if (!qualifyingMet && qualifyingUnmet.length) {
-    checks.push(
+    note(
       qualifyingUnmet.length === 1
         ? `Qualifies through ${qualifyingUnmet[0]} — confirm this applies to your household.`
         : `Qualifies through any one of: ${qualifyingUnmet.join('; ')} — matching a single one is enough.`,
+      // Any one route settles it; the first is the one asked about.
+      qualifyingKeys[0],
     );
   }
 
@@ -503,12 +522,13 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   // card, and rulesOnFile/verified let callers group them as other resources.
   const rulesOnFile = hasUsableRules(program);
   const verified = isVerified(program);
-  if (!verified) checks.unshift(UNVERIFIED_NOTE);
-  if (!rulesOnFile) checks.unshift(NO_RULES_NOTE);
+  if (!verified) { checks.unshift(UNVERIFIED_NOTE); open.unshift(null); }
+  if (!rulesOnFile) { checks.unshift(NO_RULES_NOTE); open.unshift(null); }
 
   return {
     verdict: checks.length ? 'possible' : 'likely',
     checks,
+    open,
     matched,
     fit,
     rulesOnFile,
@@ -530,18 +550,69 @@ function confidenceRank(program) {
 /**
  * Evaluates every program and returns the matches, best first.
  * `lookup(standardId, tierPct, householdSize)` resolves published dollar limits.
+ * Same as screenAll(...).results.
  */
-export function screenPrograms(programs, answers, lookup, proportional) {
+export function screenPrograms(programs, answers, lookup, proportional, options) {
+  return screenAll(programs, answers, lookup, proportional, options).results;
+}
+
+// How far over an income limit still counts as a near miss worth showing.
+const NEAR_MISS_RATIO = 1.35;
+
+/**
+ * Everything a results page needs from one screening:
+ *   results     — matches, best first. Each carries `openness`, `benefit`,
+ *                 `urgent`, and when it comes with another result
+ *                 `bundledWith` ({parentId, how, note}) — such results sit
+ *                 right after their partner, whose `bundles` lists them.
+ *   nearMisses  — programs ruled out only by income, by a modest amount,
+ *                 with what would change that (smallest gap first).
+ *   questions   — the few questions that would settle the most "possible"
+ *                 results (insights.bestQuestions).
+ * `options.today` fixes the date for openness (tests).
+ */
+export function screenAll(programs, answers, lookup, proportional, { today = new Date() } = {}) {
   const results = [];
+  const nearMisses = [];
   for (const program of programs) {
     const result = evaluateProgram(program, answers, lookup, proportional);
     if (result.verdict !== 'excluded') {
-      results.push({ program, ...result });
+      results.push({
+        program,
+        ...result,
+        openness: openness(program, today),
+        benefit: benefitValue(program),
+        urgent: isUrgentHelp(program),
+      });
+    } else if (result.income && answers.income <= result.income.limit * NEAR_MISS_RATIO) {
+      const { limit, over, biggerHouseholdLimit } = result.income;
+      const ways = [
+        `Your income is about ${money(over)} a year over this program's limit of ${money(limit)}.`,
+        biggerHouseholdLimit && answers.income <= biggerHouseholdLimit
+          ? `If someone else lives with you (a household of ${answers.householdSize + 1}), the limit rises to ${money(biggerHouseholdLimit)} and you would be under it.`
+          : null,
+        'Programs measure income their own way, and some count only your most recent month. If your income has dropped lately, ask them.',
+      ].filter(Boolean);
+      nearMisses.push({ program, reason: result.reason, ratio: answers.income / limit, ways });
     }
   }
 
+  // People facing a shutoff or eviction (or without a home) need what can
+  // help now; their emergency programs lead.
+  const inCrisis = Boolean(answers.circumstances?.crisis || answers.circumstances?.unhoused);
+  const OPEN_ORDER = { open: 0, unknown: 1, closed: 2 };
   const verdictOrder = { likely: 0, possible: 1 };
   results.sort((a, b) => {
+    // A program that can't take an application today can't help today: it
+    // goes after every open one, with the date it reopens on its card.
+    const byOpen = OPEN_ORDER[a.openness.state] - OPEN_ORDER[b.openness.state];
+    if (byOpen) return byOpen;
+
+    if (inCrisis) {
+      const byUrgent = Number(b.urgent) - Number(a.urgent);
+      if (byUrgent) return byUrgent;
+    }
+
     // Programs built for who this household is come first — a veteran sees
     // veteran services at the top, even ahead of generic programs with
     // fewer open questions. The card's tag says why it ranked there.
@@ -564,8 +635,32 @@ export function screenPrograms(programs, answers, lookup, proportional) {
     const byChecks = a.checks.length - b.checks.length;
     if (byChecks) return byChecks;
 
+    // Bigger help first among equals; no dollar figure on file sorts after
+    // any figure, since it can't be compared.
+    const byBenefit = (b.benefit ?? -1) - (a.benefit ?? -1);
+    if (byBenefit) return byBenefit;
+
     return confidenceRank(a.program) - confidenceRank(b.program);
   });
 
-  return results;
+  // Bundles: a program that comes with another one in these results moves
+  // to sit right after it, so one application reads as one step.
+  const links = bundles(results.map((r) => r.program));
+  const byId = new Map(results.map((r) => [r.program.program_id, r]));
+  for (const [childId, link] of links) {
+    const child = byId.get(childId);
+    const parent = byId.get(link.parentId);
+    if (!child || !parent) continue;
+    child.bundledWith = link;
+    (parent.bundles ||= []).push({ program_id: childId, program_name: child.program.program_name, how: link.how });
+  }
+  const ordered = [];
+  for (const r of results) {
+    if (r.bundledWith) continue;
+    ordered.push(r);
+    for (const c of r.bundles || []) ordered.push(byId.get(c.program_id));
+  }
+
+  nearMisses.sort((a, b) => a.ratio - b.ratio);
+  return { results: ordered, nearMisses: nearMisses.slice(0, 5), questions: bestQuestions(ordered) };
 }

@@ -7,7 +7,7 @@ import type Anthropic from 'npm:@anthropic-ai/sdk@1.22.0';
 import { redact } from './redact.ts';
 import { SYSTEM_PROMPT } from './system_prompt.ts';
 import { TOOLS, runTool, type ToolDeps } from './tools.ts';
-import type { ScreenResult } from './screen.ts';
+import type { ScreenInsights, ScreenResult } from './screen.ts';
 
 export interface ChatStore {
   history(limit: number): Promise<{ role: 'user' | 'assistant'; content: string }[]>;
@@ -35,6 +35,7 @@ export interface TurnDeps {
 export interface TurnResult {
   reply: string;
   results?: ScreenResult[];
+  insights?: ScreenInsights;
   application?: unknown;
 }
 
@@ -78,6 +79,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   ];
 
   let results: ScreenResult[] | undefined;
+  let insights: ScreenInsights | undefined;
   let application: unknown;
   let reply = '';
 
@@ -126,7 +128,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
       } catch {
         outcome = { content: 'That did not work. Try again or offer the program phone number.', isError: true };
       }
-      if (outcome.results) results = outcome.results;
+      if (outcome.results) { results = outcome.results; insights = outcome.insights; }
       if (outcome.application) application = outcome.application;
       toolResults.push({ type: 'tool_result', tool_use_id: use.id, content: outcome.content, is_error: outcome.isError });
     }
@@ -137,5 +139,5 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   if (!reply) reply = 'Sorry, I lost my train of thought. Could you say that again?';
   reply = plainText(reply);
   await deps.chat.append('assistant', reply);
-  return { reply, results, application };
+  return { reply, results, insights, application };
 }

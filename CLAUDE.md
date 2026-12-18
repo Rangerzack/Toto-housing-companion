@@ -183,6 +183,15 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   `profiles.form_answers` and re-prepares the draft. They never count toward
   completion and the model sees only which keys are saved, not values. The
   profile shows them (editable) plus "Your documents" (every approved form).
+- **Smarter results** (`web/insights.js`, zack 2026-12-18): `screenAll()` in
+  matcher.js returns results plus `questions` and `nearMisses`. Ranking: open
+  today first (status dates are read against today, since status text goes
+  stale; closed programs sort last with their reopen date, never hidden),
+  emergency help first for someone in crisis, then fit, verdict, tested, form,
+  open checks, benefit size. Bundles (EAP award unlocks Xcel/GAP; EAP
+  crisis/repair and NED vouchers share an application) sit after their
+  partner. `bestQuestions()` ranks follow-ups by how many programs one answer
+  settles; near misses are income-only exclusions within 35% of the limit.
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,

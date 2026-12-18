@@ -77,7 +77,10 @@ function resultCard(r, kind) {
   ].filter(Boolean).join(' · ');
   return el('li', { class: 'tcard' }, [
     el('span', { class: `tcard__label tcard__label--${kind}`, text: r.label }),
+    r.open_now?.label ? el('span', { class: `tag tag--${r.open_now.state === 'closed' ? 'closed' : 'soon'}`, text: r.open_now.label }) : null,
     el('p', { class: 'tcard__name', text: r.program_name }),
+    r.bundled_with ? el('p', { class: 'bundle-note', text: `↳ ${r.bundled_with.note}` }) : null,
+    r.also_opens?.length ? el('p', { class: 'bundle-note', text: `Applying here also opens: ${r.also_opens.join(', ')}.` }) : null,
     facts.length ? el('p', { text: facts.join(' ') }) : null,
     r.reasons?.length ? el('ul', {}, r.reasons.slice(0, 3).map((t) => el('li', { text: t }))) : null,
     kind !== 'other' && r.to_confirm?.length ? el('ul', {}, r.to_confirm.slice(0, 3).map((t) => el('li', { text: `To confirm: ${t}` }))) : null,
@@ -105,8 +108,11 @@ function openQuestions(rows) {
   return OPEN_QUESTIONS.filter(([re]) => re.test(text)).map(([, q]) => q);
 }
 
-function maybeSection(rows) {
-  const questions = openQuestions(rows);
+function maybeSection(rows, insights) {
+  // The server ranks the questions by how many programs each would settle;
+  // the keyword list is only a fallback for an older function.
+  const ranked = (insights?.questions || []).filter((q) => q.touches > 0);
+  const questions = ranked.length ? ranked.map((q) => q.question) : openQuestions(rows);
   const ask = el('button', { type: 'button', class: 'btn btn--primary', text: 'Answer a few questions' });
   ask.addEventListener('click', () => {
     input.value = 'Please ask me the questions that would sort out the "May qualify" programs.';
@@ -124,16 +130,29 @@ function maybeSection(rows) {
   ]);
 }
 
-function renderResults(results) {
+function renderResults(results, insights) {
   const host = $('#chat-results');
   host.replaceChildren();
   for (const [label, kind] of GROUPS) {
     const rows = results.filter((r) => r.label === label);
     if (!rows.length) continue;
-    if (kind === 'maybe') { host.append(maybeSection(rows)); continue; }
+    if (kind === 'maybe') { host.append(maybeSection(rows, insights)); continue; }
     host.append(el('section', { class: 'tgroup' }, [
       el('h2', { class: 'tgroup__title', text: `${label} (${rows.length})` }),
       el('ol', { class: 'tlist' }, rows.map((r) => resultCard(r, kind))),
+    ]));
+  }
+  const missed = insights?.near_misses || [];
+  if (missed.length) {
+    host.append(el('section', { class: 'tgroup' }, [
+      el('details', {}, [
+        el('summary', { class: 'tgroup__title', text: `Just missed (${missed.length})` }),
+        el('p', { text: 'Your income estimate is a little over these limits. It may still be worth a call.' }),
+        el('ol', { class: 'tlist' }, missed.map((m) => el('li', { class: 'tcard' }, [
+          el('p', { class: 'tcard__name', text: m.program_name }),
+          el('ul', {}, m.ways.map((w) => el('li', { text: w }))),
+        ]))),
+      ]),
     ]));
   }
 }
@@ -268,7 +287,7 @@ form.addEventListener('submit', async (event) => {
     const out = await callFunction('toto-assistant', { message: text });
     pending.remove();
     addMessage('assistant', out.reply);
-    if (out.results) renderResults(out.results);
+    if (out.results) renderResults(out.results, out.insights);
     if (out.application) renderReview(out.application);
   } catch (e) {
     pending.remove();
