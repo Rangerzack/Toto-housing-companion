@@ -150,6 +150,11 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   never add a second rules engine. Programs with no structured rule
   (`hasUsableRules`) or `NOT VERIFIED` confidence are never "likely" and show
   as "Other resources that may help".
+- **Provider switch** (`AI_PROVIDER` secret): Claude by default
+  (`claude-haiku-5-5` for testing, `ANTHROPIC_MODEL` overrides);
+  `openrouter` routes the same Anthropic-shaped loop through
+  `toto-assistant/openrouter.ts` (default `openrouter/free`). Free tiers may
+  train on prompts: test households only, never real applicants.
 - **Redaction first** (`toto-assistant/redact.ts`): before storage, logs,
   tools and the Anthropic request. The model has no tool that approves or
   sends; approval is a button bound to the preview hash and the account's
