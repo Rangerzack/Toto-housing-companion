@@ -4,6 +4,7 @@
 import { screenPrograms } from '../../../web/matcher.js';
 import { profileToAnswers } from '../../../web/profile.js';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../../../web/data-api.js';
+import { serviceRest } from '../_shared/rest.ts';
 
 export type Label = 'Likely eligible' | 'May qualify' | 'Other resources that may help';
 
@@ -23,11 +24,21 @@ export interface ScreenResult {
 export interface ScreenDeps {
   catalogue(): Promise<{ programs: any[]; proportionalStandards: Set<string> }>;
   limits(areaIds: string[], statewideAreaId: string | null): Promise<Map<string, number>>;
+  // program_id -> delivery route from program_delivery (audit_forms.py).
+  routes?(): Promise<Map<string, string>>;
 }
+
+// A form we can fill or an online application counts as "a form on file",
+// even when the catalogue's own forms row is not marked as a real form.
+const ROUTES_WITH_FORM = new Set(['form', 'link']);
 
 export const liveScreenDeps: ScreenDeps = {
   catalogue: async () => await fetchProgramCatalogue(),
   limits: async (areaIds, statewide) => await fetchLimitRows(areaIds, statewide),
+  routes: async () => new Map(
+    (await serviceRest().select<{ program_id: string; route: string }>('program_delivery', 'select=program_id,route'))
+      .map((r) => [r.program_id, r.route]),
+  ),
 };
 
 const HELP_BY_DOMAIN: Record<string, string[]> = {
@@ -47,6 +58,7 @@ export async function screen(
 
   const { programs, proportionalStandards } = await deps.catalogue();
   const limits = await deps.limits(answers.areaIds, answers.statewideAreaId);
+  const routes = (await deps.routes?.()) ?? new Map<string, string>();
   const lookup = (std: string, tier: number, size: number) => lookupLimit(limits, std, tier, size);
 
   return {
@@ -58,7 +70,8 @@ export async function screen(
         program_name: p.program_name,
         label: untested ? 'Other resources that may help' : m.verdict === 'likely' ? 'Likely eligible' : 'May qualify',
         verified: m.verified,
-        has_form: (p.forms || []).some((f: any) => f.has_real_form),
+        has_form: ROUTES_WITH_FORM.has(routes.get(p.program_id) ?? '') ||
+          (p.forms || []).some((f: any) => f.has_real_form),
         reasons: m.matched || [],
         to_confirm: m.checks || [],
         source_url: p.verification?.primary_source || p.source_url || null,

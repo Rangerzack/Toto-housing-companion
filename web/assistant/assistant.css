@@ -22,3 +22,6 @@
 .review dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: .5rem 0; }
 .review dt { color: var(--ink-faint); }
 .review__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.tgroup--maybe > p, .tgroup--maybe > ul { margin: 0 0 .5rem; }
+.tgroup__more { margin-top: .75rem; }
+.tgroup__more > summary { cursor: pointer; }
