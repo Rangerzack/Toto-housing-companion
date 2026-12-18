@@ -198,7 +198,9 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   results dialog and the dashboard dialog. Toto never fills or submits another
   site's form; the panel lists only stored, non-sensitive answers (never
   disability/crisis flags, SSN, DOB, accounts). `fetchProgramCatalogue()` sets
-  `program.apply_link`.
+  `program.apply_link`. Step 4 "I applied" writes `applied_programs`
+  (`0020_applied_programs.sql`, own-row RLS, no FK to programs so data reloads
+  never erase it); the dashboard card shows an "Applied <date>" tag.
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,

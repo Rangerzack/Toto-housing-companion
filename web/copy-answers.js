@@ -106,6 +106,13 @@ function timeAt(years, months) {
     .join(', ');
 }
 
+/** "Dec 18" style date for the applied note. */
+export function appliedLabel(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'Applied ✓';
+  return `Applied ${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} ✓`;
+}
+
 /** Everything as plain text, one "Label: value" per line, for Copy all. */
 export function copyAllText(groups) {
   return groups
@@ -154,10 +161,17 @@ function node(tag, props = {}, children = []) {
  * The "Apply online" steps plus the answers panel, for a dialog.
  *
  * @param {{linkUrl: string, profile: object|null, email?: string|null,
- *          profileHref?: string, signedIn?: boolean}} opts
+ *          profileHref?: string, signedIn?: boolean, appliedAt?: string|null,
+ *          onApplied?: (on: boolean) => Promise<string|null|boolean>,
+ *          signInHref?: string}} opts
+ *   onApplied(true) records "I applied" and resolves to the timestamp (null on
+ *   failure); onApplied(false) removes it. Without it, step 4 invites sign-in.
  * @returns {HTMLElement}
  */
-export function copyPanel({ linkUrl, profile, email = null, profileHref = 'profile/', signedIn = false }) {
+export function copyPanel({
+  linkUrl, profile, email = null, profileHref = 'profile/', signedIn = false,
+  appliedAt = null, onApplied = null, signInHref = 'login/',
+}) {
   const groups = copyGroups(profile, email);
   const buttons = [];
   const reset = () =>
@@ -226,6 +240,7 @@ export function copyPanel({ linkUrl, profile, email = null, profileHref = 'profi
       ]),
       node('li', { text: 'Copy your answers across: tap Copy, then paste into the matching box on their form.' }),
       node('li', { text: 'You press Submit on their site. Toto never sends anything for you.' }),
+      appliedStep({ appliedAt, onApplied, signInHref }),
     ]),
     node('div', { class: 'copybox' }, [
       node('div', { class: 'copybox__head' }, [
@@ -245,5 +260,44 @@ export function copyPanel({ linkUrl, profile, email = null, profileHref = 'profi
       }),
       signedIn ? node('a', { class: 'copybox__edit', href: profileHref, text: 'Something wrong? Edit it on your profile' }) : null,
     ]),
+  ]);
+}
+
+/** Step 4: "I applied", so it shows on the dashboard. */
+function appliedStep({ appliedAt, onApplied, signInHref }) {
+  if (!onApplied) {
+    return node('li', {}, [
+      node('span', { text: 'Done? ' }),
+      node('a', { href: signInHref, text: 'Sign in' }),
+      node('span', { text: ' to keep track of what you applied to.' }),
+    ]);
+  }
+  const status = node('span', { class: 'applied__status', role: 'status' });
+  const button = node('button', { type: 'button', class: 'btn btn--ghost btn--sm applied__btn' });
+  const undo = node('button', { type: 'button', class: 'linkbtn applied__undo', text: 'Undo' });
+  const show = (at) => {
+    button.hidden = Boolean(at);
+    undo.hidden = !at;
+    status.textContent = at ? appliedLabel(at) : '';
+    status.classList.toggle('applied__status--on', Boolean(at));
+  };
+  button.textContent = 'I applied';
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const at = await onApplied(true).catch(() => null);
+    button.disabled = false;
+    if (at) show(at);
+    else status.textContent = 'Couldn’t save that. Please try again.';
+  });
+  undo.addEventListener('click', async () => {
+    undo.disabled = true;
+    const ok = await onApplied(false).catch(() => false);
+    undo.disabled = false;
+    if (ok) show(null);
+  });
+  show(appliedAt);
+  return node('li', {}, [
+    node('span', { class: 'applied__text', text: 'Come back and mark it done, so it shows on your dashboard.' }),
+    node('span', { class: 'applied__row' }, [button, status, undo]),
   ]);
 }

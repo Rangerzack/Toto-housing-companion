@@ -2271,3 +2271,10 @@ dialog.pdialog::backdrop { background: rgba(15, 12, 10, 0.55); }
   background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 0.65rem 0.75rem;
 }
 .copybox__edit { font-size: 0.875rem; font-weight: 600; }
+.applied__text { display: block; }
+.applied__row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.applied__btn { min-height: 44px; }
+.applied__status--on { font-weight: 700; color: var(--likely); }
+.applied__undo { min-height: 44px; }
+.linkbtn { background: none; border: 0; padding: 0 0.25rem; font: inherit; font-size: 0.875rem; color: var(--primary); text-decoration: underline; cursor: pointer; }
+.tag--applied { background: var(--likely-tint); color: var(--likely); }

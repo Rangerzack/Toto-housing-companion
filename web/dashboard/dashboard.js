@@ -7,6 +7,9 @@ import {
   saveOpportunity,
   unsaveOpportunity,
   recordView,
+  loadApplied,
+  markApplied,
+  unmarkApplied,
   profileToAnswers,
   profileSummary,
 } from '../profile.js?v=__BUILD__';
@@ -16,7 +19,7 @@ import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
-import { copyPanel } from '../copy-answers.js?v=__BUILD__';
+import { copyPanel, appliedLabel } from '../copy-answers.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
   throw new Error('redirecting to sign in');
@@ -39,6 +42,8 @@ let profile = null;
 let limits = new Map();
 let proportionalStandards = new Set();
 let savedKeys = new Set();
+// program_id -> applied_at for programs the person marked "I applied".
+let appliedMap = new Map();
 // Programs are stored by id alone (they live in this database and can change),
 // so their names are resolved from the catalogue at render time rather than
 // snapshotted at save time.
@@ -78,6 +83,7 @@ async function start() {
     el('p', { class: 'dash-sub', text: 'Working out what fits you…' }),
   );
 
+  appliedMap = await loadApplied();
   await Promise.all([renderMatches(), primeSaved()]);
   if (ASSISTANT_ENABLED) await renderDocuments().catch(() => {});
   renderFooterActions();
@@ -301,6 +307,9 @@ function programCard({ program, match, open, bundledWith, bundles }) {
         el('span', { class: 'match-score', text: `${match.score}/100` }),
       ]),
     ]),
+    appliedMap.has(program.program_id)
+      ? el('span', { class: 'tag tag--applied', 'data-applied': program.program_id, text: appliedLabel(appliedMap.get(program.program_id)) })
+      : el('span', { class: 'tag tag--applied', 'data-applied': program.program_id, hidden: true }),
     open?.label ? el('span', { class: `tag tag--${open.state === 'closed' ? 'closed' : 'soon'}`, text: open.label }) : null,
     bundledWith ? el('p', { class: 'bundle-note', text: `↳ ${bundledWith.note}` }) : null,
     bundles?.length ? el('p', { class: 'bundle-note', text: `Applying here also opens: ${bundles.join(', ')}.` }) : null,
@@ -491,6 +500,21 @@ function listingCard({ listing, match }) {
 // Program detail
 // ---------------------------------------------------------------------------
 
+async function toggleApplied(programId, on) {
+  const result = on ? await markApplied(programId) : await unmarkApplied(programId);
+  if (result) {
+    if (on) appliedMap.set(programId, result);
+    else appliedMap.delete(programId);
+    // Keep the card's tag in step with the dialog.
+    for (const tag of document.querySelectorAll('[data-applied]')) {
+      if (tag.getAttribute('data-applied') !== programId) continue;
+      tag.hidden = !on;
+      tag.textContent = on ? appliedLabel(result) : '';
+    }
+  }
+  return result;
+}
+
 function openProgram(program, match) {
   const dialog = $('#program-dialog');
   const contact = program.contacts || {};
@@ -537,6 +561,8 @@ function openProgram(program, match) {
             email: currentUser()?.email || null,
             signedIn: true,
             profileHref: '../profile/',
+            appliedAt: appliedMap.get(program.program_id) || null,
+            onApplied: (on) => toggleApplied(program.program_id, on),
           }),
         ])
       : null,
