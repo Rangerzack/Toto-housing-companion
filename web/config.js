@@ -11,6 +11,11 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_uWoahvwMH3VYZ7n2egHi8Q_AJBUSZjQ
 
 export const FORMS_BUCKET = 'intake-forms';
 
+// Ask Toto (V2) stays hidden on the dashboard until its database migration
+// (0017_intake.sql) is applied and the function secrets are set; flip to true
+// then. /assistant/ itself still loads for testing.
+export const ASSISTANT_ENABLED = false;
+
 // ---------------------------------------------------------------------------
 // Housing search API
 // ---------------------------------------------------------------------------
