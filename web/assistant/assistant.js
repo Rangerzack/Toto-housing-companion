@@ -1,0 +1,187 @@
+// Ask Toto: the chat panel. The assistant (toto-assistant) talks; intake
+// (toto-intake) prepares, and only a button press here approves or sends.
+//
+// No innerHTML anywhere on this page: the session lives in localStorage, so
+// every piece of user or server text goes in through textContent (el()).
+import { requireAuth, signOut, currentUser, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js?v=__BUILD__';
+import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
+
+if (!requireAuth({ loginPath: '../login/' })) throw new Error('redirecting to sign in');
+
+const FN = `${SUPABASE_URL}/functions/v1`;
+const log = $('#chat-log');
+const form = $('#chat-form');
+const input = $('#chat-input');
+const message = $('#page-message');
+const user = currentUser();
+
+renderAccountNav($('#account-nav'), {
+  user, base: '../',
+  onSignOut: async () => { await signOut(); location.replace('../'); },
+});
+
+async function callFunction(path, body) {
+  const token = await getAccessToken();
+  if (!token) throw new Error('Please sign in again.');
+  const res = await fetch(`${FN}/${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+
+function addMessage(role, text, pending = false) {
+  const li = el('li', { class: `chat__msg chat__msg--${role}${pending ? ' chat__msg--pending' : ''}`, text });
+  log.append(li);
+  log.scrollTop = log.scrollHeight;
+  return li;
+}
+
+// --- Consent -------------------------------------------------------------
+async function checkConsent() {
+  const res = await authedFetch('profile_consent?select=screening_and_forms');
+  const rows = res.ok ? await res.json() : [];
+  $('#consent').hidden = rows[0]?.screening_and_forms === true;
+}
+$('#consent-yes').addEventListener('click', async () => {
+  const res = await authedFetch('profile_consent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ user_id: user.id, screening_and_forms: true, consented_at: new Date().toISOString() }),
+  });
+  if (res.ok) $('#consent').hidden = true;
+  else setMessage(message, 'Couldn’t save that. Please try again.');
+});
+
+// --- Results ---------------------------------------------------------------
+const GROUPS = [
+  ['Likely eligible', 'likely'],
+  ['May qualify', 'maybe'],
+  ['Other resources that may help', 'other'],
+];
+
+function resultCard(r, kind) {
+  const facts = [];
+  if (kind === 'other') facts.push('Eligibility details not on file — contact them to check.');
+  if (!r.verified) facts.push('Not yet verified.');
+  if (!r.has_form) facts.push('No application form on file.');
+  const meta = [
+    r.last_verified ? `Last verified ${r.last_verified}` : null,
+    r.contact?.phone ? `Phone ${r.contact.phone}` : null,
+  ].filter(Boolean).join(' · ');
+  return el('li', { class: 'tcard' }, [
+    el('span', { class: `tcard__label tcard__label--${kind}`, text: r.label }),
+    el('p', { class: 'tcard__name', text: r.program_name }),
+    facts.length ? el('p', { text: facts.join(' ') }) : null,
+    r.reasons?.length ? el('ul', {}, r.reasons.slice(0, 3).map((t) => el('li', { text: t }))) : null,
+    kind !== 'other' && r.to_confirm?.length ? el('ul', {}, r.to_confirm.slice(0, 3).map((t) => el('li', { text: `To confirm: ${t}` }))) : null,
+    el('p', { class: 'tcard__meta' }, [
+      meta,
+      r.source_url ? ' · ' : null,
+      r.source_url ? el('a', { href: r.source_url, target: '_blank', rel: 'noopener noreferrer', text: 'Source' }) : null,
+    ]),
+  ]);
+}
+
+function renderResults(results) {
+  const host = $('#chat-results');
+  host.replaceChildren();
+  for (const [label, kind] of GROUPS) {
+    const rows = results.filter((r) => r.label === label);
+    if (!rows.length) continue;
+    host.append(el('section', { class: 'tgroup' }, [
+      el('h2', { class: 'tgroup__title', text: `${label} (${rows.length})` }),
+      el('ol', { class: 'tlist' }, rows.map((r) => resultCard(r, kind))),
+    ]));
+  }
+}
+
+// --- Review and approve ----------------------------------------------------
+function renderReview(prep) {
+  const host = $('#chat-review');
+  const p = prep.preview;
+  const status = el('p', { class: 'form-message' });
+  let approved = false;
+
+  const deliver = (channel) => async () => {
+    try {
+      const out = await callFunction('toto-intake/deliver', {
+        application_id: prep.application_id, channel, idempotency_key: crypto.randomUUID(),
+      });
+      if (channel === 'download' && out.url) location.assign(out.url);
+      status.textContent = channel === 'email' ? `Sent to ${user.email}.` : channel === 'save' ? 'Saved to your Annum account.' : '';
+    } catch (e) { status.textContent = e.message; }
+  };
+  const actions = el('div', { class: 'review__actions', hidden: true }, [
+    el('button', { type: 'button', class: 'btn btn--ghost', text: 'Download PDF', onclick: deliver('download') }),
+    el('button', { type: 'button', class: 'btn btn--ghost', text: `Email to ${user.email}`, onclick: deliver('email') }),
+    el('button', { type: 'button', class: 'btn btn--ghost', text: 'Save to my account', onclick: deliver('save') }),
+  ]);
+  const approveBtn = el('button', {
+    type: 'button', class: 'btn btn--primary', text: 'Approve this',
+    onclick: async () => {
+      if (approved) return;
+      approveBtn.disabled = true;
+      try {
+        await callFunction('toto-intake/approve', {
+          application_id: prep.application_id, preview_hash: prep.preview_hash,
+          recipient_email: user.email, idempotency_key: crypto.randomUUID(),
+        });
+        approved = true;
+        approveBtn.hidden = true;
+        actions.hidden = false;
+        status.textContent = 'Approved. Choose how you want it.';
+      } catch (e) { approveBtn.disabled = false; status.textContent = e.message; }
+    },
+  });
+
+  const kind = p.route === 'form' ? 'We filled in the program’s own form with these answers.'
+    : p.route === 'link' ? 'This program takes applications online. Your packet starts with the link.'
+    : 'No application form on file. Your packet lists what to bring and how to apply.';
+
+  host.replaceChildren(el('section', { class: 'review', 'aria-label': 'Review before approving' }, [
+    el('h2', { text: `Review: ${p.program_name}` }),
+    el('p', { text: kind }),
+    p.link ? el('p', {}, [el('a', { href: p.link, target: '_blank', rel: 'noopener noreferrer', text: 'Online application' })]) : null,
+    el('dl', {}, Object.entries(p.fields).flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])),
+    p.blanks.length ? el('p', { text: `Left blank for you to fill in: ${p.blanks.join(', ')}.` }) : null,
+    p.documents.length ? el('div', {}, [el('h3', { text: 'Documents to bring' }), el('ul', {}, p.documents.map((d) => el('li', { text: d })))]) : null,
+    el('p', { text: `If you email it, it goes only to ${user.email}.` }),
+    approveBtn, actions, status,
+  ]));
+  host.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// --- Chat ------------------------------------------------------------------
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addMessage('user', text);
+  const pending = addMessage('assistant', 'Toto is thinking…', true);
+  $('#chat-send').disabled = true;
+  try {
+    const out = await callFunction('toto-assistant', { message: text });
+    pending.remove();
+    addMessage('assistant', out.reply);
+    if (out.results) renderResults(out.results);
+    if (out.application) renderReview(out.application);
+  } catch (e) {
+    pending.remove();
+    addMessage('assistant', e.message);
+  } finally {
+    $('#chat-send').disabled = false;
+    input.focus();
+  }
+});
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+});
+
+checkConsent().catch(() => {});
+addMessage('assistant', `Hi! I can check housing and utility programs near you and help you get an application ready. What do you need help with?`);
