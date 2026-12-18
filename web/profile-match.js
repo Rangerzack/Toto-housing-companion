@@ -20,7 +20,7 @@
 // Adding a program to the database is enough to make it matchable: the
 // eligibility columns are read generically, so nothing here changes.
 
-import { evaluateProgram } from './matcher.js?v=__BUILD__';
+import { evaluateProgram, moveInPrograms, tenantAnswers } from './matcher.js?v=__BUILD__';
 import { openness, benefitValue, isUrgentHelp, bundles } from './insights.js?v=__BUILD__';
 import { bedroomsLabel, monthlyBudget } from './housing.js?v=__BUILD__';
 import { profileToAnswers } from './profile.js?v=__BUILD__';
@@ -291,4 +291,22 @@ export function matchProfileToListings(profile, listings, countiesForCity, { inc
 
 function money(amount) {
   return `$${Math.round(amount).toLocaleString('en-US')}`;
+}
+
+/**
+ * "When you move in" on the dashboard: the utility programs a rental-seeker
+ * will be able to use once the account is in their name (matcher.moveInPrograms),
+ * formatted like the other dashboard matches.
+ */
+export function matchMoveIn(profile, programs, lookup, proportional, mainMatches, { today = new Date() } = {}) {
+  const answers = profileToAnswers(profile);
+  const main = mainMatches.map((m) => ({ program: m.program }));
+  const tenant = tenantAnswers(answers);
+  return moveInPrograms(programs || [], answers, lookup, proportional, main, { today }).map((r) => ({
+    program: r.program,
+    match: matchAnswersToProgram(tenant, r.program, lookup, proportional),
+    open: r.openness,
+    benefit: r.benefit,
+    urgent: r.urgent,
+  }));
 }
