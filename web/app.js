@@ -6,7 +6,7 @@ import {
   HOUSING_API_HEADERS,
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
-import { screenAll } from './matcher.js?v=__BUILD__';
+import { screenAll, questionImpact } from './matcher.js?v=__BUILD__';
 // Shared with the signed-in dashboard so both read the catalogue identically.
 import {
   fetchProgramCatalogue,
@@ -247,6 +247,8 @@ function showStep(name, { fromHistory = false } = {}) {
     $('#progress-fill').style.width = `${pct}%`;
     $('#progress-bar').setAttribute('aria-valuenow', String(pct));
   }
+
+  if (name === 'circumstances') tailorCircumstances();
 
   const section = $(`.step[data-step="${name}"]`);
   section.focus({ preventScroll: true });
@@ -631,6 +633,39 @@ function wireCircumstances() {
 // elsewhere keeps the circumstances list short.
 function syncCircumstanceVisibility() {
   $('#ftb-choice').hidden = !answers.help.includes('buying');
+}
+
+// Fewest questions: on the circumstances step, show only the boxes that would
+// change something for THIS person's area and needs, most useful first
+// (matcher.questionImpact re-screens each one as a yes). The two crisis boxes
+// always stay, first: someone in an emergency must always be able to say so.
+// A box already ticked stays visible so it can be unticked. If programs are
+// not loaded yet everything shows, and the list tightens once they arrive.
+const ALWAYS_ASKED = ['crisis', 'unhoused'];
+let tailorSeq = 0;
+async function tailorCircumstances() {
+  const seq = ++tailorSeq;
+  if (!programs && !fetchError) {
+    try {
+      programs = await fetchPrograms();
+    } catch (error) {
+      fetchError = error;
+    }
+  }
+  if (seq !== tailorSeq || !programs) return;
+  const ranked = questionImpact(programs, answers, limitLookup, proportionalStandards);
+  const host = $('#circumstance-choices');
+  const labelFor = (key) => host.querySelector(`input[value="${key}"]`)?.closest('label');
+  const order = [...ALWAYS_ASKED, ...ranked.map((q) => q.key)];
+  for (const key of order) {
+    const label = labelFor(key);
+    if (!label) continue;
+    const impact = ranked.find((q) => q.key === key);
+    const ticked = Boolean(answers.circumstances[key]);
+    label.hidden = !ALWAYS_ASKED.includes(key) && !ticked && impact && impact.touches === 0;
+    host.append(label);
+  }
+  debug('circumstance questions shown:', order.filter((k) => !labelFor(k)?.hidden));
 }
 
 // Selection is mirrored to a class the moment any choice input changes.
