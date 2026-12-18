@@ -153,3 +153,19 @@ Deno.test('the assistant route requires a signed-in user', async () => {
     () => { throw new Error('must not build deps'); }, (r) => requireUser(r, { authFetch: () => Promise.reject(new Error('x')) }));
   assertEquals(res.status, 401);
 });
+
+Deno.test('defaults to Haiku and sends no fallback, which Haiku does not support', async () => {
+  const h = harness([msg([text('ok')])]);
+  await chatTurn('hi', h.deps);
+  assertEquals(h.requests[0].model, 'claude-haiku-5-5');
+  assertEquals(h.requests[0].fallbacks, undefined);
+  assertEquals(h.requests[0].betas, undefined);
+});
+
+Deno.test('a Sonnet or Opus override keeps the refusal fallback', async () => {
+  const h = harness([msg([text('ok')])]);
+  await chatTurn('hi', { ...h.deps, model: 'claude-sonnet-5-5' });
+  assertEquals(h.requests[0].model, 'claude-sonnet-5-5');
+  assertEquals(h.requests[0].fallbacks, 'default');
+  assertEquals(h.requests[0].betas, ['server-side-fallback-2026-07-01']);
+});

@@ -41,6 +41,14 @@ export interface TurnResult {
 const MAX_TOOL_ROUNDS = 8;
 const MAX_MESSAGE_CHARS = 4000;
 
+// Cheapest model, chosen by zack for testing (2026-12-18). Override with the
+// ANTHROPIC_MODEL secret, e.g. claude-sonnet-5-5 or claude-opus-5-5.
+export const DEFAULT_MODEL = 'claude-haiku-5-5';
+
+export function supportsFallback(model: string): boolean {
+  return !model.startsWith('claude-haiku');
+}
+
 export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<TurnResult> {
   if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
     return { reply: 'Type a message to get started.' };
@@ -63,16 +71,19 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   let reply = '';
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
+    const model = deps.model ?? DEFAULT_MODEL;
     const response = await deps.client.beta.messages.create({
-      model: deps.model ?? 'claude-opus-5-5',
+      model,
       max_tokens: 16000,
       system: SYSTEM_PROMPT,
       tools: TOOLS,
       messages,
       output_config: { effort: deps.effort ?? 'low' },
       // On a policy decline, the API re-runs the request on a fallback model.
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
+      // Haiku has no server-side fallback, so it gets the plain refusal reply.
+      ...(supportsFallback(model)
+        ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }
+        : {}),
     });
 
     if (response.stop_reason === 'refusal') {
