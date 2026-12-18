@@ -13,7 +13,7 @@ import {
   profileToAnswers,
   profileSummary,
 } from '../profile.js?v=__BUILD__';
-import { matchProfileToPrograms, matchProfileToListings } from '../profile-match.js?v=__BUILD__';
+import { matchProfileToPrograms, matchProfileToListings, matchMoveIn } from '../profile-match.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
@@ -204,6 +204,19 @@ async function renderMatches() {
       empty: 'No other support programs matched yet.',
     }),
   );
+
+  // Looking for a rental: the utility help they can use once they move in.
+  const moveIn = matchMoveIn(profile, catalogue.programs, lookup, proportionalStandards, matches);
+  if (moveIn.length) {
+    resultsHost.append(
+      section({
+        title: 'When you move in',
+        hint: 'Once you find a place and put the gas or electric account in your name, these can help with the bills.',
+        items: moveIn,
+        empty: '',
+      }),
+    );
+  }
 
   // Placeholders appended in order now, filled in below — otherwise these
   // async sections land after the footer buttons.

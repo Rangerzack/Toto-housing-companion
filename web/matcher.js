@@ -739,3 +739,40 @@ export function rankQuestions(programs, answers, lookup, proportional, results, 
   }
   return out.slice(0, limit);
 }
+
+// ---------------------------------------------------------------------------
+// "When you move in": utility help for someone finding a rental
+// ---------------------------------------------------------------------------
+
+/**
+ * Someone looking for a rental didn't ask about utility bills, but once they
+ * move in they will have one. This screens the utility programs as if they had
+ * asked (renting, account in their name), and returns the ones not already in
+ * their results. Shutoff/crisis-only programs are left out unless the person
+ * said they are in a crisis: a new tenant has no shutoff to stop.
+ * Returns [] when the person already asked for utility help (or "staying",
+ * which includes it), so nothing is listed twice.
+ */
+// Help for bills already overdue: nothing a new tenant needs yet.
+const BEHIND_ON_BILLS = /shut-?off|disconnect|delinquen|arrear|payment arrangement|past[- ]due|crisis/i;
+
+export function moveInPrograms(programs, answers, lookup, proportional, mainResults = [], options = {}) {
+  const help = answers.help || [];
+  if (!help.includes('rental') || help.includes('utility') || help.includes('staying')) return [];
+  const shown = new Set(mainResults.map((r) => r.program.program_id));
+  const inCrisis = Boolean(answers.circumstances?.crisis || answers.circumstances?.unhoused);
+  return screenAll(programs, tenantAnswers(answers), lookup, proportional, options).results.filter((r) =>
+    !shown.has(r.program.program_id) &&
+    HELP_PATTERNS.utility.test(r.program.category || '') &&
+    (inCrisis || (!(r.open || []).includes('crisis') && !BEHIND_ON_BILLS.test(r.program.program_name || ''))));
+}
+
+/** The same person, asked as a new tenant who needs help with a utility bill. */
+export function tenantAnswers(answers) {
+  return {
+    ...answers,
+    help: ['utility'],
+    situation: 'renting',
+    circumstances: { ...(answers.circumstances || {}), utilityAccount: true },
+  };
+}

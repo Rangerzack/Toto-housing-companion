@@ -209,6 +209,12 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   `questions` (Ask Toto's ask_next, the results "sharpen" notice) come from
   `rankQuestions()`. Simulated over 270 MN/OR households: 7.2 boxes -> 5.0 (MN),
   3.9 (OR). Orange County CA has no programs loaded yet.
+- **When you move in** (zack 2026-12-18): someone finding a rental (without
+  utility or staying help) also gets a "When you move in" section of the
+  utility programs their area offers, screened as a new tenant with the account
+  in their name (`moveInPrograms()`/`tenantAnswers()` in matcher.js,
+  `matchMoveIn()` for the dashboard). No extra question; shutoff/crisis-only
+  programs appear there only for someone in a crisis.
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,

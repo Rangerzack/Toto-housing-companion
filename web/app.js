@@ -6,7 +6,7 @@ import {
   HOUSING_API_HEADERS,
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
-import { screenAll, questionImpact } from './matcher.js?v=__BUILD__';
+import { screenAll, questionImpact, moveInPrograms } from './matcher.js?v=__BUILD__';
 // Shared with the signed-in dashboard so both read the catalogue identically.
 import {
   fetchProgramCatalogue,
@@ -1446,6 +1446,34 @@ async function toggleApplied(programId, on) {
   return ok;
 }
 
+function buildMoveInSection(moveIn) {
+  const list = el('ul', { class: 'crow-list' }, moveIn.slice(0, 4).map(renderCompactRow));
+  const section = el('section', { class: 'rsection', id: 'move-in' }, [
+    el('div', { class: 'rsection__head' }, [
+      el('h3', { class: 'rsection__title', text: 'When you move in' }),
+      el('span', { class: 'rsection__count', text: `${moveIn.length} program${moveIn.length === 1 ? '' : 's'}` }),
+    ]),
+    el('p', {
+      class: 'rsection__hint',
+      text: 'Once you find a place and put the gas or electric account in your name, these can help with the bills.',
+    }),
+    list,
+  ]);
+  if (moveIn.length > 4) {
+    const btn = el('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--sm results__more',
+      text: `Show all ${moveIn.length} programs`,
+      onclick: () => {
+        moveIn.slice(4).forEach((m) => list.append(renderCompactRow(m)));
+        btn.remove();
+      },
+    });
+    section.append(btn);
+  }
+  return section;
+}
+
 function openProgramDialog(match) {
   const { program, verdict } = match;
   const eligibility = program.eligibility || {};
@@ -2285,6 +2313,12 @@ async function renderResults() {
       host.append(section);
     }
   }
+
+  // Someone finding a rental will have a utility bill once they move in:
+  // the utility programs their area offers get their own section, without
+  // asking them another question.
+  const moveIn = moveInPrograms(programs, answers, limitLookup, proportionalStandards, matches);
+  if (moveIn.length) host.append(buildMoveInSection(moveIn));
 
   const sharpen = buildSharpenNotice(screening.questions);
   if (sharpen) host.append(sharpen);
