@@ -201,6 +201,14 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   `program.apply_link`. Step 4 "I applied" writes `applied_programs`
   (`0020_applied_programs.sql`, own-row RLS, no FK to programs so data reloads
   never erase it); the dashboard card shows an "Applied <date>" tag.
+- **Fewest questions** (zack 2026-12-18): `questionImpact()` in matcher.js
+  re-screens every program as if each unconfirmed circumstance were "yes" and
+  counts what it would settle, boost or touch for this person's area and needs.
+  The screener's circumstances step hides boxes that change nothing (crisis and
+  unhoused always stay, first) and orders the rest by impact; `screenAll()`'s
+  `questions` (Ask Toto's ask_next, the results "sharpen" notice) come from
+  `rankQuestions()`. Simulated over 270 MN/OR households: 7.2 boxes -> 5.0 (MN),
+  3.9 (OR). Orange County CA has no programs loaded yet.
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,
