@@ -14,7 +14,7 @@ export const FORMS_BUCKET = 'intake-forms';
 // Ask Toto (V2) stays hidden on the dashboard until its database migration
 // (0017_intake.sql) is applied and the function secrets are set; flip to true
 // then. /assistant/ itself still loads for testing.
-export const ASSISTANT_ENABLED = false;
+export const ASSISTANT_ENABLED = true;
 
 // ---------------------------------------------------------------------------
 // Housing search API
