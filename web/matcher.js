@@ -200,6 +200,40 @@ function matchesTenure(eligibleTenure, situations) {
   return best;
 }
 
+// Whether a program has eligibility rules the matcher can actually test.
+//
+// A program reaches "likely" only by passing real tests. A row whose
+// structured columns are all empty — eligibility researched only as a prose
+// summary, or not at all — has nothing to test, so "nothing rules this out"
+// would be a hollow verdict. Such programs still show (they are resources
+// worth a call, and missing information never excludes) but say plainly that
+// their eligibility details are not on file. "None" counts as a rule: it is a
+// researched answer that there is no requirement.
+const STRUCTURED_RULE_FIELDS = [
+  'ami_min', 'ami_max', 'eligible_tenure', 'veteran_rule', 'age_rule',
+  'disability_rule', 'children_rule', 'crisis_required', 'first_time_buyer',
+  'utility_required',
+];
+
+export function hasUsableRules(program) {
+  if (program.income_rule) return true;
+  const eligibility = program.eligibility || {};
+  return STRUCTURED_RULE_FIELDS.some((field) => {
+    const value = eligibility[field];
+    return value != null && String(value).trim() !== '';
+  });
+}
+
+// Range leads and other rows nobody has checked against a primary source are
+// loaded with verification.confidence 'NOT VERIFIED…'. Their rules, if any,
+// are unchecked, so they never count as tested.
+export function isVerified(program) {
+  return !/^\s*not verified/i.test(program.verification?.confidence || '');
+}
+
+export const NO_RULES_NOTE = 'Eligibility details not on file — contact them to check.';
+export const UNVERIFIED_NOTE = 'Not yet verified — confirm the details with them.';
+
 // Circumstances the person can tell us about, paired with the prose column
 // that would gate on them.
 const CIRCUMSTANCE_RULES = [
@@ -455,11 +489,20 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     );
   }
 
+  // Untested programs are never "likely": the notes go first so they lead the
+  // card, and rulesOnFile/verified let callers group them as other resources.
+  const rulesOnFile = hasUsableRules(program);
+  const verified = isVerified(program);
+  if (!verified) checks.unshift(UNVERIFIED_NOTE);
+  if (!rulesOnFile) checks.unshift(NO_RULES_NOTE);
+
   return {
     verdict: checks.length ? 'possible' : 'likely',
     checks,
     matched,
     fit,
+    rulesOnFile,
+    verified,
     reason: null,
   };
 }
@@ -497,6 +540,11 @@ export function screenPrograms(programs, answers, lookup, proportional) {
 
     const byVerdict = verdictOrder[a.verdict] - verdictOrder[b.verdict];
     if (byVerdict) return byVerdict;
+
+    // Programs with tested rules before ones we know little about.
+    const untested = (m) => (m.rulesOnFile && m.verified ? 0 : 1);
+    const byTested = untested(a) - untested(b);
+    if (byTested) return byTested;
 
     // A program you can actually get a form for beats one you can't.
     const aForm = a.program.forms?.some((f) => f.has_real_form) ? 0 : 1;
