@@ -1,0 +1,74 @@
+// The assistant's screening runs the SAME matcher as the website and the
+// dashboard (web/matcher.js via web/profile.js) — one profile, one matcher.
+// This file only turns its verdicts into the assistant's fixed labels.
+import { screenPrograms } from '../../../web/matcher.js';
+import { profileToAnswers } from '../../../web/profile.js';
+import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../../../web/data-api.js';
+
+export type Label = 'Likely eligible' | 'May qualify' | 'Other resources that may help';
+
+export interface ScreenResult {
+  program_id: string;
+  program_name: string;
+  label: Label;
+  verified: boolean;
+  has_form: boolean;
+  reasons: string[]; // what lines up
+  to_confirm: string[]; // what still needs checking
+  source_url: string | null;
+  last_verified: string | null;
+  contact: { phone: string | null; website: string | null; how_to_apply: string | null };
+}
+
+export interface ScreenDeps {
+  catalogue(): Promise<{ programs: any[]; proportionalStandards: Set<string> }>;
+  limits(areaIds: string[], statewideAreaId: string | null): Promise<Map<string, number>>;
+}
+
+export const liveScreenDeps: ScreenDeps = {
+  catalogue: async () => await fetchProgramCatalogue(),
+  limits: async (areaIds, statewide) => await fetchLimitRows(areaIds, statewide),
+};
+
+const HELP_BY_DOMAIN: Record<string, string[]> = {
+  utility: ['utility'], rental: ['rental'], staying: ['staying'], buying: ['buying'],
+};
+
+export async function screen(
+  profile: Record<string, unknown>,
+  domain: string | undefined,
+  deps: ScreenDeps = liveScreenDeps,
+): Promise<{ error: 'county_required' } | { results: ScreenResult[] }> {
+  const answers = profileToAnswers(profile);
+  // Location comes first: without a county the matcher can't apply the one
+  // filter it always applies, so there is nothing honest to show yet.
+  if (!answers.state || !answers.counties?.length) return { error: 'county_required' };
+  if (domain && HELP_BY_DOMAIN[domain]) answers.help = HELP_BY_DOMAIN[domain];
+
+  const { programs, proportionalStandards } = await deps.catalogue();
+  const limits = await deps.limits(answers.areaIds, answers.statewideAreaId);
+  const lookup = (std: string, tier: number, size: number) => lookupLimit(limits, std, tier, size);
+
+  return {
+    results: screenPrograms(programs, answers, lookup, proportionalStandards).map((m: any) => {
+      const p = m.program;
+      const untested = !m.rulesOnFile || !m.verified;
+      return {
+        program_id: p.program_id,
+        program_name: p.program_name,
+        label: untested ? 'Other resources that may help' : m.verdict === 'likely' ? 'Likely eligible' : 'May qualify',
+        verified: m.verified,
+        has_form: (p.forms || []).some((f: any) => f.has_real_form),
+        reasons: m.matched || [],
+        to_confirm: m.checks || [],
+        source_url: p.verification?.primary_source || p.source_url || null,
+        last_verified: p.verification?.last_verified || null,
+        contact: {
+          phone: p.contacts?.phone || null,
+          website: p.source_url || null,
+          how_to_apply: p.application_method || null,
+        },
+      } satisfies ScreenResult;
+    }),
+  };
+}

@@ -1,0 +1,155 @@
+// Run with: deno test --allow-env --allow-read supabase/functions
+import { assert, assertEquals, assertFalse } from 'jsr:@std/assert@1';
+import { chatTurn, type TurnDeps } from './assistant.ts';
+import { runTool, type ToolDeps } from './tools.ts';
+import { screen } from './screen.ts';
+import { SYSTEM_PROMPT } from './system_prompt.ts';
+
+type Block = { type: string; [k: string]: unknown };
+const msg = (content: Block[], stop = 'end_turn') => ({ content, stop_reason: stop } as any);
+const text = (t: string) => ({ type: 'text', text: t });
+const use = (name: string, input: unknown = {}) => ({ type: 'tool_use', id: `tu_${name}`, name, input });
+
+function harness(script: any[], tools: Partial<ToolDeps> = {}) {
+  const requests: any[] = [];
+  const logged: string[] = [];
+  const stored: string[] = [];
+  const toolCalls: { name: string; args: unknown }[] = [];
+  let profile: Record<string, unknown> = { state: 'MN', preferred_counties: ['Stearns'], household_size: 3 };
+  const base: ToolDeps = {
+    getProfile: () => Promise.resolve(profile),
+    updateProfile: (f) => { toolCalls.push({ name: 'update_profile', args: f }); profile = { ...profile, ...f }; return Promise.resolve(profile); },
+    hasConsent: () => Promise.resolve(true),
+    screen: () => Promise.resolve({ results: [] }),
+    getProgram: () => Promise.resolve({}),
+    prepare: () => Promise.resolve({ application_id: 'app-1' }),
+  };
+  const deps: TurnDeps = {
+    client: { beta: { messages: { create: (p: any) => { requests.push(structuredClone(p)); return Promise.resolve(script.shift()); } } } },
+    chat: { history: () => Promise.resolve([]), append: (_r, c) => { stored.push(c); return Promise.resolve(); } },
+    tools: { ...base, ...tools },
+    log: { info: (e, d) => logged.push(JSON.stringify({ e, ...d })) },
+  };
+  return { deps, requests, logged, stored, toolCalls };
+}
+
+Deno.test('redacts before the model call', async () => {
+  const h = harness([msg([text('Thanks.')])]);
+  await chatTurn('my ssn is 123-45-6789', h.deps);
+  const body = JSON.stringify(h.requests[0]);
+  assert(body.includes('[removed]'));
+  assertFalse(body.includes('6789'));
+});
+
+Deno.test('redacts before logging', async () => {
+  const h = harness([msg([text('ok')])]);
+  await chatTurn('card 4111111111111111', h.deps);
+  assertFalse(h.logged.join(' ').includes('4111'));
+});
+
+Deno.test('redacts before storage and tools', async () => {
+  const h = harness([
+    msg([use('update_profile', { fields: { first_name: 'Ana 123-45-6789' } })], 'tool_use'),
+    msg([text('Saved.')]),
+  ]);
+  await chatTurn('I am Ana, ssn 123-45-6789', h.deps);
+  assertFalse(h.stored.join(' ').includes('6789'));
+  assertFalse(JSON.stringify(h.toolCalls).includes('6789'));
+});
+
+Deno.test('asks for location before screening', async () => {
+  const out = await screen({ state: 'MN', preferred_counties: [] }, undefined, {
+    catalogue: () => { throw new Error('must not load'); }, limits: () => { throw new Error('must not load'); },
+  });
+  assertEquals(out, { error: 'county_required' });
+  assert(SYSTEM_PROMPT.includes('county_required'));
+});
+
+Deno.test('requires consent before screening', async () => {
+  let screened = false;
+  const out = await runTool('screen', {}, {
+    getProfile: () => Promise.resolve({}), updateProfile: () => Promise.resolve({}),
+    hasConsent: () => Promise.resolve(false),
+    screen: () => { screened = true; return Promise.resolve({ results: [] }); },
+    getProgram: () => Promise.resolve({}), prepare: () => Promise.resolve({}),
+  });
+  assertEquals(JSON.parse(out.content), { error: 'consent_required' });
+  assertFalse(screened);
+});
+
+Deno.test('get_profile shows only known fields, so the model asks only for the missing ones', async () => {
+  const out = await runTool('get_profile', {}, {
+    getProfile: () => Promise.resolve({ user_id: 'u', household_size: 3, annual_income: null, preferred_counties: [] }),
+    updateProfile: () => Promise.resolve({}), hasConsent: () => Promise.resolve(true),
+    screen: () => Promise.resolve({ results: [] }), getProgram: () => Promise.resolve({}), prepare: () => Promise.resolve({}),
+  });
+  assertEquals(JSON.parse(out.content), { household_size: 3 });
+});
+
+Deno.test('update_profile refuses unknown columns', async () => {
+  const h = harness([]);
+  const out = await runTool('update_profile', { fields: { user_id: 'x' } }, h.deps.tools);
+  assert(out.isError);
+  assertEquals(h.toolCalls.length, 0);
+});
+
+Deno.test('results use the fixed labels, and untested programs are other resources', async () => {
+  const programs = [
+    { program_id: 'TESTED', program_name: 'Tested', category: 'Utility energy', program_counties: [{ county: 'Stearns', state_code: 'MN' }],
+      eligibility: { utility_required: 'Yes' }, verification: { confidence: 'High', last_verified: '2026-10-07' }, forms: [{ has_real_form: true }] },
+    { program_id: 'NORULES', program_name: 'No rules', category: 'Utility energy', program_counties: [{ county: 'Stearns', state_code: 'MN' }],
+      eligibility: { summary: 'low income' }, contacts: { phone: '320-555-0100' }, forms: [] },
+    { program_id: 'LEAD', program_name: 'Range lead', category: 'Utility energy', program_counties: [{ county: 'Stearns', state_code: 'MN' }],
+      eligibility: { utility_required: 'Yes' }, verification: { confidence: 'NOT VERIFIED — Range lead' }, forms: [] },
+  ];
+  const out = await screen({ state: 'MN', preferred_counties: ['Stearns'], support_needs: [], has_utility_account: true }, 'utility', {
+    catalogue: () => Promise.resolve({ programs, proportionalStandards: new Set() }), limits: () => Promise.resolve(new Map()),
+  });
+  assert('results' in out);
+  const by = Object.fromEntries(out.results.map((r) => [r.program_id, r]));
+  assertEquals(by.TESTED.label, 'Likely eligible');
+  assertEquals(by.TESTED.last_verified, '2026-10-07');
+  assertEquals(by.NORULES.label, 'Other resources that may help');
+  assertEquals(by.NORULES.contact.phone, '320-555-0100');
+  assertEquals(by.NORULES.has_form, false);
+  assertEquals(by.LEAD.label, 'Other resources that may help');
+  assertEquals(by.LEAD.verified, false);
+  for (const r of out.results) assert(['Likely eligible', 'May qualify', 'Other resources that may help'].includes(r.label));
+});
+
+Deno.test('the prompt never lets the model say "you qualify"', () => {
+  assert(SYSTEM_PROMPT.includes('Never tell anyone they qualify'));
+  assert(SYSTEM_PROMPT.includes('Eligibility details not on file — contact them to check'));
+});
+
+Deno.test('the model has no tool that approves or sends', async () => {
+  const { TOOLS } = await import('./tools.ts');
+  for (const t of TOOLS) assertFalse(/approve|send|email|deliver|submit/.test(t.name));
+});
+
+Deno.test('screen results and prepared applications come back for the UI', async () => {
+  const result = { program_id: 'P', program_name: 'P', label: 'May qualify' };
+  const h = harness([
+    msg([use('screen')], 'tool_use'),
+    msg([use('prepare_application', { program_id: 'P' })], 'tool_use'),
+    msg([text('Review it below.')]),
+  ], { screen: () => Promise.resolve({ results: [result as any] }) });
+  const out = await chatTurn('check energy help', h.deps);
+  assertEquals(out.reply, 'Review it below.');
+  assertEquals(out.results?.length, 1);
+  assertEquals(out.application, { application_id: 'app-1' });
+});
+
+Deno.test('a refusal gets a safe reply', async () => {
+  const h = harness([msg([], 'refusal')]);
+  const out = await chatTurn('hello', h.deps);
+  assert(out.reply.includes('Annum support'));
+});
+
+Deno.test('the assistant route requires a signed-in user', async () => {
+  const { handler } = await import('./index.ts');
+  const { requireUser } = await import('../_shared/auth.ts');
+  const res = await handler(new Request('https://fn.test/toto-assistant', { method: 'POST', body: '{"message":"hi"}' }),
+    () => { throw new Error('must not build deps'); }, (r) => requireUser(r, { authFetch: () => Promise.reject(new Error('x')) }));
+  assertEquals(res.status, 401);
+});
