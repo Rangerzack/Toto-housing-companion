@@ -342,6 +342,16 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   if (tenure === 'no-match') {
     return { verdict: 'excluded', checks, matched, reason: 'Serves a different housing situation' };
   }
+  // A utility-only visit implies no situation, so tenure normally filters
+  // nothing. But when the person HAS told us whether they rent or own (a saved
+  // profile always carries it), a program documented for the other tenure is
+  // a real conflict, not missing information: a renter should not be offered
+  // a homeowners-only furnace repair. Only a documented conflict excludes;
+  // undocumented tenure still keeps the program, with no extra caveat.
+  if (!situations.length && answers.situation &&
+      matchesTenure(eligibility.eligible_tenure, [answers.situation]) === 'no-match') {
+    return { verdict: 'excluded', checks, matched, reason: 'Serves a different housing situation' };
+  }
   if (tenure === 'unknown') {
     checks.push('Confirm the program serves your housing situation.');
   } else if (tenure === 'match' && situations.length) {

@@ -95,3 +95,16 @@ Deno.test('tested programs sort ahead of untested ones', () => {
   const ids = screenPrograms([untested, tested], answers, lookup, proportional).map((m) => m.program.program_id);
   assertEquals(ids, ['A', 'B']);
 });
+
+Deno.test('a known renter is not offered a homeowners-only program on a utility visit', () => {
+  const p = program({ eligibility: { utility_required: 'Yes', eligible_tenure: 'HOMEOWNER ONLY - owner-occupied' } });
+  assertEquals(evaluateProgram(p, { ...answers, situation: 'renting' }, lookup, proportional).verdict, 'excluded');
+  assertEquals(evaluateProgram(p, { ...answers, situation: 'homeowner' }, lookup, proportional).verdict, 'likely');
+});
+
+Deno.test('an unknown situation or undocumented tenure still keeps the program on a utility visit', () => {
+  const owners = program({ eligibility: { utility_required: 'Yes', eligible_tenure: 'HOMEOWNER ONLY' } });
+  assertEquals(evaluateProgram(owners, { ...answers, situation: null }, lookup, proportional).verdict, 'likely');
+  const blank = program({ eligibility: { utility_required: 'Yes', eligible_tenure: '' } });
+  assertEquals(evaluateProgram(blank, { ...answers, situation: 'renting' }, lookup, proportional).verdict, 'likely');
+});
