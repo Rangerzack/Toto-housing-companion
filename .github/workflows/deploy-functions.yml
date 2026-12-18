@@ -1,6 +1,7 @@
 name: Deploy Supabase edge functions
 
-# Deploys housing-search, toto-intake and toto-assistant. housing-search which proxies the private housing data
+# Deploys housing-search, toto-intake and toto-assistant. housing-search
+# proxies the private housing data
 # API so its key never ships to the browser (web/config.js points the
 # frontend here instead of at the API).
 #
