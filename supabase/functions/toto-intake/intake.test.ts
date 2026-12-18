@@ -7,7 +7,7 @@ import { HttpError } from '../_shared/http.ts';
 
 const A = { userId: 'user-a', email: 'a@x.test' };
 const B = { userId: 'user-b', email: 'b@x.test' };
-const profiles = { 'user-a': { first_name: 'Ana', household_size: 3, is_veteran: true, preferred_counties: ['Stearns'] } };
+const profiles = { 'user-a': { first_name: 'Ana', household_size: 3, is_veteran: true, has_disability: false, preferred_counties: ['Stearns'] } };
 const eapPdf = await Deno.readFile(new URL('../../../web/forms/mn-energy-programs-application-2025-26.pdf', import.meta.url));
 
 async function status(p: Promise<unknown>): Promise<number> {
@@ -24,7 +24,7 @@ Deno.test('fills mapped fields on the real Minnesota energy form', async () => {
   const f = fakeDeps({ profiles, formPdf: eapPdf });
   const prep = await approved(f);
   assertEquals(prep.preview.form_fill['PrimaryFirstName'], 'Ana');
-  assertEquals(prep.preview.form_fill['Veteran 1'], 'Y');
+  assertEquals(prep.preview.form_fill['Disabled 1'], 'N');
   const doc = await PDFDocument.load(f.files.get(`user-a/${prep.application_id}.pdf`)!);
   assertEquals(doc.getForm().getTextField('PrimaryFirstName').getText(), 'Ana');
   assertEquals(doc.getForm().getTextField('How many people live in your home').getText(), '3');
@@ -141,4 +141,20 @@ Deno.test('every intake route requires a signed-in user', async () => {
       () => fakeDeps().deps, (r) => requireUser(r, { authFetch: () => Promise.reject(new Error('not called')) }));
     assertEquals(res.status, 401);
   }
+});
+
+// Found in the 2026-12-18 fill test: the EAP PDF reuses "Veteran 1" for all
+// five household rows, and "Rent home" means "do you rent PART of your home
+// out". A value written to a shared field lands on every row, so the real map
+// must never fill a field that has more than one text widget, nor those two.
+Deno.test('the real EAP field map never fills a shared or misleading field', async () => {
+  const spec = JSON.parse(await Deno.readTextFile(new URL('../../../data/form_field_maps/mn-energy-programs-application-2025-26.json', import.meta.url)));
+  const form = (await PDFDocument.load(eapPdf)).getForm();
+  for (const name of Object.keys(spec.fields)) {
+    const field = form.getField(name);
+    const isChoice = field.constructor.name === 'PDFRadioGroup';
+    assert(isChoice || field.acroField.getWidgets().length === 1, `${name} has several widgets`);
+  }
+  assertEquals(spec.fields['Rent home'], undefined);
+  assertEquals(spec.fields['Veteran 1'], undefined);
 });

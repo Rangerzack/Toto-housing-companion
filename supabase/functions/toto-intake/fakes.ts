@@ -31,7 +31,7 @@ export function fakeDeps(opts: { profiles?: Record<string, Profile>; formPdf?: U
     getFieldMap: (): Promise<FieldMapRow[]> => Promise.resolve([
       { pdf_field: 'PrimaryFirstName', profile_field: 'first_name' },
       { pdf_field: 'How many people live in your home', profile_field: 'household_size' },
-      { pdf_field: 'Veteran 1', profile_field: 'is_veteran:Y|N' },
+      { pdf_field: 'Disabled 1', profile_field: 'has_disability:Y|N' },
       { pdf_field: 'PrimarySSN', profile_field: null },
       { pdf_field: 'Sneaky SSN copy', profile_field: 'first_name' },
     ]),
