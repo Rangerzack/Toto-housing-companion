@@ -87,12 +87,48 @@ function resultCard(r, kind) {
   ]);
 }
 
+// "May qualify" programs each hinge on something we haven't asked yet. Rather
+// than a long list, show the few questions that would sort them out and offer
+// to ask them; the cards stay one tap away (nothing is hidden for good).
+const OPEN_QUESTIONS = [
+  [/crisis|eviction|shutoff|displacement/i, 'Are you facing a shutoff, eviction or having to leave your home?'],
+  [/disabilit/i, 'Does anyone in your home have a disability?'],
+  [/veteran/i, 'Has anyone in your home served in the military?'],
+  [/\bage\b|62|60|65|senior/i, 'Is anyone in your home 60 or older?'],
+  [/service area|cover/i, 'Which city or town do you live in?'],
+];
+
+function openQuestions(rows) {
+  const text = rows.flatMap((r) => r.to_confirm || []).join(' ');
+  return OPEN_QUESTIONS.filter(([re]) => re.test(text)).map(([, q]) => q);
+}
+
+function maybeSection(rows) {
+  const questions = openQuestions(rows);
+  const ask = el('button', { type: 'button', class: 'btn btn--primary', text: 'Answer a few questions' });
+  ask.addEventListener('click', () => {
+    input.value = 'Please ask me the questions that would sort out the "May qualify" programs.';
+    form.requestSubmit();
+  });
+  return el('section', { class: 'tgroup tgroup--maybe' }, [
+    el('h2', { class: 'tgroup__title', text: `May qualify (${rows.length})` }),
+    el('p', { text: `${rows.length} more programs could fit, depending on ${questions.length > 1 ? 'a few things' : 'one thing'} Toto hasn't asked yet:` }),
+    questions.length ? el('ul', {}, questions.map((q) => el('li', { text: q }))) : null,
+    ask,
+    el('details', { class: 'tgroup__more' }, [
+      el('summary', { text: `Show all ${rows.length} anyway` }),
+      el('ol', { class: 'tlist' }, rows.map((r) => resultCard(r, 'maybe'))),
+    ]),
+  ]);
+}
+
 function renderResults(results) {
   const host = $('#chat-results');
   host.replaceChildren();
   for (const [label, kind] of GROUPS) {
     const rows = results.filter((r) => r.label === label);
     if (!rows.length) continue;
+    if (kind === 'maybe') { host.append(maybeSection(rows)); continue; }
     host.append(el('section', { class: 'tgroup' }, [
       el('h2', { class: 'tgroup__title', text: `${label} (${rows.length})` }),
       el('ol', { class: 'tlist' }, rows.map((r) => resultCard(r, kind))),
