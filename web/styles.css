@@ -2195,3 +2195,42 @@ dialog.pdialog::backdrop { background: rgba(15, 12, 10, 0.55); }
   color: var(--on-solid);
 }
 .btn--solid:hover:not(:disabled) { background: var(--solid); color: var(--on-solid); opacity: 0.9; }
+
+/* --- Smarter results (insights.js) ---------------------------------------
+   Openness tags, bundle notes, the "one more answer" prompt and near misses. */
+.tag--closed {
+  background: var(--surface-sunken);
+  color: var(--ink-soft);
+  font-weight: 650;
+}
+.tag--soon {
+  background: var(--possible-tint);
+  color: var(--possible);
+  font-weight: 650;
+}
+.dot--closed { background: var(--ink-soft); }
+.bundle-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.9063rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.sharpen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1.25rem 0;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--possible-tint);
+}
+.sharpen__lead { margin: 0; color: var(--possible); font-weight: 650; }
+.sharpen__q { margin: 0; flex: 1 1 18rem; }
+.rsection--missed summary { cursor: pointer; }
+.missed__ways {
+  margin: 0.35rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}

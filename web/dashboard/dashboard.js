@@ -283,7 +283,7 @@ function whyList(match, { limit = 3 } = {}) {
   return list;
 }
 
-function programCard({ program, match }) {
+function programCard({ program, match, open, bundledWith, bundles }) {
   const badge = BADGE[match.matchType];
   const key = `program:${program.program_id}`;
 
@@ -300,6 +300,9 @@ function programCard({ program, match }) {
         el('span', { class: 'match-score', text: `${match.score}/100` }),
       ]),
     ]),
+    open?.label ? el('span', { class: `tag tag--${open.state === 'closed' ? 'closed' : 'soon'}`, text: open.label }) : null,
+    bundledWith ? el('p', { class: 'bundle-note', text: `↳ ${bundledWith.note}` }) : null,
+    bundles?.length ? el('p', { class: 'bundle-note', text: `Applying here also opens: ${bundles.join(', ')}.` }) : null,
     program.benefit_summary || program.max_benefit
       ? el('p', { class: 'result__summary', text: program.benefit_summary || program.max_benefit })
       : null,

@@ -1,7 +1,7 @@
 // The assistant's screening runs the SAME matcher as the website and the
 // dashboard (web/matcher.js via web/profile.js) — one profile, one matcher.
 // This file only turns its verdicts into the assistant's fixed labels.
-import { screenPrograms } from '../../../web/matcher.js';
+import { screenAll } from '../../../web/matcher.js';
 import { profileToAnswers } from '../../../web/profile.js';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../../../web/data-api.js';
 import { serviceRest } from '../_shared/rest.ts';
@@ -19,6 +19,20 @@ export interface ScreenResult {
   source_url: string | null;
   last_verified: string | null;
   contact: { phone: string | null; website: string | null; how_to_apply: string | null };
+  /** Taking applications today? label is short and null when nothing is worth saying. */
+  open_now: { state: 'open' | 'closed' | 'unknown'; label: string | null; note: string | null };
+  /** Set when this program comes with another one in the results (one application). */
+  bundled_with: { program_id: string; note: string } | null;
+  /** Programs that applying to this one also opens. */
+  also_opens: string[];
+}
+
+/** The rest of a screening: what to ask next and what only just missed. */
+export interface ScreenInsights {
+  /** Best first: the question that would confirm the most "May qualify" programs. */
+  questions: { key: string; question: string; profile_field: string; settles: number; touches: number }[];
+  /** Ruled out only by income, by a little, with what would change it. */
+  near_misses: { program_id: string; program_name: string; ways: string[] }[];
 }
 
 export interface ScreenDeps {
@@ -49,7 +63,7 @@ export async function screen(
   profile: Record<string, unknown>,
   domain: string | undefined,
   deps: ScreenDeps = liveScreenDeps,
-): Promise<{ error: 'county_required' } | { results: ScreenResult[] }> {
+): Promise<{ error: 'county_required' } | { results: ScreenResult[]; insights: ScreenInsights }> {
   const answers = profileToAnswers(profile);
   // Location comes first: without a county the matcher can't apply the one
   // filter it always applies, so there is nothing honest to show yet.
@@ -61,8 +75,15 @@ export async function screen(
   const routes = (await deps.routes?.()) ?? new Map<string, string>();
   const lookup = (std: string, tier: number, size: number) => lookupLimit(limits, std, tier, size);
 
+  const screening = screenAll(programs, answers, lookup, proportionalStandards);
   return {
-    results: screenPrograms(programs, answers, lookup, proportionalStandards).map((m: any) => {
+    insights: {
+      questions: screening.questions,
+      near_misses: screening.nearMisses.map((m: any) => ({
+        program_id: m.program.program_id, program_name: m.program.program_name, ways: m.ways,
+      })),
+    },
+    results: screening.results.map((m: any) => {
       const p = m.program;
       const untested = !m.rulesOnFile || !m.verified;
       return {
@@ -81,6 +102,9 @@ export async function screen(
           website: p.source_url || null,
           how_to_apply: p.application_method || null,
         },
+        open_now: { state: m.openness.state, label: m.openness.label, note: m.openness.note },
+        bundled_with: m.bundledWith ? { program_id: m.bundledWith.parentId, note: m.bundledWith.note } : null,
+        also_opens: (m.bundles || []).map((b: any) => b.program_name),
       } satisfies ScreenResult;
     }),
   };

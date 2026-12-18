@@ -2,7 +2,7 @@
 // accepts a user id, and none can approve or send anything.
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.22.0';
 import { redactDeep } from './redact.ts';
-import type { ScreenResult } from './screen.ts';
+import type { ScreenInsights, ScreenResult } from './screen.ts';
 
 // The profile columns the assistant may write. Everything else — user_id,
 // profile_completed, timestamps — is refused.
@@ -66,7 +66,7 @@ export interface ToolDeps {
   getProfile(): Promise<Record<string, unknown>>;
   updateProfile(fields: Record<string, unknown>): Promise<Record<string, unknown>>;
   hasConsent(): Promise<boolean>;
-  screen(profile: Record<string, unknown>, domain?: string): Promise<{ error: 'county_required' } | { results: ScreenResult[] }>;
+  screen(profile: Record<string, unknown>, domain?: string): Promise<{ error: 'county_required' } | { results: ScreenResult[]; insights?: ScreenInsights }>;
   getProgram(id: string): Promise<unknown>;
   prepare(id: string): Promise<unknown>;
 }
@@ -75,6 +75,7 @@ export interface ToolOutcome {
   content: string;
   isError?: boolean;
   results?: ScreenResult[];
+  insights?: ScreenInsights;
   application?: unknown;
 }
 
@@ -113,7 +114,18 @@ export async function runTool(name: string, input: any, deps: ToolDeps): Promise
       if (!(await deps.hasConsent())) return { content: JSON.stringify({ error: 'consent_required' }) };
       const out = await deps.screen(await deps.getProfile(), input?.domain);
       if ('error' in out) return { content: JSON.stringify(out) };
-      return { content: JSON.stringify(out.results.slice(0, 25)), results: out.results };
+      // The model gets the results plus what to ask next (best first) and
+      // what only just missed, so its follow-up questions are the ones that
+      // settle the most programs.
+      return {
+        content: JSON.stringify({
+          results: out.results.slice(0, 25),
+          ask_next: out.insights?.questions ?? [],
+          near_misses: out.insights?.near_misses ?? [],
+        }),
+        results: out.results,
+        insights: out.insights,
+      };
     }
     case 'get_program':
       return { content: JSON.stringify(await deps.getProgram(String(input?.program_id ?? ''))) };

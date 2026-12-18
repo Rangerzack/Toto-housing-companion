@@ -6,7 +6,7 @@ import {
   HOUSING_API_HEADERS,
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
-import { screenPrograms } from './matcher.js?v=__BUILD__';
+import { screenAll } from './matcher.js?v=__BUILD__';
 // Shared with the signed-in dashboard so both read the catalogue identically.
 import {
   fetchProgramCatalogue,
@@ -1435,11 +1435,20 @@ function openProgramDialog(match) {
         ]),
       ),
     ),
-    program.application_status || contacts.intake_hours
+    match.openness?.note
       ? el('p', { class: 'pdialog__open' }, [
-          el('span', { class: 'dot dot--open', 'aria-hidden': 'true' }),
-          [program.application_status, contacts.intake_hours].filter(Boolean).join(' · '),
+          el('span', { class: `dot dot--${match.openness.state === 'closed' ? 'closed' : 'open'}`, 'aria-hidden': 'true' }),
+          [match.openness.note, contacts.intake_hours].filter(Boolean).join(' · '),
         ])
+      : program.application_status || contacts.intake_hours
+        ? el('p', { class: 'pdialog__open' }, [
+            el('span', { class: 'dot dot--open', 'aria-hidden': 'true' }),
+            [program.application_status, contacts.intake_hours].filter(Boolean).join(' · '),
+          ])
+        : null,
+    match.bundledWith ? el('p', { class: 'pdialog__text', text: match.bundledWith.note }) : null,
+    match.bundles?.length
+      ? el('p', { class: 'pdialog__text', text: `Applying here also opens: ${match.bundles.map((b) => b.program_name).join(', ')}.` })
       : null,
   ]);
 
@@ -1677,6 +1686,24 @@ function crisisTag(match) {
     : null;
 }
 
+// Whether it is taking applications today (insights.openness): closed ones
+// sort last and say when they reopen; deadlines and season ends are flagged.
+function openTag(match) {
+  const o = match.openness;
+  if (!o?.label) return null;
+  return el('span', { class: `tag tag--${o.state === 'closed' ? 'closed' : 'soon'}`, text: o.label });
+}
+
+// One application, several programs: say so on both ends of the bundle.
+function bundleNote(match) {
+  if (match.bundledWith) return el('p', { class: 'bundle-note', text: `↳ ${match.bundledWith.note}` });
+  if (match.bundles?.length) {
+    return el('p', { class: 'bundle-note', text:
+      `One step, more help: applying here also opens ${match.bundles.map((b) => b.program_name).join(', ')}.` });
+  }
+  return null;
+}
+
 /** Category · county, the one line that says what a program is and where. */
 function programWhere(program) {
   const counties = (program.program_counties || [])
@@ -1816,8 +1843,9 @@ function renderBestCard(match) {
   const eligibility = program.eligibility || {};
 
   return el('li', { class: 'best' }, [
-    el('div', { class: 'best__flags' }, [matchBadge(match), crisisTag(match)]),
+    el('div', { class: 'best__flags' }, [matchBadge(match), crisisTag(match), openTag(match)]),
     el('p', { class: 'best__reason', text: matchReason(match) }),
+    bundleNote(match),
     el('h3', { class: 'best__name', text: program.program_name }),
     el('p', { class: 'best__where', text: programWhere(program) }),
     eligibility.summary
@@ -1892,7 +1920,9 @@ function renderCompactRow(match) {
         // Carried on rows as well as cards: a programme built for a crisis is
         // worth spotting wherever it appears in the list.
         crisisTag(match),
+        openTag(match),
       ]),
+      bundleNote(match),
       el('p', { class: 'crow__meta' }, [
         programWhere(program),
         el('span', { class: 'crow__check' }, [
@@ -1926,6 +1956,44 @@ function shortCheck(match) {
   if (/housing situation|tenure/i.test(first)) return 'Housing situation needs confirming';
   if (/service area|county/i.test(first)) return 'Service area needs confirming';
   return 'One detail needs confirming';
+}
+
+// Which question to ask next: the one answer that would confirm the most
+// "worth checking" programs (insights.bestQuestions). Only questions the
+// screener itself asks are offered, with a button back to that step.
+const QUESTION_STEP = {
+  income: 'income', crisis: 'circumstances', disability: 'circumstances', veteran: 'circumstances',
+  senior: 'circumstances', children: 'circumstances', firstTimeBuyer: 'circumstances', utilityAccount: 'circumstances',
+};
+
+function buildSharpenNotice(questions) {
+  const q = (questions || []).find((x) => x.settles > 0 && QUESTION_STEP[x.key]);
+  if (!q) return null;
+  return el('section', { class: 'sharpen', 'aria-label': 'Sharpen your results' }, [
+    el('p', { class: 'sharpen__lead', text:
+      `One more answer could confirm ${q.settles} program${q.settles === 1 ? '' : 's'}:` }),
+    el('p', { class: 'sharpen__q', text: q.question }),
+    el('button', { type: 'button', class: 'btn btn--ghost btn--sm', text: 'Answer it',
+      onclick: () => showStep(QUESTION_STEP[q.key]) }),
+  ]);
+}
+
+// Programs ruled out only by income, and only just: say how far over and
+// what would change it, instead of letting them silently disappear.
+function buildNearMisses(nearMisses) {
+  if (!nearMisses?.length) return null;
+  return el('section', { class: 'rsection rsection--missed' }, [
+    el('details', {}, [
+      el('summary', { class: 'rsection__title', text: `Just missed (${nearMisses.length})` }),
+      el('p', { class: 'rsection__hint', text: 'Your income estimate is a little over these programs’ limits. It may still be worth a call.' }),
+      el('ul', { class: 'crow-list' }, nearMisses.map((m) => el('li', { class: 'crow' }, [
+        el('div', { class: 'crow__main' }, [
+          el('h3', { class: 'crow__name', text: m.program.program_name }),
+          el('ul', { class: 'missed__ways' }, m.ways.map((w) => el('li', { text: w }))),
+        ]),
+      ]))),
+    ]),
+  ]);
 }
 
 async function renderResults() {
@@ -1986,7 +2054,8 @@ async function renderResults() {
     return;
   }
 
-  const matches = screenPrograms(programs, answers, limitLookup, proportionalStandards);
+  const screening = screenAll(programs, answers, limitLookup, proportionalStandards);
+  const matches = screening.results;
   const strong = matches.filter((m) => m.verdict === 'likely');
   const worthChecking = matches.filter((m) => m.verdict !== 'likely');
 
@@ -2149,6 +2218,11 @@ async function renderResults() {
       host.append(section);
     }
   }
+
+  const sharpen = buildSharpenNotice(screening.questions);
+  if (sharpen) host.append(sharpen);
+  const missed = buildNearMisses(screening.nearMisses);
+  if (missed) host.append(missed);
 
   host.append(
     el('div', { class: 'step__actions' }, [
