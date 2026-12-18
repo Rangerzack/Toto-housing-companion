@@ -656,7 +656,7 @@ async function tailorCircumstances() {
   const ranked = questionImpact(programs, answers, limitLookup, proportionalStandards);
   const host = $('#circumstance-choices');
   const labelFor = (key) => host.querySelector(`input[value="${key}"]`)?.closest('label');
-  const order = [...ALWAYS_ASKED, ...ranked.map((q) => q.key)];
+  const order = [...ALWAYS_ASKED, ...ranked.map((q) => q.key).filter((k) => !ALWAYS_ASKED.includes(k))];
   for (const key of order) {
     const label = labelFor(key);
     if (!label) continue;
