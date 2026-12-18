@@ -71,7 +71,7 @@ export function renderSavedAnswers(host, profile) {
         host.querySelector('.form-message').textContent = 'Saved. Your next form will use these.';
       } catch (e) { save.disabled = false; status.textContent = e.message; }
     });
-    host.replaceChildren(el('section', { class: 'release', 'aria-labelledby': 'answers-title' }, [
+    host.replaceChildren(el('section', { class: 'psection release-section', 'aria-labelledby': 'answers-title' }, [
       el('h2', { id: 'answers-title', text: 'Saved for your applications' }),
       el('p', { text: 'Answers you typed on an application form. Toto fills them into the next form so you never type them twice. Clear a box to remove it.' }),
       ...keys.map((k, i) => el('div', { class: 'field' }, [el('label', { for: `ans-${k}`, text: ANSWER_FIELDS[k].label }), inputs[i]])),

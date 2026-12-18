@@ -59,7 +59,7 @@ async function start() {
   renderReleaseSection($('#release'), { defaultName }).catch(() => {});
   // What Toto keeps from filling in forms: typed answers and the documents.
   renderSavedAnswers($('#saved-answers'), saved);
-  documentsSection({ sectionClass: 'release', titleClass: '' })
+  documentsSection({ sectionClass: 'psection release-section', titleClass: '' })
     .then((section) => { if (section) $('#documents').replaceChildren(section); })
     .catch(() => {});
 
