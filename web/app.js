@@ -32,6 +32,9 @@ import {
   stepsSatisfiedBy,
   profileToAnswers,
   answersToProfile,
+  loadApplied,
+  markApplied,
+  unmarkApplied,
 } from './profile.js?v=__BUILD__';
 
 // ---------------------------------------------------------------------------
@@ -92,6 +95,10 @@ let programs = null; // cached after first fetch
 // questionSteps() then drops so they are not asked a second time.
 let profileRow = null;
 let profileSteps = new Set();
+
+// Programs the signed-in person marked "I applied" (program_id -> applied_at).
+let appliedMap = new Map();
+if (isSignedIn()) loadApplied().then((m) => { appliedMap = m; });
 
 // Opt-in tracing for diagnosing the profile handoff: add ?debug=1. Only field
 // NAMES, counts and booleans are ever logged — never the values, which are
@@ -1393,6 +1400,17 @@ function renderResultCard(match, { lead = false } = {}) {
 // main column, everything actionable in an aside rail.
 const programDialog = document.getElementById('program-dialog');
 
+async function toggleApplied(programId, on) {
+  if (on) {
+    const at = await markApplied(programId);
+    if (at) appliedMap.set(programId, at);
+    return at;
+  }
+  const ok = await unmarkApplied(programId);
+  if (ok) appliedMap.delete(programId);
+  return ok;
+}
+
 function openProgramDialog(match) {
   const { program, verdict } = match;
   const eligibility = program.eligibility || {};
@@ -1436,6 +1454,9 @@ function openProgramDialog(match) {
           email: currentUser()?.email || null,
           signedIn: Boolean(profileRow),
           profileHref: 'profile/',
+          signInHref: 'login/',
+          appliedAt: appliedMap.get(program.program_id) || null,
+          onApplied: isSignedIn() ? (on) => toggleApplied(program.program_id, on) : null,
         })
       : el(
           'ol',

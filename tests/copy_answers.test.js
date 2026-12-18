@@ -1,6 +1,6 @@
 // Run with: deno test tests/
 import { assertEquals, assert } from 'jsr:@std/assert@1';
-import { copyGroups, copyAllText } from '../web/copy-answers.js';
+import { copyGroups, copyAllText, appliedLabel } from '../web/copy-answers.js';
 
 const sam = {
   first_name: 'Sam', last_name: 'Testcase', phone: '(541) 555-0142', state: 'OR',
@@ -49,4 +49,9 @@ Deno.test('mailing address shows only when one was given', () => {
 Deno.test('copy all is labelled plain text', () => {
   const text = copyAllText(copyGroups({ first_name: 'Sam', household_size: 2 }));
   assertEquals(text, 'About you\nFirst name: Sam\n\nHousehold and money\nPeople in household: 2');
+});
+
+Deno.test('the applied note reads as a short date', () => {
+  assertEquals(appliedLabel('2026-12-18T20:00:00Z'), 'Applied Dec 18 ✓');
+  assertEquals(appliedLabel('not a date'), 'Applied ✓');
 });
