@@ -1,0 +1,33 @@
+name: Audit application forms
+
+# Manual trigger. Runs scripts/audit_forms.py against the production database:
+# records each program's form as fillable / flat / web application in
+# form_audit, reloads form_field_map from data/form_field_maps/, and sets each
+# program's delivery route in program_delivery (direct/referral rows are never
+# overwritten). Re-run after load-data or after adding a field map.
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse to run outside master
+        if: github.ref_name != 'master'
+        run: |
+          echo "This workflow writes to the production database and must run from master."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Audit forms
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python scripts/audit_forms.py
