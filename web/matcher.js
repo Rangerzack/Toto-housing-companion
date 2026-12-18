@@ -1,4 +1,4 @@
-import { openness, benefitValue, isUrgentHelp, bundles, bestQuestions } from './insights.js?v=__BUILD__';
+import { openness, benefitValue, isUrgentHelp, bundles, bestQuestions, QUESTIONS } from './insights.js?v=__BUILD__';
 // ---------------------------------------------------------------------------
 // Matching engine
 // ---------------------------------------------------------------------------
@@ -662,5 +662,80 @@ export function screenAll(programs, answers, lookup, proportional, { today = new
   }
 
   nearMisses.sort((a, b) => a.ratio - b.ratio);
-  return { results: ordered, nearMisses: nearMisses.slice(0, 5), questions: bestQuestions(ordered) };
+  return {
+    results: ordered,
+    nearMisses: nearMisses.slice(0, 5),
+    questions: rankQuestions(programs, answers, lookup, proportional, ordered),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Fewest questions: what each yes/no question would actually change
+// ---------------------------------------------------------------------------
+
+/** The circumstance questions, in the screener's order. */
+export const CIRCUMSTANCE_KEYS = CIRCUMSTANCE_RULES.map((r) => r.key);
+
+/**
+ * For each circumstance not yet confirmed, re-screens every program as if the
+ * answer were yes and counts what that answer would change for THIS person in
+ * THIS market: programs it would SETTLE (possible -> likely), programs it
+ * would BOOST (a program built for that group, which then ranks higher), and
+ * every program it TOUCHES at all. A question with no effect anywhere in the
+ * person's area and needs is not worth their time: touches is 0.
+ *
+ * Counterfactual rather than counted from the notes, so qualifying any-of
+ * groups, implied answers (a utility visit implies the account) and the
+ * unhoused-implies-crisis rule are all honoured exactly as the matcher reads
+ * them. Unconfirmed stays "unknown", never "no", per the house rule.
+ *
+ * @returns {{key: string, settles: number, boosts: number, touches: number, score: number}[]}
+ *   best first; keys already confirmed are left out.
+ */
+export function questionImpact(programs, answers, lookup, proportional, { keys = CIRCUMSTANCE_KEYS } = {}) {
+  const base = new Map();
+  for (const program of programs) {
+    base.set(program.program_id, evaluateProgram(program, answers, lookup, proportional));
+  }
+  const out = [];
+  for (const key of keys) {
+    if (answers.circumstances?.[key]) continue;
+    const yes = { ...answers, circumstances: { ...(answers.circumstances || {}), [key]: true } };
+    let settles = 0;
+    let boosts = 0;
+    let touches = 0;
+    for (const program of programs) {
+      const before = base.get(program.program_id);
+      if (before.verdict === 'excluded') continue;
+      const after = evaluateProgram(program, yes, lookup, proportional);
+      const settled = before.verdict === 'possible' && after.verdict === 'likely';
+      const boosted = (after.fit?.length || 0) > (before.fit?.length || 0);
+      const changed = settled || boosted || after.verdict !== before.verdict ||
+        (after.checks?.length || 0) !== (before.checks?.length || 0);
+      if (settled) settles += 1;
+      if (boosted) boosts += 1;
+      if (changed) touches += 1;
+    }
+    out.push({ key, settles, boosts, touches, score: settles * 3 + boosts * 2 + touches });
+  }
+  return out.sort((a, b) => b.score - a.score || keys.indexOf(a.key) - keys.indexOf(b.key));
+}
+
+/**
+ * The follow-up questions worth asking, best first, in the shape
+ * insights.bestQuestions returns. Income leads when it is missing (it decides
+ * more programs than any yes/no question); then the circumstance questions by
+ * what they would change. Questions that change nothing are dropped.
+ */
+export function rankQuestions(programs, answers, lookup, proportional, results, limit = 5) {
+  const out = [];
+  if (answers.income == null) {
+    const income = bestQuestions(results, 10).find((q) => q.key === 'income');
+    if (income) out.push(income);
+  }
+  for (const q of questionImpact(programs, answers, lookup, proportional)) {
+    if (!q.touches || !QUESTIONS[q.key]) continue;
+    out.push({ key: q.key, ...QUESTIONS[q.key], settles: q.settles, touches: q.touches, boosts: q.boosts });
+  }
+  return out.slice(0, limit);
 }
