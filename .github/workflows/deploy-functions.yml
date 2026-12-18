@@ -54,6 +54,12 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy toto-intake --project-ref vhhcicawkhokncnhzboe --yes
 
+      # toto-assistant imports web/*.js, whose imports carry the ?v=__BUILD__
+      # cache-buster that deploy-pages rewrites. The function bundler reads it
+      # as part of the file name, so strip it in this runner's checkout only.
+      - name: Strip cache-buster from shared web modules
+        run: sed -i 's/?v=__BUILD__//g' web/*.js
+
       - name: Deploy toto-assistant
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
