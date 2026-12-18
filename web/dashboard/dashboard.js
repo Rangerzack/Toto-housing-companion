@@ -13,7 +13,7 @@ import {
 import { matchProfileToPrograms, matchProfileToListings } from '../profile-match.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
-import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
+import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
@@ -21,6 +21,7 @@ if (!requireAuth({ loginPath: '../login/' })) {
 }
 
 const message = $('#page-message');
+$('#dash-ask').hidden = !ASSISTANT_ENABLED;
 const resultsHost = $('#results');
 
 renderAccountNav($('#account-nav'), {
