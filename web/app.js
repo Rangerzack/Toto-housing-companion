@@ -21,7 +21,8 @@ import {
 } from './housing.js?v=__BUILD__';
 // Only to decide which header link to show. The wizard neither requires an
 // account nor reads one; answers still live in this tab alone.
-import { isSignedIn } from './auth.js?v=__BUILD__';
+import { isSignedIn, currentUser } from './auth.js?v=__BUILD__';
+import { copyPanel } from './copy-answers.js?v=__BUILD__';
 // The saved profile is the canonical copy of these answers. When someone is
 // signed in, the wizard reads it instead of asking again.
 import {
@@ -1424,17 +1425,27 @@ function openProgramDialog(match) {
   }
   steps.push(['They will confirm whether you qualify and what they can offer.', null]);
 
+  // An application on the agency's own website gets the copy panel: the
+  // apply link plus the person's answers, each one tap to copy.
   const rail = el('div', { class: 'pdialog__rail' }, [
     el('h4', { class: 'pdialog__railtitle', text: 'What to do next' }),
-    el(
-      'ol',
-      { class: 'steps' },
-      steps.map(([text, node]) =>
-        el('li', { class: 'steps__item' }, [
-          el('span', { class: 'steps__body' }, [el('span', { text }), node]),
-        ]),
-      ),
-    ),
+    program.apply_link
+      ? copyPanel({
+          linkUrl: program.apply_link,
+          profile: profileRow || answersToProfile(answers),
+          email: currentUser()?.email || null,
+          signedIn: Boolean(profileRow),
+          profileHref: 'profile/',
+        })
+      : el(
+          'ol',
+          { class: 'steps' },
+          steps.map(([text, node]) =>
+            el('li', { class: 'steps__item' }, [
+              el('span', { class: 'steps__body' }, [el('span', { text }), node]),
+            ]),
+          ),
+        ),
     match.openness?.note
       ? el('p', { class: 'pdialog__open' }, [
           el('span', { class: `dot dot--${match.openness.state === 'closed' ? 'closed' : 'open'}`, 'aria-hidden': 'true' }),

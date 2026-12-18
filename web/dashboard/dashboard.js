@@ -16,6 +16,7 @@ import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
+import { copyPanel } from '../copy-answers.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
   throw new Error('redirecting to sign in');
@@ -523,6 +524,20 @@ function openProgram(program, match) {
                 text: 'Program website',
               })
             : null,
+        ])
+      : null,
+    // Applications on the agency's own website: the apply link plus the
+    // profile's answers, each one tap to copy (web/copy-answers.js).
+    program.apply_link
+      ? el('div', { class: 'pdialog__rail pdialog__rail--copy' }, [
+          el('h3', { class: 'pdialog__railtitle', text: 'Apply online' }),
+          copyPanel({
+            linkUrl: program.apply_link,
+            profile,
+            email: currentUser()?.email || null,
+            signedIn: true,
+            profileHref: '../profile/',
+          }),
         ])
       : null,
   );
