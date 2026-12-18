@@ -2,7 +2,7 @@
 // Signed-in only. See intake.ts for the rules.
 import { requireUser } from '../_shared/auth.ts';
 import { HttpError, cors, errorResponse, json } from '../_shared/http.ts';
-import { approve, deliver, prepare, releaseDownload, revokeRelease, signApplication, signRelease, type Deps } from './intake.ts';
+import { approve, deliver, prepare, releaseDownload, saveAnswers, revokeRelease, signApplication, signRelease, type Deps } from './intake.ts';
 
 export async function handler(req: Request, deps: () => Deps, auth = requireUser): Promise<Response> {
   const headers = cors(req.headers.get('Origin'));
@@ -13,6 +13,7 @@ export async function handler(req: Request, deps: () => Deps, auth = requireUser
     const step = new URL(req.url).pathname.split('/').filter(Boolean).pop();
     const body = await req.json().catch(() => ({}));
     if (step === 'prepare') return json(await prepare(deps(), user, body.program_id), 200, headers);
+    if (step === 'answers') return json(await saveAnswers(deps(), user, body), 200, headers);
     if (step === 'approve') return json(await approve(deps(), user, body), 200, headers);
     if (step === 'deliver') return json(await deliver(deps(), user, body), 200, headers);
     const meta = {

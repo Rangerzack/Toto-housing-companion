@@ -1,4 +1,4 @@
-import { requireAuth, signOut, currentUser, authedFetch } from '../auth.js?v=__BUILD__';
+import { requireAuth, signOut, currentUser } from '../auth.js?v=__BUILD__';
 import {
   completion,
   loadProfile,
@@ -15,7 +15,7 @@ import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.
 import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
-import { intake, loadRelease, RELEASE_TITLE } from '../signature.js?v=__BUILD__';
+import { documentsSection } from '../documents.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
   throw new Error('redirecting to sign in');
@@ -615,42 +615,10 @@ async function renderViewed() {
   else resultsHost.append(node);
 }
 
-// Applications prepared in Ask Toto, newest first, with the signed copy when
-// there is one, plus the ROI and E-signature release.
+// Applications prepared in Ask Toto plus the release (shared with the profile).
 async function renderDocuments() {
-  const res = await authedFetch('applications?select=id,program_name,status,approved_at,signed_at&status=neq.draft&order=created_at.desc&limit=20');
-  const apps = res.ok ? await res.json() : [];
-  const release = await loadRelease().catch(() => null);
-  if (!apps.length && !release) return;
-  const status = el('p', { class: 'form-message', role: 'status' });
-  const download = (body) => async () => {
-    try { location.assign((await intake(...body)).url); } catch (e) { status.textContent = e.message; }
-  };
-  const items = apps.map((a) => el('li', { class: 'result result--program' }, [
-    el('h3', { class: 'result__name', text: a.program_name }),
-    el('p', { class: 'result__admin', text: a.signed_at
-      ? `Signed ${new Date(a.signed_at).toLocaleDateString()}`
-      : `Approved ${new Date(a.approved_at).toLocaleDateString()} · not signed` }),
-    el('div', { class: 'result__cardactions' }, [
-      el('button', { type: 'button', class: 'btn btn--ghost btn--sm', text: 'Download',
-        onclick: download(['deliver', { application_id: a.id, channel: 'download', idempotency_key: crypto.randomUUID() }]) }),
-    ]),
-  ]));
-  if (release) items.unshift(el('li', { class: 'result result--program' }, [
-    el('h3', { class: 'result__name', text: RELEASE_TITLE }),
-    el('p', { class: 'result__admin', text: release.active
-      ? `Signed ${new Date(release.signed_at).toLocaleDateString()}`
-      : release.revoked_at ? 'Withdrawn' : 'Needs signing again' }),
-    el('div', { class: 'result__cardactions' }, [
-      el('button', { type: 'button', class: 'btn btn--ghost btn--sm', text: 'Download', onclick: download(['release-download']) }),
-      el('a', { class: 'btn btn--ghost btn--sm', href: '../profile/#release', text: 'Manage' }),
-    ]),
-  ]));
-  resultsHost.append(el('section', { class: 'dash-section', id: 'documents-section' }, [
-    el('div', { class: 'dash-section__head' }, [el('h2', { class: 'dash-section__title', text: 'Your documents' })]),
-    el('ul', { class: 'results__list' }, items),
-    status,
-  ]));
+  const section = await documentsSection({ manageHref: '../profile/#release' });
+  if (section) resultsHost.append(section);
 }
 
 function renderFooterActions() {

@@ -8,6 +8,7 @@ import {
 } from '../profile.js?v=__BUILD__';
 import { $, el, renderField, renderAccountNav, setMessage, busy } from '../account-ui.js?v=__BUILD__';
 import { renderReleaseSection } from '../signature.js?v=__BUILD__';
+import { documentsSection, renderSavedAnswers } from '../documents.js?v=__BUILD__';
 
 // The redirect is a courtesy, not the security boundary — RLS is. See the note
 // on requireAuth in auth.js.
@@ -56,6 +57,11 @@ async function start() {
   // counts towards completion.
   const defaultName = [saved.first_name, saved.last_name].filter(Boolean).join(' ');
   renderReleaseSection($('#release'), { defaultName }).catch(() => {});
+  // What Toto keeps from filling in forms: typed answers and the documents.
+  renderSavedAnswers($('#saved-answers'), saved);
+  documentsSection({ sectionClass: 'release', titleClass: '' })
+    .then((section) => { if (section) $('#documents').replaceChildren(section); })
+    .catch(() => {});
 
   if (new URLSearchParams(location.search).get('welcome')) {
     setMessage(

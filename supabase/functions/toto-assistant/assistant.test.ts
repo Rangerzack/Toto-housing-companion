@@ -86,6 +86,16 @@ Deno.test('get_profile shows only known fields, so the model asks only for the m
   assertEquals(JSON.parse(out.content), { household_size: 3 });
 });
 
+Deno.test('get_profile names saved form answers but never shows their values', async () => {
+  const out = await runTool('get_profile', {}, {
+    getProfile: () => Promise.resolve({ household_size: 3, form_answers: { home_street: '12 Elm St' } }),
+    updateProfile: () => Promise.resolve({}), hasConsent: () => Promise.resolve(true),
+    screen: () => Promise.resolve({ results: [] }), getProgram: () => Promise.resolve({}), prepare: () => Promise.resolve({}),
+  });
+  assertEquals(JSON.parse(out.content), { household_size: 3, saved_form_answers: ['home_street'] });
+  assert(!out.content.includes('Elm'));
+});
+
 Deno.test('update_profile refuses unknown columns', async () => {
   const h = harness([]);
   const out = await runTool('update_profile', { fields: { user_id: 'x' } }, h.deps.tools);
