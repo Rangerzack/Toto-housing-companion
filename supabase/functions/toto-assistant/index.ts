@@ -3,7 +3,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.22.0';
 import { requireUser, type SessionUser } from '../_shared/auth.ts';
 import { HttpError, cors, errorResponse, json } from '../_shared/http.ts';
 import { eq, serviceRest } from '../_shared/rest.ts';
-import { chatTurn, type TurnDeps } from './assistant.ts';
+import { chatTurn, DEFAULT_MODEL, type TurnDeps } from './assistant.ts';
 import { screen } from './screen.ts';
 import { WRITABLE_PROFILE_FIELDS } from './tools.ts';
 import { prepare } from '../toto-intake/intake.ts';
@@ -17,7 +17,7 @@ export function liveTurnDeps(user: SessionUser): TurnDeps {
   const intake = liveIntakeDeps();
   return {
     client: new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') }) as unknown as TurnDeps['client'],
-    model: Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-opus-5-5',
+    model: Deno.env.get('ANTHROPIC_MODEL') || DEFAULT_MODEL,
     effort: Deno.env.get('ANTHROPIC_EFFORT') ?? 'low',
     // Log events and counts only: never message text.
     log: { info: (event, data) => console.log(JSON.stringify({ event, ...data })) },
