@@ -7,7 +7,24 @@ import { chatTurn, DEFAULT_MODEL, type TurnDeps } from './assistant.ts';
 import { screen } from './screen.ts';
 import { WRITABLE_PROFILE_FIELDS } from './tools.ts';
 import { prepare } from '../toto-intake/intake.ts';
+import { OPENROUTER_DEFAULT_MODEL, openRouterClient } from './openrouter.ts';
 import { liveDeps as liveIntakeDeps } from '../toto-intake/live.ts';
+
+// AI_PROVIDER picks who answers: 'anthropic' (default) or 'openrouter' for
+// free-tier testing. Everything else (redaction, tools, matcher) is shared.
+export function modelConfig(env: (k: string) => string | undefined = (k) => Deno.env.get(k)):
+  Pick<TurnDeps, 'client' | 'model'> {
+  if ((env('AI_PROVIDER') ?? '').toLowerCase() === 'openrouter') {
+    return {
+      client: openRouterClient(env('OPENROUTER_API_KEY') ?? ''),
+      model: env('OPENROUTER_MODEL') || OPENROUTER_DEFAULT_MODEL,
+    };
+  }
+  return {
+    client: new Anthropic({ apiKey: env('ANTHROPIC_API_KEY') }) as unknown as TurnDeps['client'],
+    model: env('ANTHROPIC_MODEL') || DEFAULT_MODEL,
+  };
+}
 
 export function liveTurnDeps(user: SessionUser): TurnDeps {
   const rest = serviceRest();
@@ -16,8 +33,7 @@ export function liveTurnDeps(user: SessionUser): TurnDeps {
     (await rest.select<Record<string, unknown>>('profiles', `user_id=${uid}&limit=1`))[0] ?? {};
   const intake = liveIntakeDeps();
   return {
-    client: new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') }) as unknown as TurnDeps['client'],
-    model: Deno.env.get('ANTHROPIC_MODEL') || DEFAULT_MODEL,
+    ...modelConfig(),
     effort: Deno.env.get('ANTHROPIC_EFFORT') ?? 'low',
     // Log events and counts only: never message text.
     log: { info: (event, data) => console.log(JSON.stringify({ event, ...data })) },

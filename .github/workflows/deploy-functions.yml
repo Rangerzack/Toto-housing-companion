@@ -46,7 +46,8 @@ jobs:
       # The signed-in functions keep JWT verification ON: callers send the
       # person's session token, and each function also checks it itself.
       # Secrets (set in the dashboard, never here): ANTHROPIC_API_KEY,
-      # optional ANTHROPIC_MODEL / ANTHROPIC_EFFORT, RESEND_API_KEY,
+      # optional ANTHROPIC_MODEL / ANTHROPIC_EFFORT, or AI_PROVIDER=openrouter
+      # with OPENROUTER_API_KEY (+ optional OPENROUTER_MODEL), RESEND_API_KEY,
       # EMAIL_FROM. SUPABASE_URL, SUPABASE_ANON_KEY and
       # SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
       - name: Deploy toto-intake
