@@ -165,7 +165,16 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   functions write with the service role after `requireUser`.
 - **Field maps** live in `data/form_field_maps/*.json`, checked against the
   real PDF by `scripts/audit_forms.py`; SSN/account/DOB/signature fields are
-  always left blank.
+  never prefilled. A field the PDF reuses across rows (EAP's `Veteran 1`) or
+  that means something else than its name (`Rent home`) is left blank.
+- **E-signatures** (`0018_esign.sql`, `toto-intake/sign.ts`, `web/signature.js`,
+  zack 2026-12-18): each person signs one **"ROI and E-signature release"**
+  (drawn or typed) on their profile or in Toto the first time; then each
+  approved form is signed only by its own click ("Sign with my signature on
+  file"), stamped at `SIGNATURE_SPOTS` with an audit page, and saved beside
+  the unsigned copy. The wording lives in `web/release-text.js`; changing it
+  means bumping `RELEASE_VERSION` (everyone re-signs). Draft wording — needs
+  legal review before real applicants.
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,

@@ -15,6 +15,7 @@ import { HttpError, canonicalJson, sha256 } from '../_shared/http.ts';
 import { profileValues, VALUE_LABELS, type Profile } from './values.ts';
 import { plan, fillForm, type FieldMapRow } from './fill.ts';
 import { buildPacket } from './packet.ts';
+import { RELEASE_TEXT, RELEASE_TITLE, RELEASE_VERSION, isPng, releasePdf, sha256Bytes, signForm, type SignatureInput } from './sign.ts';
 
 export type Route = 'direct' | 'referral' | 'form' | 'link' | 'packet';
 
@@ -40,12 +41,32 @@ export interface Application {
   approved_recipient?: string | null;
   approved_at?: string | null;
   file_path?: string | null;
+  signed_file_path?: string | null;
+  signed_at?: string | null;
 }
+
+/** The person's "ROI and E-signature release" (one per person). */
+export interface Release {
+  user_id: string;
+  printed_name: string;
+  method: 'drawn' | 'typed';
+  typed_text: string | null;
+  image_path: string | null;
+  release_version: string;
+  release_sha256: string;
+  pdf_path: string;
+  signed_at: string;
+  ip: string | null;
+  user_agent: string | null;
+  revoked_at: string | null;
+}
+
+export interface RequestMeta { ip: string | null; userAgent: string | null }
 
 export interface Action {
   id: string;
   application_id: string;
-  action: 'approve' | 'download' | 'email' | 'save';
+  action: 'approve' | 'download' | 'email' | 'save' | 'sign';
   idempotency_key: string;
   status: 'pending' | 'done' | 'failed';
   recipient?: string | null;
@@ -77,6 +98,10 @@ export interface Store {
   /** Inserts, or returns the existing row for the same (application, action, key). */
   claimAction(row: Omit<Action, 'id' | 'status'>): Promise<{ action: Action; created: boolean }>;
   updateAction(id: string, patch: Partial<Action>): Promise<void>;
+  getRelease(userId: string): Promise<Release | null>;
+  /** Replaces any earlier release for the same person. */
+  saveRelease(row: Release): Promise<void>;
+  revokeRelease(userId: string, at: string): Promise<void>;
 }
 
 export interface Files {
@@ -211,13 +236,15 @@ export async function deliver(
   if (!app) throw new HttpError(404, 'No such application.');
   if (app.status === 'draft' || !app.file_path || !app.approved_recipient) throw new HttpError(409, 'Approve the application first.');
 
+  // A signed copy, when there is one, is the one that goes out.
+  const filePath = app.signed_file_path ?? app.file_path;
   const { action, created } = await deps.store.claimAction({
     application_id: app.id, action: channel, idempotency_key: key,
     recipient: channel === 'email' ? app.approved_recipient : null,
   });
 
   if (channel === 'download') {
-    const url = await deps.files.signedUrl(app.file_path);
+    const url = await deps.files.signedUrl(filePath);
     if (action.status !== 'done') await deps.store.updateAction(action.id, { status: 'done' });
     return { ok: true, url };
   }
@@ -231,7 +258,7 @@ export async function deliver(
   // retry after the provider sent but before this row was marked done cannot
   // produce a second email.
   if (!created && action.status === 'done') return { ok: true };
-  const pdf = await deps.files.get(app.file_path);
+  const pdf = await deps.files.get(filePath);
   const { messageId } = await deps.email.send(
     app.approved_recipient, `Your application packet: ${app.program_name}`, pdf,
     `${app.program_name.replace(/[^A-Za-z0-9]+/g, '-')}.pdf`, `${app.id}:email:${key}`,
@@ -239,4 +266,119 @@ export async function deliver(
   await deps.store.updateAction(action.id, { status: 'done', provider_message_id: messageId });
   if (app.status !== 'delivered') await deps.store.updateApplication(app.id, { status: 'delivered' });
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// E-signatures (see sign.ts)
+// ---------------------------------------------------------------------------
+const RELEASE_DAYS = 365;
+const MAX_SIGNATURE_CHARS = 400_000; // base64 PNG data URL
+
+/** "MM/DD/YYYY" as the person's device shows today; must be within a day of now. */
+export function checkLocalDate(raw: unknown, now = new Date()): string {
+  const m = typeof raw === 'string' ? /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw) : null;
+  if (!m) throw new HttpError(400, 'A date (MM/DD/YYYY) is required.');
+  const t = Date.UTC(Number(m[3]), Number(m[1]) - 1, Number(m[2]), 12);
+  if (Math.abs(t - now.getTime()) > 36 * 3600 * 1000) throw new HttpError(400, 'That date is not today.');
+  return raw as string;
+}
+
+function readSignature(body: { method?: unknown; signature_png?: unknown; typed_text?: unknown }): SignatureInput {
+  if (body.method === 'typed') {
+    const text = typeof body.typed_text === 'string' ? body.typed_text.trim() : '';
+    if (text.length < 2 || text.length > 100) throw new HttpError(400, 'Type your full name to sign.');
+    return { method: 'typed', text };
+  }
+  if (body.method === 'drawn') {
+    const raw = typeof body.signature_png === 'string' ? body.signature_png : '';
+    const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(raw);
+    if (!m || raw.length > MAX_SIGNATURE_CHARS) throw new HttpError(400, 'Draw your signature to sign.');
+    const png = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0));
+    if (!isPng(png)) throw new HttpError(400, 'Draw your signature to sign.');
+    return { method: 'drawn', png };
+  }
+  throw new HttpError(400, 'Choose to draw or type your signature.');
+}
+
+export function releaseIsActive(r: Release | null, now = new Date()): r is Release {
+  return !!r && !r.revoked_at && r.release_version === RELEASE_VERSION &&
+    now.getTime() - new Date(r.signed_at).getTime() < RELEASE_DAYS * 86400 * 1000;
+}
+
+export async function signRelease(
+  deps: Deps, user: { userId: string; email: string | null },
+  body: { printed_name?: unknown; agree?: unknown; local_date?: unknown; method?: unknown; signature_png?: unknown; typed_text?: unknown },
+  meta: RequestMeta,
+) {
+  if (body.agree !== true) throw new HttpError(400, 'Tick the box to agree to the release.');
+  const printedName = typeof body.printed_name === 'string' ? body.printed_name.trim() : '';
+  if (printedName.length < 2 || printedName.length > 100) throw new HttpError(400, 'Enter your full name.');
+  const localDate = checkLocalDate(body.local_date);
+  const sig = readSignature(body);
+  const signedAt = new Date().toISOString();
+  const releaseSha = await sha256(RELEASE_TEXT.join('\n'));
+  const pdf = await releasePdf(sig, {
+    printedName, email: user.email, signedAt, localDate, ip: meta.ip, userAgent: meta.userAgent,
+    documentSha256: releaseSha, title: `${RELEASE_TITLE} (version ${RELEASE_VERSION})`,
+  });
+  const pdf_path = `${user.userId}/roi-esignature-release.pdf`;
+  await deps.files.put(pdf_path, pdf);
+  let image_path: string | null = null;
+  if (sig.method === 'drawn') {
+    image_path = `${user.userId}/signature.png`;
+    await deps.files.put(image_path, sig.png);
+  }
+  await deps.store.saveRelease({
+    user_id: user.userId, printed_name: printedName, method: sig.method,
+    typed_text: sig.method === 'typed' ? sig.text : null, image_path,
+    release_version: RELEASE_VERSION, release_sha256: releaseSha, pdf_path, signed_at: signedAt,
+    ip: meta.ip, user_agent: meta.userAgent, revoked_at: null,
+  });
+  return { signed_at: signedAt, release_version: RELEASE_VERSION };
+}
+
+export async function revokeRelease(deps: Deps, user: { userId: string }) {
+  const r = await deps.store.getRelease(user.userId);
+  if (!r || r.revoked_at) return { ok: true };
+  await deps.store.revokeRelease(user.userId, new Date().toISOString());
+  return { ok: true };
+}
+
+export async function releaseDownload(deps: Deps, user: { userId: string }) {
+  const r = await deps.store.getRelease(user.userId);
+  if (!r) throw new HttpError(404, 'No release on file.');
+  return { url: await deps.files.signedUrl(r.pdf_path) };
+}
+
+export async function signApplication(
+  deps: Deps, user: { userId: string; email: string | null },
+  body: { application_id?: unknown; idempotency_key?: unknown; local_date?: unknown },
+  meta: RequestMeta,
+) {
+  const key = checkKey(body.idempotency_key);
+  const app = await deps.store.getOwnApplication(user.userId, String(body.application_id ?? ''));
+  if (!app) throw new HttpError(404, 'No such application.');
+  if (app.status === 'draft' || !app.file_path) throw new HttpError(409, 'Approve the application first.');
+  if (app.route !== 'form') throw new HttpError(409, 'Only filled forms can be signed.');
+  if (app.signed_file_path) return { signed_at: app.signed_at };
+  const release = await deps.store.getRelease(user.userId);
+  if (!releaseIsActive(release)) throw new HttpError(428, 'Sign the ROI and E-signature release first.');
+  const localDate = checkLocalDate(body.local_date);
+
+  const { action } = await deps.store.claimAction({ application_id: app.id, action: 'sign', idempotency_key: key, recipient: null });
+  const sig: SignatureInput = release.method === 'drawn' && release.image_path
+    ? { method: 'drawn', png: await deps.files.get(release.image_path) }
+    : { method: 'typed', text: release.typed_text ?? release.printed_name };
+  const unsigned = await deps.files.get(app.file_path);
+  const signedAt = new Date().toISOString();
+  const signed = await signForm(unsigned, app.preview.form_file, sig, {
+    printedName: release.printed_name, email: user.email, signedAt, localDate,
+    ip: meta.ip, userAgent: meta.userAgent, documentSha256: await sha256Bytes(unsigned),
+    title: app.program_name, releaseSignedAt: release.signed_at,
+  });
+  const signed_file_path = `${user.userId}/${app.id}-signed.pdf`;
+  await deps.files.put(signed_file_path, signed);
+  await deps.store.updateApplication(app.id, { signed_file_path, signed_at: signedAt });
+  await deps.store.updateAction(action.id, { status: 'done' });
+  return { signed_at: signedAt };
 }
