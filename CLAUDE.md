@@ -192,6 +192,13 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   crisis/repair and NED vouchers share an application) sit after their
   partner. `bestQuestions()` ranks follow-ups by how many programs one answer
   settles; near misses are income-only exclusions within 35% of the limit.
+- **Copy panel** (`web/copy-answers.js`, zack 2026-12-18): programs whose
+  `program_delivery.route` is `link` (application on the agency's own site)
+  get "Apply online" plus the person's answers, each one tap to copy, in the
+  results dialog and the dashboard dialog. Toto never fills or submits another
+  site's form; the panel lists only stored, non-sensitive answers (never
+  disability/crisis flags, SSN, DOB, accounts). `fetchProgramCatalogue()` sets
+  `program.apply_link`.
 - **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
   with publishable-key, state, origin and rate checks, not Verify JWT.
 - Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,

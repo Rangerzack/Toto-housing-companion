@@ -2234,3 +2234,40 @@ dialog.pdialog::backdrop { background: rgba(15, 12, 10, 0.55); }
   color: var(--ink-soft);
   font-size: 0.9375rem;
 }
+
+/* --- Copy panel: applications on the agency's own website (copy-answers.js) --- */
+.pdialog__rail--copy { margin-top: 1.25rem; }
+.copysteps { margin: 0 0 1rem; padding-left: 1.25rem; display: grid; gap: 0.6rem; line-height: 1.5; }
+.copysteps li::marker { font-weight: 700; color: var(--primary); }
+.copysteps strong { display: block; }
+.copypanel__apply { display: inline-flex; margin: 0.45rem 0 0.25rem; }
+.copypanel__hint { display: block; font-size: 0.875rem; color: var(--ink-faint); }
+.copybox { background: var(--surface); border-radius: var(--radius); padding: 1rem; display: grid; gap: 0.9rem; }
+.copybox__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.copybox__title { margin: 0; font-size: 1rem; }
+.copybox__sub { margin: 0.2rem 0 0; font-size: 0.875rem; color: var(--ink-faint); }
+.copyall { flex: none; min-height: 44px; }
+.copygroup__title {
+  margin: 0 0 0.2rem; font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint);
+}
+.copyrow {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.4rem 0; border-bottom: 1px solid var(--border);
+}
+.copyrow__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.copyrow__label { font-size: 0.75rem; color: var(--ink-faint); }
+.copyrow__value { font-weight: 500; overflow-wrap: anywhere; }
+.copybtn {
+  flex: none; min-width: 5.5rem; min-height: 44px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--primary);
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+.copybtn:hover { background: var(--primary-tint); }
+.copybtn:focus-visible { outline: 3px solid var(--primary-ring); outline-offset: 2px; }
+.copybtn--done, .copybtn--done:hover { border-color: var(--likely); background: var(--likely-tint); color: var(--likely); }
+.copybox__safe {
+  margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--ink-soft);
+  background: var(--surface-sunken); border-radius: var(--radius-sm); padding: 0.65rem 0.75rem;
+}
+.copybox__edit { font-size: 0.875rem; font-weight: 600; }
