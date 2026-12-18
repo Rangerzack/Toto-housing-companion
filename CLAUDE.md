@@ -143,6 +143,29 @@ Artboard sources are in `design/canvas/` — edit those, then re-seed and
 republish with the `/design` skill (keep contract 0.1.31 and the 🖌️ favicon;
 republish to the same artifact URL). Keep the canvas in sync with what ships.
 
+## V2: Ask Toto (assistant + intake), branch `v2`
+
+- **One matcher still.** `toto-assistant` screens by importing
+  `web/matcher.js` + `profileToAnswers` (see `toto-assistant/screen.ts`);
+  never add a second rules engine. Programs with no structured rule
+  (`hasUsableRules`) or `NOT VERIFIED` confidence are never "likely" and show
+  as "Other resources that may help".
+- **Redaction first** (`toto-assistant/redact.ts`): before storage, logs,
+  tools and the Anthropic request. The model has no tool that approves or
+  sends; approval is a button bound to the preview hash and the account's
+  own email.
+- **Intake tables key on stable ids** (`0017_intake.sql`): load_data.py
+  deletes and reinserts programs and forms, so nothing there may cascade
+  from `programs`. Clients only READ applications/actions/chat; the
+  functions write with the service role after `requireUser`.
+- **Field maps** live in `data/form_field_maps/*.json`, checked against the
+  real PDF by `scripts/audit_forms.py`; SSN/account/DOB/signature fields are
+  always left blank.
+- **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
+  with publishable-key, state, origin and rate checks, not Verify JWT.
+- Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,
+  `pytest scripts/tests`, `scripts/test_migrations.sh` (local Postgres).
+
 ## Open items
 
 JHCDC call about its 2025 table (issue #2); paste the 13 MN cell fixes into
