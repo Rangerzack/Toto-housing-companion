@@ -49,6 +49,17 @@ export function supportsFallback(model: string): boolean {
   return !model.startsWith('claude-haiku');
 }
 
+// The chat shows text, never HTML, and some models (free OpenRouter ones in
+// particular) write Markdown anyway. Strip the marks so nobody sees "**".
+export function plainText(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/__(.+?)__/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[*]\s+/gm, '- ');
+}
+
 export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<TurnResult> {
   if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
     return { reply: 'Type a message to get started.' };
@@ -124,6 +135,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   }
 
   if (!reply) reply = 'Sorry, I lost my train of thought. Could you say that again?';
+  reply = plainText(reply);
   await deps.chat.append('assistant', reply);
   return { reply, results, application };
 }

@@ -190,3 +190,10 @@ Deno.test('a program with a fillable-form or online route counts as having a for
 Deno.test('the prompt asks for plain text, since the chat does not render Markdown', () => {
   assert(SYSTEM_PROMPT.includes('plain text only'));
 });
+
+Deno.test('Markdown marks are stripped from replies, since the chat shows plain text', async () => {
+  const h = harness([msg([text('## Results\n**8 programs** are `likely`.\n* EAP')])]);
+  const out = await chatTurn('hi', h.deps);
+  assertEquals(out.reply, 'Results\n8 programs are likely.\n- EAP');
+  assertEquals(h.stored.at(-1), out.reply);
+});
