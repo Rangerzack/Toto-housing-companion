@@ -70,3 +70,13 @@ Deno.test('parses typed money', () => {
   assertEquals(parseMoney(''), null);
   assertEquals(parseMoney('abc'), null);
 });
+
+Deno.test('a saved "no" counts as known, a blank does not', async () => {
+  const { knownCircumstances } = await import('../web/hub/flow.js');
+  const known = knownCircumstances({ is_veteran: false, has_disability: null, age_range: '25-54', housing_status: 'renting' });
+  assert(known.has('veteran'));
+  assert(!known.has('disability'));
+  assert(known.has('senior'));
+  assert(known.has('unhoused'));
+  assert(!known.has('crisis'));
+});
