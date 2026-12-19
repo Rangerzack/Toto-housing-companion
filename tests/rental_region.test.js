@@ -16,3 +16,26 @@ Deno.test('counties outside a region are searched alone', () => {
   assertEquals(rentalCounties('OR', ['Lane']), ['Lane']);
   assertEquals(rentalCounties('MN', ['Stearns']), ['Stearns']);
 });
+
+Deno.test('listings we can place in the area lead; unplaced cities follow, never hidden', () => {
+  const answers = { state: 'OR', counties: ['Jackson'], income: 60000 };
+  const rows = [
+    { id: 'a', city: 'Gaylord', state: 'OR', rent: 500 },
+    { id: 'b', city: 'Medford', state: 'OR', rent: 900 },
+  ];
+  const shown = screenListings(rows, answers, countiesForCity);
+  assertEquals(shown.map((m) => m.listing.city), ['Medford', 'Gaylord']);
+  assertEquals(shown.map((m) => m.placed), [true, null]);
+});
+
+Deno.test('a placeholder rent ($1) sorts after real rents and claims no budget fit', () => {
+  const answers = { state: 'OR', counties: ['Jackson'], income: 60000 };
+  const rows = [
+    { id: 'a', city: 'Medford', state: 'OR', rent: 1 },
+    { id: 'b', city: 'Medford', state: 'OR', rent: 900 },
+  ];
+  const shown = screenListings(rows, answers, countiesForCity);
+  assertEquals(shown.map((m) => m.listing.rent), [900, 1]);
+  assertEquals(shown[1].rentSuspect, true);
+  assertEquals(shown[1].affordable, null);
+});

@@ -345,4 +345,23 @@ input.addEventListener('keydown', (e) => {
 });
 
 addMessage('assistant', `Hi! I can check housing and utility programs near you and help you get an application ready. What do you need help with?`);
+
+// Starters: one tap instead of a blank box. They go through the same submit
+// path as typed text, so consent and redaction apply exactly the same.
+const STARTERS = [
+  'What might I qualify for?',
+  'Help with my heating or electric bill',
+  "I'm behind on rent",
+  'Help me fill out an application',
+];
+const starters = el('div', { class: 'chat__starters', role: 'group', 'aria-label': 'Suggestions' },
+  STARTERS.map((text) => el('button', {
+    type: 'button',
+    class: 'chip-btn',
+    text,
+    onclick: () => { starters.remove(); input.value = text; form.requestSubmit(); },
+  })));
+log.after(starters);
+form.addEventListener('submit', () => starters.remove(), { once: true });
+
 checkConsent().catch(() => {});

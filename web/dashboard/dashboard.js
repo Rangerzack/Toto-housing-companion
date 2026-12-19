@@ -277,8 +277,9 @@ function section({ title, hint, items, empty }) {
 // ---------------------------------------------------------------------------
 
 const BADGE = {
-  strong: { class: 'badge badge--likely', label: '✓ Strong match' },
-  possible: { class: 'badge badge--possible', label: 'Possible match' },
+  // The same words and marks as the results page: one product, one vocabulary.
+  strong: { class: 'badge badge--likely', label: '✓ Likely match' },
+  possible: { class: 'badge badge--possible', label: '◔ Worth checking' },
   none: { class: 'badge', label: 'Not a match' },
 };
 
@@ -316,8 +317,9 @@ function programCard({ program, match, open, bundledWith, bundles }) {
           : null,
       ]),
       el('div', { class: 'result__headside' }, [
+        // No 0-100 score: results never show one, and "93/100" reads as a
+        // grade the program gave, not our estimate.
         el('span', { class: badge.class, text: badge.label }),
-        el('span', { class: 'match-score', text: `${match.score}/100` }),
       ]),
     ]),
     appliedMap.has(program.program_id)
@@ -347,7 +349,7 @@ function saveButton(key, ref) {
   const button = el('button', {
     type: 'button',
     class: 'btn btn--ghost btn--sm',
-    text: savedKeys.has(key) ? 'Saved ✓' : '+ Save',
+    text: savedKeys.has(key) ? '♥ Saved' : '♡ Save',
     'aria-pressed': savedKeys.has(key) ? 'true' : 'false',
     onclick: async () => {
       const wasSaved = savedKeys.has(key);
@@ -366,7 +368,7 @@ function saveButton(key, ref) {
     },
   });
   function paint() {
-    button.textContent = savedKeys.has(key) ? 'Saved ✓' : '+ Save';
+    button.textContent = savedKeys.has(key) ? '♥ Saved' : '♡ Save';
     button.setAttribute('aria-pressed', savedKeys.has(key) ? 'true' : 'false');
   }
   return button;

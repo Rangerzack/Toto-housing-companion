@@ -163,14 +163,17 @@ function node(tag, props = {}, children = []) {
  * @param {{linkUrl: string, profile: object|null, email?: string|null,
  *          profileHref?: string, signedIn?: boolean, appliedAt?: string|null,
  *          onApplied?: (on: boolean) => Promise<string|null|boolean>,
- *          signInHref?: string}} opts
+ *          signInHref?: string, hasAccount?: boolean}} opts
+ *   signedIn means the answers come from the saved profile; hasAccount (defaults
+ *   to signedIn) means the person is signed in at all, so a signed-in person
+ *   answering a fresh screener is never told to sign in.
  *   onApplied(true) records "I applied" and resolves to the timestamp (null on
  *   failure); onApplied(false) removes it. Without it, step 4 invites sign-in.
  * @returns {HTMLElement}
  */
 export function copyPanel({
   linkUrl, profile, email = null, profileHref = 'profile/', signedIn = false,
-  appliedAt = null, onApplied = null, signInHref = 'login/',
+  appliedAt = null, onApplied = null, signInHref = 'login/', hasAccount = signedIn,
 }) {
   const groups = copyGroups(profile, email);
   const buttons = [];
@@ -248,7 +251,11 @@ export function copyPanel({
           node('h4', { class: 'copybox__title', text: 'Your answers, ready to copy' }),
           node('p', {
             class: 'copybox__sub',
-            text: signedIn ? 'From your Toto profile.' : 'From the answers you gave here. Sign in to save more, like your address.',
+            text: signedIn
+              ? 'From your Toto profile.'
+              : hasAccount
+                ? 'From the answers you gave here.'
+                : 'From the answers you gave here. Sign in to save more, like your address.',
           }),
         ]),
         groups.length ? allBtn : null,
