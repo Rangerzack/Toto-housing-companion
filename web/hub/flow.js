@@ -185,6 +185,33 @@ export function applyAnswer(answers, stepId, value, { states }) {
   return a;
 }
 
+/**
+ * Circumstance -> the profile field that stores it. Children and age are
+ * read from children_count / is_pregnant / age_range, which the hub does not
+ * write; the rest are saved yes AND no so they are never asked twice.
+ */
+export const CIRCUMSTANCE_FIELDS = {
+  veteran: 'is_veteran',
+  disability: 'has_disability',
+  crisis: 'in_crisis',
+  firstTimeBuyer: 'is_first_time_buyer',
+  utilityAccount: 'has_utility_account',
+};
+
+/** Circumstances a profile row has an answer for (true or false, not blank). */
+export function knownCircumstances(profile) {
+  const row = profile || {};
+  const known = new Set();
+  for (const [key, field] of Object.entries(CIRCUMSTANCE_FIELDS)) {
+    if (row[field] != null) known.add(key);
+  }
+  if (row.at_risk_of_homelessness != null) known.add('crisis');
+  if (row.age_range) known.add('senior');
+  if (row.children_count != null || row.is_pregnant != null) known.add('children');
+  if (row.housing_status) known.add('unhoused');
+  return known;
+}
+
 /** Turns a typed amount ("2,900", "$32k") into whole dollars, or null. */
 export function parseMoney(text) {
   const t = String(text || '').trim().toLowerCase().replace(/[$,\s]/g, '');

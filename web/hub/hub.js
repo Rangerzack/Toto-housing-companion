@@ -4,7 +4,11 @@
 // built by scripted, tap-to-answer questions (web/hub/flow.js) - not by the AI
 // - so it is instant, free and works signed out. Results come from the same
 // matcher and data as the screener (one matcher, CLAUDE.md). Free-text chat
-// goes to the existing toto-assistant function and needs an account.
+// goes to the existing toto-assistant function.
+//
+// An account is required here (zack, 2026-12-19: "users need a profile
+// now"): the profile IS the product, so Toto never asks anything it holds,
+// including a saved "no". The anonymous screener at / is unchanged for now.
 //
 // Nothing here may use innerHTML with user or server text: every node is
 // built with textContent through el().
@@ -12,8 +16,9 @@ import { STATES, SUPABASE_URL, SUPABASE_ANON_KEY, HOUSING_API_URL, HOUSING_API_H
 import { screenAll, questionImpact } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, screenListings } from '../housing.js?v=__BUILD__';
-import { isSignedIn, currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
+import { requireAuth, currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy } from '../profile.js?v=__BUILD__';
+import { CIRCUMSTANCE_FIELDS, knownCircumstances } from './flow.js?v=__BUILD__';
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, PHONE_RE } from '../crisis.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
@@ -42,7 +47,10 @@ let catalogue = null;
 let limits = null;
 let limitsKey = '';
 let chatLog = []; // free-text turns after the profile is complete
+if (!requireAuth({ loginPath: '../signup/' })) throw new Error('redirecting to sign up');
 const user = currentUser();
+// Circumstances the profile has an answer for, yes OR no: never asked again.
+let known = new Set();
 
 function saveSession() {
   try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ answers, done: [...done] })); } catch { /* private mode */ }
@@ -136,7 +144,7 @@ function renderPanel(complete) {
     host.replaceChildren(
       el('h2', { text: 'Why these questions' }),
       el('p', { text: 'Toto only asks what changes your matches. Questions about disability or a crisis are optional and never count against you.' }),
-      el('p', { text: user ? 'Your answers are saved to your account.' : 'Nothing is saved unless you create an account.' }),
+      el('p', { text: 'Your answers are saved to your profile, so Toto never asks them twice.' }),
     );
     return;
   }
@@ -176,6 +184,15 @@ function askAgain(stepId) {
 function finishStep(stepId, value) {
   applyAnswer(answers, stepId, value, ctx);
   done.add(stepId);
+  if (stepId === 'circumstances') {
+    // Everything offered and left unticked is a "no" worth keeping.
+    const patch = {};
+    for (const [key, field] of Object.entries(CIRCUMSTANCE_FIELDS)) {
+      known.add(key);
+      patch[field] = Boolean(answers.circumstances[key]);
+    }
+    saveProfile(patch).catch(() => {});
+  }
   // A changed need can add a question (rent-or-own, rental prefs) that is
   // then asked next; one it no longer applies to drops out by itself.
   fresh = stepId;
@@ -293,7 +310,7 @@ function intro() {
   }
   return toto([
     p("Hi, I'm Toto. Let's build your housing profile. Each answer narrows down which programs can help, and you can change any of them later."),
-    p(user ? 'Your answers are saved to your account.' : 'Nothing is saved unless you create an account.', 'hint'),
+    p('Your answers are saved to your profile, so you only answer each one once.', 'hint'),
     el('p', { class: 'urgent' }, [el('strong', { text: 'Need a safe place tonight? ' }), el('a', { href: 'tel:211', text: 'Call 211' }), ' any time to reach local help.']),
   ]);
 }
@@ -463,7 +480,7 @@ async function showResults(host, seq) {
   announce(matches.length ? `${matches.length} programs may help.` : 'No clear program match found.');
 
   // The one answer that would confirm the most programs, asked in place.
-  const q = (screening.questions || []).find((x) => x.settles > 0 && (FOLLOW_UP[x.key] || x.key === 'income'));
+  const q = (screening.questions || []).find((x) => x.settles > 0 && !known.has(x.key) && (FOLLOW_UP[x.key] || (x.key === 'income' && !done.has('income'))));
   if (q) {
     const card = toto([
       p(`One more answer could confirm ${q.settles} program${q.settles === 1 ? '' : 's'}.`, 'hint'),
@@ -471,14 +488,25 @@ async function showResults(host, seq) {
       q.key === 'income'
         ? el('div', { class: 'row' }, [el('button', { type: 'button', class: 'primary', text: 'Add my income', onclick: () => askAgain('income') })])
         : el('div', { class: 'pills' }, [
-          pillButton('Yes', false, () => { answers.circumstances[q.key] = true; done.add('circumstances'); saveSession(); persist(); render(); }),
-          pillButton('No', false, () => card.remove()),
+          pillButton('Yes', false, () => answerFollowUp(q.key, true)),
+          pillButton('No', false, () => answerFollowUp(q.key, false)),
         ]),
     ]);
     $('#thread').insertBefore(card, $('#thread').children[[...$('#thread').children].findIndex((n) => n.querySelector?.('.group')) + 1] || null);
   }
 
   if (answers.help.includes('rental')) showRentals(seq);
+}
+
+// A follow-up answer is saved straight to its own profile field, "no" as
+// well as "yes", so it is never asked again.
+function answerFollowUp(key, yes) {
+  answers.circumstances[key] = yes;
+  known.add(key);
+  const field = CIRCUMSTANCE_FIELDS[key];
+  if (field) saveProfile({ [field]: yes }).catch(() => {});
+  saveSession();
+  render();
 }
 
 async function showRentals(seq) {
@@ -657,6 +685,7 @@ async function boot() {
         // Never re-ask a saved answer (CLAUDE.md).
         done = new Set([...stepsSatisfiedBy(profile)].filter((id) => STEPS.some((s) => s.id === id)));
         fromProfile = new Set(done);
+        known = knownCircumstances(profile);
       } else {
         loadSession();
       }
