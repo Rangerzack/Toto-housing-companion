@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../web/styles.css"><link rel="stylesheet" href="proto.css">
+<title>C · Toto with your profile beside it</title>
+<style>
+.c-wrap{max-width:84rem;margin:0 auto;display:grid;gap:1rem;padding:1rem}
+.c-chat{display:flex;flex-direction:column;min-height:70vh}
+.c-thread{flex:1;padding:1rem;display:grid;gap:.75rem;align-content:start}
+.c-side{position:sticky;top:4.5rem}
+@media (max-width:64rem){.c-side{display:none}}
+.c-field{display:flex;gap:.75rem;padding:.55rem 0;border-top:1px solid var(--border);align-items:baseline}
+.c-field:first-of-type{border-top:0}
+.c-field .p-k{color:var(--ink-faint);font-size:.875rem;min-width:7rem}
+.c-field .v{flex:1}
+.c-field.new{background:var(--likely-tint);margin:0 -.5rem;padding-left:.5rem;padding-right:.5rem;border-radius:var(--radius-sm)}
+.c-seg{display:flex;background:var(--surface-sunken);border-radius:var(--radius-sm);padding:.25rem;gap:.25rem}
+.c-seg span{flex:1;text-align:center;padding:.5rem;border-radius:var(--radius-sm);font-weight:600;font-size:.875rem}
+.c-seg [aria-selected=true]{background:var(--surface);box-shadow:var(--shadow-sm)}
+@media (min-width:64rem){.c-wrap{grid-template-columns:minmax(0,1fr) 24rem;align-items:start}.c-seg{display:none}}
+.c-wrap>*{min-width:0} #inc{min-width:0;width:100%}
+</style></head><body>
+<div class="p-banner"><b>Draft.</b> Being tested, not official. Always confirm with the program.</div>
+<header class="p-top"><div class="p-brand"><span class="p-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span> Toto</div><div class="p-spacer"></div><span class="p-muted only-hub">Sam</span><a class="btn btn--ghost btn--sm only-setup" href="#">Sign in</a></header>
+<div class="c-wrap">
+<section class="p-card c-chat" style="padding:0" aria-label="Conversation with Toto">
+ <div class="c-seg" role="tablist" style="margin:.75rem .75rem 0"><span role="tab" aria-selected="true">Chat</span><span role="tab"><span class="only-setup">Profile 4/8</span><span class="only-hub">Profile and plan</span></span></div>
+ <div class="c-thread">
+  <div class="only-setup p-stack">
+   <div class="p-msg"><div class="p-who">Toto</div>Hi, I'm Toto. I'll ask a few questions to build your housing profile. You'll see it fill in as we go, and you can change any answer. Nothing is saved unless you make an account.</div>
+   <div class="p-msg p-msg--me">Jackson County, Oregon</div>
+   <div class="p-msg p-msg--me">Finding a rental · Utility bills</div>
+   <div class="p-msg p-msg--me">Up to <span class="p-money">$1,200</span> · 2 bedrooms</div>
+   <div class="p-msg p-msg--me">3 people</div>
+   <div class="p-card p-stack" role="group" aria-labelledby="q5"><div class="p-who">Toto · Question 5 of 8</div><h2 class="p-h2" id="q5">About how much does your household earn in a year, before taxes?</h2>
+    <div class="p-row"><label class="visually-hidden" for="inc">Yearly income</label><input id="inc" class="p-composer" style="padding:.6rem;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--paper);color:var(--ink);font:inherit;flex:1" value="32,000"><button class="btn btn--primary">Continue</button></div>
+    <button class="btn btn--ghost btn--sm" style="justify-self:start">I'm not sure</button></div>
+  </div>
+  <div class="only-hub p-stack">
+   <div class="p-msg"><div class="p-who">Toto</div>Your profile is complete, Sam. I found 18 programs. These 2 look like the best place to start.</div>
+   <div class="p-crisis">Need help tonight? Rogue Retreat answers 24/7: <a href="#">(541) 555-0100</a></div>
+   <div class="p-card p-result"><h4>Supportive Services for Veteran Families</h4><span class="badge badge--likely">Likely match</span><p class="p-benefit" style="margin:.5rem 0">Up to 9 months of rent help</p><div class="p-row"><button class="btn btn--primary btn--sm">Help me apply</button><button class="btn btn--ghost btn--sm">Details</button></div></div>
+   <div class="p-card p-result"><h4>Community Works Survivor Housing</h4><span class="badge badge--likely">Likely match</span><p class="p-benefit" style="margin:.5rem 0">Housing and shelter placement</p><div class="p-row"><button class="btn btn--primary btn--sm">Call (541) 555-0110</button><button class="btn btn--ghost btn--sm">Details</button></div></div>
+   <div class="p-msg p-msg--me">Help me apply for the first one</div>
+   <div class="p-msg"><div class="p-who">Toto</div>I filled 31 of 38 boxes from your profile. Review the 7 I left blank, then approve. Nothing is sent until you do.<div class="p-row" style="margin-top:.5rem"><button class="btn btn--primary btn--sm">Review the form</button></div></div>
+  </div>
+ </div>
+ <div class="p-suggest only-hub"><button class="chip">Show rentals</button><button class="chip">What should I do first?</button><button class="chip">Help with my heating bill</button></div>
+ <div class="p-composer" style="border-radius:0 0 var(--radius) var(--radius)"><label class="visually-hidden" for="m">Message Toto</label><textarea id="m" rows="1" placeholder="Answer, or ask Toto anything"></textarea><button class="btn btn--primary">Send</button></div>
+</section>
+<aside class="c-side p-stack">
+ <section class="p-card"><div class="p-row"><b>Your profile</b><span class="p-spacer"></span><span class="p-muted only-setup">4 of 8</span><button class="btn btn--ghost btn--sm only-hub">Edit</button></div>
+  <div class="p-progress only-setup" style="margin:.5rem 0"><i style="width:50%"></i></div>
+  <div class="c-field"><span class="p-k">Area</span><span class="v">Jackson County, OR</span></div>
+  <div class="c-field"><span class="p-k">Needs</span><span class="v">Rental, utility bills</span></div>
+  <div class="c-field"><span class="p-k">Rent cap</span><span class="v"><span class="p-money">$1,200</span> · 2 bd</span></div>
+  <div class="c-field only-setup new"><span class="p-k">Household</span><span class="v">3 people</span></div>
+  <div class="c-field only-hub"><span class="p-k">Household</span><span class="v">3 people</span></div>
+  <div class="c-field"><span class="p-k">Income</span><span class="v only-setup p-todo">Asking now</span><span class="v only-hub"><span class="p-money">$32,000</span> a year</span></div>
+  <div class="c-field only-setup"><span class="p-k">Age</span><span class="v p-todo">Next</span></div>
+  <div class="c-field only-setup"><span class="p-k">Circumstances</span><span class="v p-todo">Optional</span></div>
+  <p class="p-note only-setup">Toto only asks what changes your matches.</p></section>
+ <section class="p-card only-hub"><b>Your plan</b><ul class="p-list" style="margin-top:.5rem"><li><span class="p-check">✓</span><span>Called Community Works</span></li><li><span class="p-todo">○</span><span>Apply: Veteran Families (form ready)</span></li><li><span class="p-todo">○</span><span>Look at 14 rentals under $1,200</span></li></ul></section>
+ <section class="p-card only-hub"><b>Documents</b><ul class="p-list" style="margin-top:.5rem"><li><span>Signature release</span><span class="p-spacer"></span><span class="p-muted">Signed</span></li><li><span>Energy assistance form</span><span class="p-spacer"></span><span class="p-muted">Draft</span></li></ul></section>
+</aside>
+</div>
+<span class="p-label">C · Toto with your profile beside it</span>
+<script>document.body.dataset.state=new URLSearchParams(location.search).get("state")||"setup"</script></body></html>

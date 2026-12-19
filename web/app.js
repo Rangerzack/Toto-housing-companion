@@ -25,6 +25,8 @@ import {
 // account nor reads one; answers still live in this tab alone.
 import { isSignedIn, currentUser } from './auth.js?v=__BUILD__';
 import { copyPanel } from './copy-answers.js?v=__BUILD__';
+import { encodeShareHash, decodeShareHash } from './share-hash.js?v=__BUILD__';
+import { PHONE_RE, servesCrisis, pickCrisisLine } from './crisis.js?v=__BUILD__';
 import { screenAffordable, waitlistLabel, isWaitlistProgram, WAITLIST_NOTE } from './affordable.js?v=__BUILD__';
 // The saved profile is the canonical copy of these answers. When someone is
 // signed in, the wizard reads it instead of asking again.
@@ -262,7 +264,7 @@ function showStep(name, { fromHistory = false } = {}) {
   if (!fromHistory) {
     const url =
       name === 'results' && answers.county
-        ? location.pathname + location.search + encodeShareHash()
+        ? location.pathname + location.search + encodeShareHash(answers)
         : location.pathname + location.search;
     if (historyReady) history.pushState({ step: name }, '', url);
     else {
@@ -724,83 +726,6 @@ function saveAnswers(step) {
   } catch {
     /* private browsing */
   }
-}
-
-const HELP_VALUES = ['rental', 'staying', 'buying', 'utility'];
-// Links minted before the multi-select help step keep working.
-const LEGACY_HELP = { finding: 'rental' };
-
-function encodeShareHash() {
-  const circs = Object.keys(answers.circumstances).filter((k) => answers.circumstances[k]);
-  return (
-    '#a=' +
-    [
-      answers.state,
-      answers.counties.join('+'),
-      answers.help.join('+'),
-      answers.situation || 'x',
-      answers.householdSize,
-      answers.income ?? 'x',
-      circs.join('+') || 'x',
-      answers.bedrooms ?? 'x',
-      answers.maxRent ?? 'x',
-      answers.bathrooms ?? 'x',
-    ]
-      .map(encodeURIComponent)
-      .join('/')
-  );
-}
-
-const BEDROOM_VALUES = ['any', '0', '1', '2', '3', '4'];
-const BATHROOM_VALUES = ['any', '1', '2', '3'];
-
-function decodeShareHash(hash) {
-  const match = /^#a=(.+)$/.exec(hash || '');
-  if (!match) return null;
-  const parts = match[1].split('/').map(decodeURIComponent);
-  // Links have grown over time: 7 parts predates the bedrooms question,
-  // 8 predates max rent and bathrooms. All still decode.
-  if (parts.length < 7 || parts.length > 10) return null;
-  const [state, countyRaw, helpRaw, situationRaw, size, income, circs, bedroomsRaw, maxRentRaw, bathroomsRaw] = parts;
-  const config = STATES.find((s) => s.code === state);
-  // The county slot may name several local-area counties.
-  const countyRows = countyRaw
-    .split('+')
-    .map((name) => config?.counties.find((c) => c.name === name))
-    .filter(Boolean);
-  const countyRow = countyRows[0];
-  const help = helpRaw
-    .split('+')
-    .map((h) => LEGACY_HELP[h] || h)
-    .filter((h) => HELP_VALUES.includes(h));
-  if (!config || !countyRow || !help.length) return null;
-  let situation = situationRaw === 'x' ? null : situationRaw;
-  if (situation === 'buying' && !help.includes('buying')) help.push('buying');
-  if (!['renting', 'homeowner'].includes(situation)) situation = null;
-  return {
-    state,
-    counties: countyRows.map((c) => c.name),
-    areaIds: countyRows.map((c) => c.areaId),
-    county: countyRow.name,
-    areaId: countyRow.areaId,
-    statewideAreaId: config.statewideAreaId,
-    help,
-    situation,
-    bedrooms:
-      bedroomsRaw && bedroomsRaw !== 'x' && BEDROOM_VALUES.includes(bedroomsRaw)
-        ? bedroomsRaw
-        : null,
-    maxRent:
-      maxRentRaw && maxRentRaw !== 'x' && Number(maxRentRaw) > 0 ? Number(maxRentRaw) : null,
-    bathrooms:
-      bathroomsRaw && bathroomsRaw !== 'x' && BATHROOM_VALUES.includes(bathroomsRaw)
-        ? bathroomsRaw
-        : null,
-    householdSize: Math.min(12, Math.max(1, Number(size) || 1)),
-    income: income === 'x' ? null : Number(income) || null,
-    circumstances:
-      circs === 'x' ? {} : Object.fromEntries(circs.split('+').map((k) => [k, true])),
-  };
 }
 
 // Rebuilds every input from `answers` after a restore.
@@ -1304,7 +1229,6 @@ function formUrlFor(program) {
 // and the email column sometimes holds a street address or a note like
 // "Not published; use phone". Pull out the first real value for the link and
 // fall back to plain text, so nobody taps a dead tel:/mailto: link.
-const PHONE_RE = /(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/;
 const EMAIL_RE = /[^\s;,<>()]+@[^\s;,<>()]+\.[a-z]{2,}/i;
 
 function contactLink({ value, pattern, scheme, sanitize }) {
@@ -1829,18 +1753,6 @@ function matchBadge(match) {
 // necessarily checked a box, and a 24/7 line they qualify for should not be
 // hidden because of it. Same three-column evidence the matcher uses for
 // homeless-serving, because markets document this inconsistently.
-const CRISIS_EVIDENCE =
-  /homeless|unstably housed|transitional|shelter|crisis|domestic violence|survivor|traffick|eviction|displac|hotline|help ?line/i;
-
-function servesCrisis(program) {
-  const e = program.eligibility || {};
-  return CRISIS_EVIDENCE.test(
-    [e.crisis_required, e.eligible_tenure, e.summary, program.program_name, program.category]
-      .filter(Boolean)
-      .join(' '),
-  );
-}
-
 /** Programs built for a crisis carry a tag, in the accent at a darker weight. */
 function crisisTag(match) {
   return servesCrisis(match.program)
@@ -1972,14 +1884,8 @@ function buildNeedsCard() {
  * reasons.
  */
 function buildCrisisStrip(matches) {
-  const candidates = matches.filter(
-    (m) => servesCrisis(m.program) && m.program.contacts?.phone && PHONE_RE.test(m.program.contacts.phone),
-  );
-  if (!candidates.length) return null;
-  const best =
-    candidates.find((m) => /24\s*\/?\s*7|24 hour|hotline|helpline/i.test(
-      `${m.program.contacts.intake_hours || ''} ${m.program.program_name}`,
-    )) || candidates[0];
+  const best = pickCrisisLine(matches);
+  if (!best) return null;
 
   const phone = best.program.contacts.phone;
   const digits = String(phone).replace(/[^\d+]/g, '');

@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../web/styles.css"><link rel="stylesheet" href="proto.css">
+<title>B · Profile home, Toto bar</title>
+<style>
+.b-main{max-width:56rem;margin:0 auto;padding:1rem 1rem 8rem;display:grid;gap:1rem}
+@media (min-width:48rem){.b-setup{grid-template-columns:16rem 1fr}}
+.b-steps{list-style:none;margin:0;padding:0}
+.b-steps li{display:flex;gap:.5rem;padding:.55rem 0;border-top:1px solid var(--border)}
+.b-steps li:first-child{border-top:0}
+.b-steps .now{font-weight:700}
+@media (max-width:48rem){.b-steps-card{display:none}}
+.b-bar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--surface);border-top:1px solid var(--border)}
+.b-bar>div{max-width:56rem;margin:0 auto}
+.b-who{display:grid;gap:.25rem 1.5rem;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))}
+.b-grid{display:grid;gap:1rem}
+@media (min-width:64rem){.b-grid{grid-template-columns:1fr 1fr 1fr}}
+</style></head><body>
+<div class="p-banner"><b>Draft.</b> Being tested, not official. Always confirm with the program.</div>
+<header class="p-top"><div class="p-brand"><span class="p-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span> Toto</div><div class="p-spacer"></div><span class="p-muted only-hub">Sam</span></header>
+<!-- SETUP -->
+<main class="b-main b-setup only-setup">
+ <aside class="p-card b-steps-card"><b>Your profile</b><div class="p-progress" style="margin:.5rem 0"><i style="width:37%"></i></div>
+  <ol class="b-steps"><li><span class="p-check">✓</span>Where you live</li><li><span class="p-check">✓</span>What you need</li><li><span class="p-check">✓</span>Rent and bedrooms</li><li class="now"><span>●</span>Who lives with you</li><li><span class="p-todo">○</span>Income</li><li><span class="p-todo">○</span>Age and work</li><li><span class="p-todo">○</span>Anything else <span class="p-muted">(optional)</span></li></ol></aside>
+ <section class="p-card p-stack" aria-labelledby="q"><p class="p-muted" style="margin:0">Setting up your profile · 4 of 7</p><h1 class="p-h1" id="q">How many people live with you, including you?</h1><p class="p-note" style="margin:0">Programs set income limits by household size.</p>
+  <div class="p-choices"><button class="p-choice">Just me</button><button class="p-choice">2 people</button><button class="p-choice" aria-pressed="true">3 people</button><button class="p-choice">4 or more</button></div>
+  <div class="p-row"><button class="btn btn--primary btn--lg">Continue</button><button class="btn btn--ghost">Back</button></div>
+  <p class="p-note">Nothing is saved unless you create an account.</p></section>
+</main>
+<!-- HUB -->
+<main class="b-main only-hub">
+ <section class="p-card p-stack"><div class="p-row"><h1 class="p-h1" style="margin:0">Your housing profile</h1><span class="p-spacer"></span><button class="btn btn--ghost btn--sm">Edit</button></div>
+  <div class="b-who"><div><span class="p-muted">Area</span><br>Jackson County, OR</div><div><span class="p-muted">Household</span><br>3 people</div><div><span class="p-muted">Income</span><br><span class="p-money">$32,000</span> a year</div><div><span class="p-muted">Looking for</span><br>Rental up to <span class="p-money">$1,200</span>, utility help</div></div></section>
+ <div class="p-crisis">Need help tonight? Rogue Retreat answers 24/7: <a href="#">(541) 555-0100</a></div>
+ <div class="p-tabs" role="tablist"><span class="p-tab" role="tab" aria-selected="true">Your plan (18)</span><span class="p-tab" role="tab">Rentals (14)</span><span class="p-tab" role="tab">Documents (2)</span></div>
+ <div class="b-grid">
+  <div class="p-card p-result"><h4>Supportive Services for Veteran Families</h4><span class="badge badge--likely">Likely match</span><p class="p-benefit">Up to 9 months of rent help</p><div class="p-row"><button class="btn btn--primary btn--sm">Ask Toto to help apply</button></div></div>
+  <div class="p-card p-result"><h4>Community Works Survivor Housing</h4><span class="badge badge--likely">Likely match</span><p class="p-benefit">Housing and shelter placement</p><div class="p-row"><button class="btn btn--primary btn--sm">Call</button></div></div>
+  <div class="p-card p-result p-result--maybe"><h4>Rogue Retreat Eviction Prevention</h4><span class="badge badge--possible">Worth checking</span><p class="p-benefit">Back rent, amount not published</p><div class="p-row"><button class="btn btn--ghost btn--sm">Details</button></div></div>
+ </div>
+</main>
+<div class="b-bar"><div><div class="p-composer" style="border:0"><label class="visually-hidden" for="m">Ask Toto</label><textarea id="m" rows="1" placeholder="Ask Toto: “Which of these should I do first?”"></textarea><button class="btn btn--primary">Ask</button></div></div></div>
+<span class="p-label">B · Profile home, Toto bar</span>
+<script>document.body.dataset.state=new URLSearchParams(location.search).get("state")||"setup"</script></body></html>

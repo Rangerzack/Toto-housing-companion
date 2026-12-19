@@ -1,4 +1,4 @@
-import { signUp, validateEmail, validatePassword, redirectIfSignedIn, isSignedIn } from '../auth.js?v=__BUILD__';
+import { signUp, validateEmail, validatePassword, redirectIfSignedIn, isSignedIn, safeNextPath } from '../auth.js?v=__BUILD__';
 import { $, el, setMessage, setFieldError, busy } from '../account-ui.js?v=__BUILD__';
 
 redirectIfSignedIn('../dashboard/');
@@ -41,7 +41,8 @@ form.addEventListener('submit', async (event) => {
     }
     // Confirmation is off: they are signed in already, so go straight to
     // building the profile, which is the whole point of making an account.
-    location.replace('../profile/?welcome=1');
+    // Sent here from the Toto hub: go back there, where the profile is built.
+    location.replace(safeNextPath(new URLSearchParams(location.search).get('next'), '../profile/?welcome=1'));
   } catch (error) {
     done();
     setMessage(message, error.message);
