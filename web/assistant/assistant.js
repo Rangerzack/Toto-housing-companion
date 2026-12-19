@@ -44,43 +44,57 @@ function addMessage(role, text, pending = false) {
 }
 
 // --- Consent -------------------------------------------------------------
-// The card shows unless consent is confirmed: if the check itself fails, the
-// card appears (agreeing twice is harmless; a missing card blocks screening).
+// Consent is asked IN the chat, as a message from Toto with its own
+// "I agree" button: at the start when none is on file (or the check fails,
+// since agreeing twice is harmless and a missing card blocks screening), and
+// again whenever Toto says it needs it.
+let lastAsked = null;
+let hasConsent = false;
+let consentMsg = null;
+
 async function checkConsent() {
   try {
     const res = await authedFetch('profile_consent?select=screening_and_forms');
     const rows = res.ok ? await res.json() : [];
-    $('#consent').hidden = rows[0]?.screening_and_forms === true;
+    hasConsent = rows[0]?.screening_and_forms === true;
   } catch {
-    $('#consent').hidden = false;
+    hasConsent = false;
   }
+  if (!hasConsent) showConsentCard();
 }
 
-// Toto asked for consent: bring the card to where the person is looking,
-// right above the message box, instead of leaving it at the top of the page.
-let lastAsked = null;
 function showConsentCard() {
-  const card = $('#consent');
-  card.hidden = false;
-  form.before(card);
-  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  $('#consent-yes').focus({ preventScroll: true });
-}
-
-$('#consent-yes').addEventListener('click', async () => {
-  const res = await authedFetch('profile_consent?on_conflict=user_id', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ user_id: user.id, screening_and_forms: true, consented_at: new Date().toISOString() }),
+  if (hasConsent) return;
+  consentMsg?.remove();
+  const button = el('button', { type: 'button', class: 'btn btn--primary btn--sm', text: 'I agree' });
+  const note = el('span', { class: 'chat__consentnote', role: 'status' });
+  consentMsg = el('li', { class: 'chat__msg chat__msg--assistant chat__msg--consent' }, [
+    el('strong', { class: 'chat__consenttitle', text: 'Before we start' }),
+    el('span', { text: 'I use your profile answers to check programs and to fill in forms for you to review. Nothing is sent anywhere unless you approve it. Never type a Social Security, bank or card number here. I remove them.' }),
+    el('span', { class: 'chat__consentrow' }, [button, note]),
+  ]);
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    const res = await authedFetch('profile_consent?on_conflict=user_id', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ user_id: user.id, screening_and_forms: true, consented_at: new Date().toISOString() }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      button.disabled = false;
+      note.textContent = 'Couldn’t save that. Please try again.';
+      return;
+    }
+    hasConsent = true;
+    button.replaceWith(el('span', { class: 'chat__consentdone', text: 'Agreed ✓' }));
+    // Pick up where they left off: ask Toto again what they just asked.
+    if (lastAsked) send(lastAsked);
+    else input.focus();
   });
-  if (!res.ok) {
-    setMessage(message, 'Couldn’t save that. Please try again.');
-    return;
-  }
-  $('#consent').hidden = true;
-  // Pick up where they left off: ask Toto again what they just asked.
-  if (lastAsked) send(lastAsked);
-});
+  log.append(consentMsg);
+  log.scrollTop = log.scrollHeight;
+  button.focus({ preventScroll: true });
+}
 
 // --- Results ---------------------------------------------------------------
 const GROUPS = [
@@ -323,12 +337,12 @@ async function send(text) {
     addMessage('assistant', e.message);
   } finally {
     $('#chat-send').disabled = false;
-    if ($('#consent').hidden) input.focus();
+    if (hasConsent) input.focus();
   }
 }
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
 });
 
-checkConsent().catch(() => {});
 addMessage('assistant', `Hi! I can check housing and utility programs near you and help you get an application ready. What do you need help with?`);
+checkConsent().catch(() => {});
