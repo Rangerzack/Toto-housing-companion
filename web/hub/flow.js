@@ -45,28 +45,32 @@ export function blankAnswers() {
 export const STEPS = [
   {
     id: 'state', field: 'State', kind: 'single',
-    prompt: () => 'Which state do you live in?',
+    prompt: () => 'First, where do you live? A city or county is fine.',
+    example: 'For example: Medford, or Stearns County',
     options: (_, { states }) => states.map((s) => [s.code, s.label]),
     asked: () => true,
     label: (a, { states }) => states.find((s) => s.code === a.state)?.label || null,
   },
   {
     id: 'county', field: 'Area', kind: 'multi',
-    prompt: () => 'Which county? Pick more than one if you would move nearby.',
+    prompt: (a, ctx) => `Which city or county in ${ctx?.states?.find((s) => s.code === a.state)?.label || 'your state'}? You can name more than one if you'd move nearby.`,
+    example: 'For example: Jackson and Josephine',
     options: (a, { states }) => (states.find((s) => s.code === a.state)?.counties || []).map((c) => [c.name, `${c.name} County`]),
     asked: () => true,
     label: (a) => (a.counties.length ? `${list(a.counties)} ${a.counties.length > 1 ? 'counties' : 'County'}` : null),
   },
   {
     id: 'help', field: 'Looking for', kind: 'multi',
-    prompt: () => 'What do you need help with? Pick all that fit.',
+    prompt: () => "What's going on? Tell me what you need help with.",
+    example: 'For example: behind on rent, or need help with my electric bill',
     options: () => HELP,
     asked: () => true,
     label: (a) => (a.help.length ? list(HELP.filter(([v]) => a.help.includes(v)).map(([, t]) => t.toLowerCase())).replace(/^./, (c) => c.toUpperCase()) : null),
   },
   {
     id: 'situation', field: 'Home', kind: 'single',
-    prompt: () => 'Do you rent or own your home?',
+    prompt: () => 'Do you rent your home, or own it?',
+    example: 'For example: we rent',
     hint: 'Programs for renters and owners are different.',
     options: () => [['renting', 'I rent'], ['homeowner', 'I own']],
     asked: (a) => a.help.includes('staying'),
@@ -74,7 +78,8 @@ export const STEPS = [
   },
   {
     id: 'bedrooms', field: 'Rent up to', kind: 'rent',
-    prompt: () => 'What could you pay in rent each month, and how many bedrooms do you need?',
+    prompt: () => 'What could you pay for rent each month, and how many bedrooms do you need?',
+    example: 'For example: up to $1,200, 2 bedrooms',
     hint: 'Leave the rent blank if you are not sure.',
     options: () => BEDROOMS,
     asked: (a) => a.help.includes('rental'),
@@ -86,7 +91,8 @@ export const STEPS = [
   },
   {
     id: 'household', field: 'Household', kind: 'household',
-    prompt: () => 'How many people live with you, including you?',
+    prompt: () => 'Who lives with you?',
+    example: 'For example: me and my two kids',
     hint: 'Income limits depend on household size.',
     options: () => [['1', 'Just me'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6 or more']],
     asked: () => true,
@@ -94,15 +100,20 @@ export const STEPS = [
   },
   {
     id: 'income', field: 'Income', kind: 'income',
-    prompt: () => 'About how much does your household earn in a year, before taxes?',
-    hint: 'A rough number is fine. Count everyone who lives with you.',
+    prompt: () => 'About how much does your household make, before taxes?',
+    hint: 'A rough number is fine, monthly or yearly. Count everyone who lives with you, or say "not sure".',
+    example: 'For example: about $2,500 a month',
     asked: () => true,
     label: (a) => (a.income == null ? 'Not sure' : `${money(a.income)} a year`),
   },
   {
     id: 'circumstances', field: 'Situation', kind: 'multi',
-    prompt: () => 'Does any of this apply to your household?',
-    hint: 'Optional. Some programs are built for these, and leaving them out never counts against you.',
+    prompt: (a, ctx) => {
+      const items = circumstanceOptions(a, ctx?.impact).map(([, label]) => label.toLowerCase());
+      return `Last one, and it's optional. Does anything like this apply: ${items.slice(0, -1).join('; ')}${items.length > 1 ? '; or ' : ''}${items.at(-1)}?`;
+    },
+    hint: 'Some programs are built for these, and leaving them out never counts against you. Say "none" if nothing fits.',
+    example: 'For example: none, or my husband is a veteran',
     options: (a, ctx) => circumstanceOptions(a, ctx.impact),
     asked: () => true,
     label: (a) => {
