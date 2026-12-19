@@ -338,8 +338,8 @@
       "tier": 100,
       "area": "OR",
       "example_county": "Jackson",
-      "limit_4p": 123027.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "Household income does not exceed the State of Oregon Median Income Limit per HUD guidelines",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -658,8 +658,8 @@
       "tier": 60,
       "area": "OR",
       "example_county": "Jackson",
-      "limit_4p": 73816.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "60% Oregon State Median Income (SMI), effective 10/1/2025",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -1178,7 +1178,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "50% State Median Income, FFY27 (Oct 1 2026 - Sep 30 2027): 1p $38,464 / 2p $50,299 / 3p $62,134 / 4p $73,969 / 5p $85,804 / 6p $97,639 / 7p $99,858 / 8p $102,077. Monthly max: 1p $3,205 / 4p $6,164. Sizes 1-18 use 50% SMI; sizes 19-20 use 110% FPG. Eligibility is tested on the most recent ONE MONTH of gross income.",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -1282,7 +1282,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "50% State Median Income, FFY27 (Oct 1 2026 - Sep 30 2027): 1p $38,464 / 2p $50,299 / 3p $62,134 / 4p $73,969 / 5p $85,804 / 6p $97,639 / 7p $99,858 / 8p $102,077. Monthly max: 1p $3,205 / 4p $6,164. Sizes 1-18 use 50% SMI; sizes 19-20 use 110% FPG. Eligibility is tested on the most recent ONE MONTH of gross income.",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -1388,7 +1388,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "50% State Median Income, FFY27 (Oct 1 2026 - Sep 30 2027): 1p $38,464 / 2p $50,299 / 3p $62,134 / 4p $73,969 / 5p $85,804 / 6p $97,639 / 7p $99,858 / 8p $102,077. Monthly max: 1p $3,205 / 4p $6,164. Sizes 1-18 use 50% SMI; sizes 19-20 use 110% FPG. Eligibility is tested on the most recent ONE MONTH of gross income.",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -1600,7 +1600,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Sherburne",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Budget billing: none. CWR protection: at or below 50% State Median Income.",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -2226,7 +2226,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Must be an approved EAP (LIHEAP) recipient for the current heating season; EAP eligibility is at or below 50% of State Median Income",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -2332,7 +2332,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Must be an approved EAP (LIHEAP) recipient for the current heating season; EAP eligibility is at or below 50% of State Median Income",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -3051,7 +3051,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "At or below 50% State Median Income, plus demonstrated need",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -3123,6 +3123,1652 @@
       "disqualifiers": "LAST-RESORT program - must first be denied by county assistance and/or EAP",
       "benefit": "Emergency payment to utility/fuel vendor (gas, oil, propane, wood, electricity, emergency furnace repair)",
       "max_benefit": "Varies by locality; statewide average approx. $400/household"
+    }
+  },
+  {
+    "program_id": "HO-DPL-03",
+    "name": "Deferred Payment Loan (DPL)",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - downpayment assistance",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "VERIFIED (previous table), All Other Counties: 1-2 person $80,000; 3 person $91,000; 4 person $101,000; 5 person $109,000; 6 person $117,000; 7 person $125,000; 8+ $128,500. Metro/Sherburne higher. TIGHTER than Start Up - a household can qualify for the mortgage but not the downpayment help.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "required",
+        "evidence": "YES - only available with a Start Up loan"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through the same approved lender handling the Start Up first mortgage",
+      "documents": "DPL and DPL Plus Eligibility Worksheet; Deferred Payment Loan Note and Mortgage",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_1012853",
+      "phone": "1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "28% MINIMUM HOUSING RATIO requirement based on qualifying income. Structured as a lump-sum balloon at maturity. Only one Minnesota Housing second mortgage may be open at a time.",
+      "benefit": "Interest-free deferred second mortgage for downpayment and closing costs",
+      "max_benefit": "SOURCES CONFLICT - $14,000, $17,000 and $18,000 all appear in circulation for DPL and DPL Plus. CONFIRM the current figure with Minnesota Housing before quoting."
+    }
+  },
+  {
+    "program_id": "HO-DPLPLUS-04",
+    "name": "Deferred Payment Loan Plus (DPL+)",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - downpayment assistance",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Same household-size table as DPL - see HO-DPL-03",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "required",
+        "evidence": "YES - Start Up only"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through the Start Up lender",
+      "documents": "DPL and DPL Plus Eligibility Worksheet; First-Generation Homebuyer Affidavit where that criterion is used",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_1012853",
+      "phone": "1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "28% minimum housing ratio applies. Additional targeting criteria apply beyond DPL - including a First-Generation Homebuyer Affidavit route.",
+      "benefit": "Enhanced interest-free deferred second mortgage for downpayment and closing costs",
+      "max_benefit": "Higher than standard DPL - figure NOT RELIABLY VERIFIED (see DPL conflict). Confirm with Minnesota Housing."
+    }
+  },
+  {
+    "program_id": "HO-EDUCATION-17",
+    "name": "Homebuyer education and counselling",
+    "administrator": "Minnesota Homeownership Center network; Central MN Habitat for Humanity; approved online providers",
+    "state": "MN",
+    "category": "Homeownership - required education and counselling",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "None - open to all",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "No - open to anyone, though it is REQUIRED for Start Up first-time homebuyer households"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Enrol through an approved provider; Habitat requires 15 hours for its own programme",
+      "documents": "None to start",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_1012853",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "Course must be on Minnesota Housing's approved list to satisfy the Start Up requirement.",
+      "benefit": "Homebuyer education course plus one-to-one homeownership counselling and downpayment assistance search support",
+      "max_benefit": "N/A - education, not funds. Course commonly around 6 hours and roughly $75 (third-party figure - confirm)."
+    }
+  },
+  {
+    "program_id": "HO-FIRSTGEN-06",
+    "name": "First-Generation Homebuyer Loan (Minnesota Housing)",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - downpayment assistance - CLOSED",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Formerly the Start Up income limits",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "required",
+        "evidence": "Yes - Start Up first mortgage was required"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "CLOSED - one-time funds exhausted as of 19 December 2024; no further commitments accepted",
+      "window": "CLOSED PERMANENTLY (launched 6 May 2024)",
+      "method": "N/A - no longer available",
+      "documents": "",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://mnhousing.gov/home/homeownership/buy-home-refinance/first-generation-homebuyer-loan-program",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "PROGRAMME CLOSED. Many third-party and county websites still describe it as open - including at least one Minnesota county page.",
+      "benefit": "Formerly a 20-year deferred, interest-free forgivable loan for downpayment and closing costs",
+      "max_benefit": "Formerly up to $35,000; half forgiven after 10 years, the remainder after 20, provided the borrower lived in the home through the forgiveness date"
+    }
+  },
+  {
+    "program_id": "HO-FIRSTGENCOMM-07",
+    "name": "First-Generation Homebuyers Community Down Payment Assistance Fund",
+    "administrator": "Midwest Minnesota Community Development Corporation (MMCDC)",
+    "state": "MN",
+    "category": "Homeownership - downpayment assistance",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Income limits apply - obtain the current table from MMCDC",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "required",
+        "evidence": "First-generation status required - a stricter and different test than first-time buyer"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - VERIFY current funding position",
+      "window": "Until funds are exhausted",
+      "method": "Through MMCDC or a participating homeownership advisor",
+      "documents": "First-generation attestation; income documentation - confirm full list with MMCDC",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/home/agency-news/firstgen-event-launch",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "CANNOT BE COMBINED with the Minnesota Housing First-Generation Homebuyer Loan (now closed in any case). A homeownership advisor can help determine which programme fits.",
+      "benefit": "0% interest downpayment and closing cost loan",
+      "max_benefit": "Up to 10% of the purchase price, capped at $32,000 (per a 2026 third-party summary - CONFIRM with MMCDC)"
+    }
+  },
+  {
+    "program_id": "HO-FIXUP-08",
+    "name": "Fix Up Loan",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership preservation - home improvement",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "homeowner"
+      ],
+      "evidence": "HOMEOWNER - existing owner-occupants"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "VERIFIED (previous table): same as Step Up - $167,100 All Other Counties, $185,700 Metro incl. Sherburne",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through a Minnesota Housing approved lender",
+      "documents": "",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_1041670",
+      "phone": "1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "",
+      "benefit": "Home improvement loan for existing owner-occupants",
+      "max_benefit": "Not obtained - confirm with Minnesota Housing"
+    }
+  },
+  {
+    "program_id": "HO-HABITAT-12",
+    "name": "Central Minnesota Habitat for Humanity Homeownership Program",
+    "administrator": "Central Minnesota Habitat for Humanity",
+    "state": "MN",
+    "category": "Homeownership - nonprofit build and affordable mortgage",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Wright"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Must not currently own a home"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 60,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": 64260.0,
+      "approx": false,
+      "evidence": "Total household income must fall BETWEEN 35% and 60% of area median income - there is a FLOOR as well as a ceiling",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Effectively yes - applicants cannot currently own a home"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - applications accepted on an ongoing basis",
+      "window": "Year-round; selection by committee",
+      "method": "Print an application from the website, collect one from the lobby (open 24 hours), or request one from the office",
+      "documents": "Application form; income documentation; residency and citizenship documentation",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://cmhfh.org/",
+      "phone": "See website",
+      "email": "",
+      "address": "ADDRESS CONFLICT: cmhfh.org lists 2025 Stearns Way Suite 114, St. Cloud MN 56303; the state directory lists 3335 W Saint Germain St Suite 108. Confirm before sending anyone.",
+      "hours": "Mon-Fri 8:30am-4:30pm",
+      "priority": "Selected on level of need, willingness to partner, and ability to repay - a nondiscriminatory policy in which neither race nor religion is a factor",
+      "disqualifiers": "Must have lived in Stearns, Sherburne, Benton or Wright county for ONE YEAR before applying. No property foreclosure in the past THREE years. No bankruptcy in the past TWO years. Must complete 15 hours of homeowner education and 200 HOURS OF SWEAT EQUITY per house purchased.",
+      "benefit": "Construction of a new simple, decent, affordable home sold at no profit with an INTEREST-FREE mortgage",
+      "max_benefit": "Mortgage amounts vary with the cost of the home and the family's affordability"
+    }
+  },
+  {
+    "program_id": "HO-HCV-15",
+    "name": "Housing Choice Voucher (HCV) Homeownership Program",
+    "administrator": "St. Cloud HRA, with Minnesota Housing / US Bank HFA Division on the lending side",
+    "state": "MN",
+    "category": "Homeownership - voucher-assisted purchase",
+    "counties": [
+      "Benton",
+      "Sherburne",
+      "Wright",
+      "Stearns"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Current voucher holder moving to ownership"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Benton",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Existing Housing Choice Voucher (Section 8) participants",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Typically yes - confirm with the HRA"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open in principle - VERIFY whether the St. Cloud HRA actively operates the homeownership option",
+      "window": "Subject to voucher availability",
+      "method": "Through the St. Cloud HRA as the voucher administrator, with a participating lender",
+      "documents": "Home Choice / Section 8 Contract Information Form; standard mortgage documentation",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_1012853",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "Requires an active voucher. The lender must complete a Section 8 Homeownership Subsidy Program Agreement and service the loan in compliance with the Minnesota Housing procedural manual.",
+      "benefit": "Allows HUD Section 8 recipients to use their voucher subsidy toward MONTHLY HOMEOWNERSHIP EXPENSES rather than rent",
+      "max_benefit": "Equivalent to the voucher subsidy"
+    }
+  },
+  {
+    "program_id": "HO-HOMESTEAD-11",
+    "name": "Homestead Incentive Program",
+    "administrator": "St. Cloud Housing & Redevelopment Authority (HRA)",
+    "state": "MN",
+    "category": "Homeownership - purchase incentive",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Income-eligible buyers - obtain the current table from the HRA",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "NO - explicitly not required"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round, funding-dependent",
+      "method": "Download an application from the HRA website",
+      "documents": "Application from the HRA website; Core Neighbourhood eligibility check",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.ci.stcloud.mn.us/959/Neighborhood-Services",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "Mon-Fri 8:00am-5:00pm",
+      "priority": "Designed to increase owner-occupancy in Core Neighbourhoods",
+      "disqualifiers": "Interest-free note with no monthly payment, due in full on sale, refinance or if the home ceases to be the primary residence. NOT FORGIVEN. Runs co-terminus with the first mortgage. A $150 administration fee applies per loan and may be included as a closing cost.",
+      "benefit": "Deferred interest-free loan toward downpayment and closing costs",
+      "max_benefit": "$3,000"
+    }
+  },
+  {
+    "program_id": "HO-MPL-05",
+    "name": "Monthly Payment Loan (MPL)",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - downpayment assistance",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "NO SEPARATE INCOME LIMIT - available to any Start Up or Step Up borrower within that programme's limits",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "No - available with Step Up as well as Start Up"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through the approved lender handling the first mortgage",
+      "documents": "Monthly Payment Loan Mortgage and Note",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_013336",
+      "phone": "1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "MINIMUM CASH INVESTMENT: the lesser of 1% of purchase price or $1,000, including prepaids, from the borrower's OWN assets - it may not be a gift, grant, loan or sweat equity. Purchase loans only.",
+      "benefit": "Amortising second mortgage at the same interest rate as the first mortgage, for downpayment and closing costs",
+      "max_benefit": "Commonly cited as up to $14,000 - CONFIRM, as sources conflict across the Minnesota Housing second-mortgage products"
+    }
+  },
+  {
+    "program_id": "HO-STARTUP-01",
+    "name": "Start Up - first mortgage for first-time homebuyers",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - first mortgage",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "VERIFIED FROM MINNESOTA HOUSING (previous published table, loans locked 03.06.24-02.03.25): Start Up, All Other Counties - 1-2 person $111,800, 3+ person $128,500. Metro - $124,200 / $142,800. CURRENT limits took effect 01.07.26 and were not obtained; third-party sites quote wildly different figures ($85,600 to $156,100), so pull the live table before quoting anything.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "required",
+        "evidence": "YES - ALL borrowers must be first-time homebuyers"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through a Minnesota Housing approved lender - Minnesota Housing does not make or arrange loans itself",
+      "documents": "Homebuyer education certificate for at least one borrower; Start Up Eligibility Income Worksheet; acquisition cost worksheet; household size statement; standard mortgage documentation",
+      "form_url": null,
+      "form_notes": "Forms guide and glossary: https://www.mnhousing.gov/content/assets/MHFA_203006/native",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_1012853",
+      "phone": "1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "None; Targeted Area census tracts have set-aside funds - see HO-TARGETED-18",
+      "disqualifiers": "Purchase only, not refinance. Mobile homes do not qualify unless permanently attached and taxed as real property.",
+      "benefit": "Affordable fixed-rate first mortgage (conventional, FHA, VA or RD) with reduced or no mortgage insurance, as little as 3% down",
+      "max_benefit": "N/A for the first mortgage; pairs with a downpayment loan - see HO-DPL-03, HO-DPLPLUS-04, HO-MPL-05"
+    }
+  },
+  {
+    "program_id": "HO-STEPUP-02",
+    "name": "Step Up - first mortgage for repeat buyers and refinancing",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - first mortgage",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "VERIFIED (previous published table): $167,100 All Other Counties; $185,700 Metro incl. Sherburne. Single limit regardless of household size. Confirm the current table.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "No - for repeat buyers, and for first-time buyers who exceed Start Up limits"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through a Minnesota Housing approved lender",
+      "documents": "Standard mortgage documentation; homebuyer education if a first-time homebuyer household",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/get/mhfa_013336",
+      "phone": "1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "Higher income and purchase price ceilings than Start Up, but fewer downpayment options - only the Monthly Payment Loan may be layered.",
+      "benefit": "Fixed-rate first mortgage for PURCHASE OR REFINANCE",
+      "max_benefit": "N/A - first mortgage"
+    }
+  },
+  {
+    "program_id": "HO-TARGETED-18",
+    "name": "Start Up Targeted Area census tracts",
+    "administrator": "Minnesota Housing (MHFA)",
+    "state": "MN",
+    "category": "Homeownership - geographic set-aside and relaxed limits",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "A property in a Targeted Area carries a HIGHER income limit before the subsidy recapture tax is triggered",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Start Up rules apply, but the first-time buyer requirement is commonly relaxed in targeted areas - CONFIRM"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round while set-aside funds last",
+      "method": "Through an approved lender; ask specifically about targeted area status",
+      "documents": "",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/content/assets/MHFA_1013429/native",
+      "phone": "Sondra Breneman at Minnesota Housing, 1-800-710-8871",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "Geographic targeting",
+      "disqualifiers": "Borrowers and properties must still meet income, purchase price and normal underwriting requirements.",
+      "benefit": "Set-aside mortgage funds plus more favourable subsidy recapture treatment",
+      "max_benefit": "Per Start Up"
+    }
+  },
+  {
+    "program_id": "HO-USDA502D-13",
+    "name": "USDA Section 502 Direct Home Loan",
+    "administrator": "USDA Rural Development",
+    "state": "MN",
+    "category": "Homeownership - federal direct mortgage",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": true,
+      "standard": "USDA-502-GUARANTEED",
+      "standard_name": "USDA Section 502 Guaranteed Loan Limits",
+      "tier": 80,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": 85700.0,
+      "approx": false,
+      "evidence": "Adjusted income at or below the applicable low-income limit for the area. At least 40% of units financed each year must go to VERY low income households (below 50% AMI).",
+      "republished": "Each federal fiscal year, issued as a procedure notice (FY2026 was PN 657, 13 July 2026)"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "No, but priority is given to first-time homebuyers"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round, subject to appropriation",
+      "method": "Apply through USDA Rural Development directly, not a private lender",
+      "documents": "Income and asset documentation; credit history; USDA may require homeownership counselling",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-direct-home-loans-22",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "First-time homebuyers; very-low-income set-aside",
+      "disqualifiers": "Borrowers must be UNABLE TO SECURE REASONABLE CREDIT TERMS ELSEWHERE - this is a credit-elsewhere test, not just an income test.",
+      "benefit": "Direct mortgage from USDA with PAYMENT ASSISTANCE subsidy that can reduce the effective interest rate to as low as 1%",
+      "max_benefit": "Loan amount by area; subsidy varies with adjusted family income"
+    }
+  },
+  {
+    "program_id": "HO-USDA502G-14",
+    "name": "USDA Section 502 Guaranteed Loan",
+    "administrator": "USDA Rural Development, via approved private lenders",
+    "state": "MN",
+    "category": "Homeownership - federal guaranteed mortgage",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": true,
+      "standard": "USDA-502-GUARANTEED",
+      "standard_name": "USDA Section 502 Guaranteed Loan Limits",
+      "tier": 115,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": 124800.0,
+      "approx": false,
+      "evidence": "Household income generally may not exceed 115% of area median income",
+      "republished": "Each federal fiscal year, issued as a procedure notice (FY2026 was PN 657, 13 July 2026)"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "NO - explicitly available regardless of previous homeownership status"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through a USDA-approved lender - the lender is also the contact for eligibility scenarios",
+      "documents": "",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-guaranteed-loan-program",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "None stated",
+      "disqualifiers": "Property must be in an eligible rural area. Primary residence only.",
+      "benefit": "100% financing with NO DOWN PAYMENT, 30-year fixed rate only, backed by a 90% USDA loan note guarantee to the lender",
+      "max_benefit": "No downpayment required; loan size per lender and area limits"
+    }
+  },
+  {
+    "program_id": "HO-VA-16",
+    "name": "VA Home Loan (via County Veterans Service Officer)",
+    "administrator": "US Dept. of Veterans Affairs; local navigation via County Veterans Service Officers",
+    "state": "MN",
+    "category": "Homeownership - federal guaranteed mortgage for veterans",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Homebuyer / owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "No programme income limit; lender underwriting applies",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "required",
+        "evidence": "REQUIRED - eligible veteran, service member or qualifying surviving spouse"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Through a VA-approved lender; the CVSO assists with eligibility and paperwork free of charge",
+      "documents": "DD-214 or proof of service; Certificate of Eligibility",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://mn.gov/mdva/resources/familyassistance",
+      "phone": "Stearns (320) 656-6176 | Melrose (320) 256-2435 | Benton (320) 968-5044 | Sherburne (763) 765-3100 | LinkVet 1-888-546-5838",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "",
+      "disqualifiers": "Requires a Certificate of Eligibility. Entitlement can be restored after a previous VA loan - the CVSO can advise.",
+      "benefit": "Zero-down guaranteed mortgage with no mortgage insurance",
+      "max_benefit": "No downpayment required"
     }
   },
   {
@@ -3465,8 +5111,8 @@
       "tier": 60,
       "area": "OR",
       "example_county": "Jackson",
-      "limit_4p": 73816.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "60% Oregon State Median Income (SMI)",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -3569,8 +5215,8 @@
       "tier": 60,
       "area": "OR",
       "example_county": "Josephine",
-      "limit_4p": 73816.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "60% Oregon State Median Income (SMI)",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -3776,8 +5422,8 @@
       "tier": 60,
       "area": "OR",
       "example_county": "Jackson",
-      "limit_4p": 73816.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "60% Oregon State Median Income (SMI) - same standard as LIHEAP",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -4716,8 +6362,8 @@
       "tier": 60,
       "area": "OR",
       "example_county": "Jackson",
-      "limit_4p": 73816.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "Tiered % of Oregon State Median Income (SMI): <=5% SMI, 5-20% SMI, 20-60% SMI",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -4788,6 +6434,1262 @@
       "disqualifiers": "Account not in applicant's name; not the applicant's permanent primary residence",
       "benefit": "Percentage discount on monthly electric bill (before taxes; excludes Schedule 300 charges)",
       "max_benefit": "80% bill discount (top tier, household income <=5% of SMI)"
+    }
+  },
+  {
+    "program_id": "RA-811-13",
+    "name": "HUD Section 811 Project-Based Rental Assistance",
+    "administrator": "Minnesota Housing in partnership with Minnesota DHS",
+    "state": "MN",
+    "category": "Rental assistance - project-based, disability",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 30,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": 33000.0,
+      "approx": false,
+      "evidence": "",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "UNDER 62 at entry"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "required",
+        "evidence": "REQUIRED - meets DHS and HUD eligibility rules"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open at participating properties - VERIFY local units",
+      "window": "By property availability",
+      "method": "Through the participating property and the DHS referral pathway",
+      "documents": "Disability verification; income verification",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=dhs16_181686",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "Referral through DHS-linked channels",
+      "disqualifiers": "Subsidy is tied to the property. Moving means losing it.",
+      "benefit": "Project-based rental subsidy on designated supportive housing units",
+      "max_benefit": "Rent reduced to roughly 30% of income"
+    }
+  },
+  {
+    "program_id": "RA-BIH-03",
+    "name": "Bring It Home (BIH) Rental Assistance Program",
+    "administrator": "St. Cloud HRA, under a new statewide Minnesota programme",
+    "state": "MN",
+    "category": "Rental assistance - state tenant-based subsidy",
+    "counties": [
+      "Benton",
+      "Sherburne",
+      "Wright",
+      "Stearns"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 30,
+      "area": "applicant county",
+      "example_county": "Benton",
+      "limit_4p": 33000.0,
+      "approx": false,
+      "evidence": "Gross annual income at or below published limits - obtain the current table from the HRA",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "WAITING LIST CLOSED - applications were taken online from 5 January 2026",
+      "window": "Announced openings only",
+      "method": "Online during an announced opening",
+      "documents": "Income verification; residency",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.housinglink.org/docs/default-source/default-document-library/bring-it-home-rental-assistance.pdf",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "Households with children 18 and under; incomes up to 30% of area median",
+      "disqualifiers": "Participant must reside in St. Cloud city limits or Benton, Sherburne or Wright counties.",
+      "benefit": "TENANT-BASED subsidy on PRIVATE, MARKET-RATE rental units. The tenant pays 30-40% of adjusted gross monthly income; the HRA pays the remainder directly to the property.",
+      "max_benefit": "Remainder of contract rent above the tenant contribution"
+    }
+  },
+  {
+    "program_id": "RA-BRIDGES-04",
+    "name": "Bridges Rental Assistance Program",
+    "administrator": "St. Cloud HRA, funded by Minnesota Housing, in partnership with a local mental health entity",
+    "state": "MN",
+    "category": "Rental assistance - state, for people with mental illness",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Wright"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 50,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": 53550.0,
+      "approx": false,
+      "evidence": "Gross household income at or below 50% of area median income for the household size at initial eligibility",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "required",
+        "evidence": "REQUIRED - serious mental illness, verified on the Verification of Mental Illness Form by a mental health professional"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - contact the HRA",
+      "window": "Year-round, subject to funding and slots",
+      "method": "Contact the St. Cloud HRA Bridges programme directly",
+      "documents": "Verification of Mental Illness Form; proof of Section 8 application or attempt; income verification",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.mnhousing.gov/home/rental-housing/grant-programs/active-funding/bridges",
+      "phone": "(320) 240-3326 (HRA Bridges)",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "Highest priority to people in an institution who will be homeless on discharge; also those experiencing homelessness needing Permanent Supportive Housing, or at imminent risk",
+      "disqualifiers": "Household must be eligible for a Housing Choice Voucher, or able to become eligible through the programme. Applicant must apply for Section 8 and JOIN THE WAITING LIST AS SOON AS IT OPENS - assistance ends once another subsidy is available. Bridges will NOT pay for institutional or residential settings: nursing homes, psychiatric hospitals or facilities, boarding care homes, or group residences specifically serving people with mental illness.",
+      "benefit": "Temporary rental subsidy on privately owned housing, plus security deposits, damage claims, vacancy payments, application fees, risk-mitigation fees and UTILITY CONNECTION FEES - all paid directly to landlords",
+      "max_benefit": "Participant pays roughly 30-40% of income; Bridges pays the remainder within size and rent limits"
+    }
+  },
+  {
+    "program_id": "RA-EHV-06",
+    "name": "Emergency Housing Vouchers (EHV)",
+    "administrator": "St. Cloud HRA",
+    "state": "MN",
+    "category": "Rental assistance - crisis referral voucher",
+    "counties": [
+      "Unspecified"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Statewide",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "YES - homelessness, at risk of homelessness, recently homeless, or fleeing violence"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "CLOSED TO NEW ISSUANCE - as of 30 September 2023 the HRA cannot reissue vouchers that turn over",
+      "window": "No open application; no waiting list maintained",
+      "method": "Referral only, from Central MN CoC Coordinated Entry, Anna Marie's Alliance, Lutheran Social Service Saving Grace, or Terebinth Refuge",
+      "documents": "Referral from an approved partner",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/vp-housing-choice-voucher-section-8/",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "Fleeing domestic violence, dating violence, sexual assault, stalking or human trafficking; recently homeless; high risk of housing instability",
+      "disqualifiers": "Existing participants are unaffected, but no new referrals can be housed as vouchers turn over.",
+      "benefit": "Housing Choice Voucher rental assistance for crisis populations",
+      "max_benefit": "Standard voucher subsidy"
+    }
+  },
+  {
+    "program_id": "RA-FYI-08",
+    "name": "Foster Youth Initiative (FYI) Vouchers",
+    "administrator": "St. Cloud HRA",
+    "state": "MN",
+    "category": "Rental assistance - young people leaving foster care",
+    "counties": [
+      "Unspecified"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Statewide",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Young adults aged 18-24, under 25"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Yes - homeless or without a home to go to"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "WAITING LIST CLOSED",
+      "window": "Announced openings only",
+      "method": "Through the HRA and child welfare partners during an opening",
+      "documents": "Verification of foster care history",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/vp-housing-choice-voucher-section-8/",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "Youth leaving foster care without stable housing",
+      "disqualifiers": "Must be leaving or have recently left the foster care system.",
+      "benefit": "Housing Choice Voucher rental assistance for care leavers",
+      "max_benefit": "Standard voucher subsidy"
+    }
+  },
+  {
+    "program_id": "RA-HCV-01",
+    "name": "Housing Choice Voucher (Section 8)",
+    "administrator": "St. Cloud Housing & Redevelopment Authority (HRA)",
+    "state": "MN",
+    "category": "Rental assistance - tenant-based federal voucher",
+    "counties": [
+      "Benton",
+      "Sherburne",
+      "Wright",
+      "Stearns"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 50,
+      "area": "applicant county",
+      "example_county": "Benton",
+      "limit_4p": 53550.0,
+      "approx": false,
+      "evidence": "HUD income limits by household size. Stearns County 4-person reference: 30% AMI $26,500; 50% AMI $39,500; 80% AMI $63,200 (third-party figures - confirm with the HRA).",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "WAITING LIST CLOSED as of Aug 2026 - no applications accepted",
+      "window": "Opens periodically by lottery; last opening 4-8 December 2023",
+      "method": "Online during an announced opening only - watch the HRA site",
+      "documents": "Identity and citizenship or eligible immigration status; income and asset verification",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/vp-housing-choice-voucher-section-8/",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "Mon-Fri 8:00am-5:00pm",
+      "priority": "At the last opening, 90% preference for applicants living, working or attending school full time in St. Cloud; 1,500 applicants selected by lottery",
+      "disqualifiers": "Criminal background screening for drug, violent and/or sexual criminal activity. Waiting list openings use a LOTTERY - applying on day one confers no advantage.",
+      "benefit": "Tenant-based rental subsidy paid to a private landlord; tenant typically pays about 30% of adjusted income",
+      "max_benefit": "Difference between the tenant contribution and the payment standard"
+    }
+  },
+  {
+    "program_id": "RA-HOUSINGSUPPORT-10",
+    "name": "Housing Support (formerly Group Residential Housing)",
+    "administrator": "Minnesota DHS; applications through county human services",
+    "state": "MN",
+    "category": "Rental assistance - room and board for older adults and adults with disabilities",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "Renter in an eligible setting - group OR the person's own home with a lease"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Low income; typically linked to SSI, MSA or GA eligibility. Participants may pay a portion of the rate directly to the provider depending on income.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Older adults qualify on age; others qualify on disability"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "qualifying",
+        "evidence": "Qualifying on the basis of a physical or mental health disability, visual impairment or chemical dependency"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - year-round",
+      "window": "Year-round",
+      "method": "Apply online at MNbenefits, or submit the Combined Application Form to county or tribal human services. A Housing Support provider can help with the application.",
+      "documents": "Combined Application Form or MNbenefits application, noting the Housing Support request and the intended provider's name, address and phone",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://mn.gov/dhs/people-we-serve/children-and-families/services/housing/programs-and-services/housing-support.jsp",
+      "phone": "Stearns (320) 656-6000 | Benton (320) 968-5087 | Sherburne (763) 765-4000",
+      "email": "",
+      "address": "",
+      "hours": "",
+      "priority": "People at risk of institutional placement or homelessness",
+      "disqualifiers": "THREE things must all be true: the PERSON is eligible, the PROVIDER is eligible and has a written agreement with the county or tribe, and the PLACE is eligible. Also: if you do not state on the application that you are requesting Housing Support, the county may never check your eligibility.",
+      "benefit": "100% state-funded income supplement paid to an eligible provider for room and board, sometimes with supplemental services",
+      "max_benefit": "As of 1 July 2025: up to $1,192 per month in GROUP settings and $1,242 per month in COMMUNITY settings. Individual amounts vary. Supplemental service funding is available to roughly 27% of recipients."
+    }
+  },
+  {
+    "program_id": "RA-HUDVASH-05",
+    "name": "HUD-VASH (veteran vouchers)",
+    "administrator": "St. Cloud HRA with the St. Cloud VA Healthcare System",
+    "state": "MN",
+    "category": "Rental assistance - veterans",
+    "counties": [
+      "Unspecified"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Statewide",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "HUD voucher income limits",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "required",
+        "evidence": "REQUIRED - homeless veteran eligible for VA healthcare"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "YES - must be homeless"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open by REFERRAL ONLY from the St. Cloud VA Healthcare System",
+      "window": "Referral-driven, year-round",
+      "method": "Through a VA case manager - contact Jamie Schmitz at (320) 248-1459",
+      "documents": "VA eligibility; referral from the VA",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/vp-housing-choice-voucher-section-8/",
+      "phone": "(320) 248-1459 direct | HRA (320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "Priority to veterans who are chronically homeless and highly vulnerable",
+      "disqualifiers": "No open application - the HRA takes referrals only from the VA.",
+      "benefit": "Housing Choice Voucher rental assistance COMBINED with VA case management and clinical services",
+      "max_benefit": "Standard voucher subsidy"
+    }
+  },
+  {
+    "program_id": "RA-MAINSTREAM-07",
+    "name": "Mainstream Voucher Program",
+    "administrator": "St. Cloud HRA",
+    "state": "MN",
+    "category": "Rental assistance - disability voucher",
+    "counties": [
+      "Unspecified"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Statewide",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Within Minnesota income limits for the voucher programme",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "At least one household member aged 18-61"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "required",
+        "evidence": "REQUIRED - that member must have a disability"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Tied to the HCV waiting list - CURRENTLY CLOSED",
+      "window": "Follows HCV list openings",
+      "method": "Join the HCV waiting list when it opens, then request Mainstream consideration",
+      "documents": "Disability verification; standard voucher documentation",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/vp-housing-choice-voucher-section-8/",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "Non-elderly disabled households",
+      "disqualifiers": "MUST ALREADY BE ON THE HCV WAITING LIST to qualify - which is itself closed, so this is effectively gated shut for new applicants.",
+      "benefit": "Housing Choice Voucher rental assistance targeted to non-elderly disabled households",
+      "max_benefit": "Standard voucher subsidy"
+    }
+  },
+  {
+    "program_id": "RA-PUBHOUSING-02",
+    "name": "Public Housing",
+    "administrator": "St. Cloud Housing & Redevelopment Authority (HRA)",
+    "state": "MN",
+    "category": "Rental assistance - project-based public housing",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 80,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": 85700.0,
+      "approx": false,
+      "evidence": "Annual gross income within HUD limits for Stearns County by household size",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "WAITING LIST OPEN - opened 29 July 2026",
+      "window": "Currently accepting applications",
+      "method": "Apply through the HRA while the list is open",
+      "documents": "Identity; citizenship or eligible immigration status; income verification",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/",
+      "phone": "(320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "Mon-Fri 8:00am-5:00pm",
+      "priority": "Local residency and elderly or disabled status at some properties",
+      "disqualifiers": "US citizenship or eligible immigration status required. Not all properties open at once - some individual buildings have closed lists.",
+      "benefit": "Subsidised HRA-owned apartment; rent set at about 30% of adjusted income",
+      "max_benefit": "Difference between the tenant contribution and the unit cost"
+    }
+  },
+  {
+    "program_id": "RA-RENTERSCREDIT-14",
+    "name": "Minnesota Renter's Credit",
+    "administrator": "Minnesota Department of Revenue",
+    "state": "MN",
+    "category": "Rental assistance - refundable tax credit",
+    "counties": [
+      "Stearns",
+      "Benton",
+      "Sherburne",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER - must have lived in and paid rent on a Minnesota building where the owner was assessed property tax or made payments in lieu of tax"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Stearns",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Household income below $77,570 (per the Department of Revenue). Household income is adjusted gross income minus specified subtractions.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - claimed annually with the income tax return",
+      "window": "2025 returns due 15 April 2026; amend within the normal window if missed",
+      "method": "File Form M1 with Schedule M1REF and Schedule M1RENT, electronically or by post, including all CRPs",
+      "documents": "CERTIFICATE OF RENT PAID (CRP) from the landlord, due to the tenant by 31 January. If not provided by 1 February, request a Rent Paid Affidavit from the Department of Revenue.",
+      "form_url": null,
+      "form_notes": "Schedule M1RENT with Form M1 and Schedule M1REF. To claim retrospectively, file Form M1X with M1REF and M1RENT.",
+      "program_url": "https://www.revenue.state.mn.us/renters-credit",
+      "phone": "651-556-3017 | 1-833-263-8663",
+      "email": "",
+      "address": "",
+      "hours": "Department of Revenue business hours",
+      "priority": "None - entitlement based",
+      "disqualifiers": "MAJOR CHANGE: from 2024 taxes onward you NO LONGER file Form M1PR. The credit is claimed on the Individual Income Tax return (Form M1) using the new Schedule M1RENT. Many renters and even some advisers still expect the old separate refund. You must file a tax return to get it - there is no separate claim route.",
+      "benefit": "REFUNDABLE income tax credit - it reduces tax owed or increases the refund, paid at the same time as any income tax refund",
+      "max_benefit": "Varies with rent and income. Statewide the average refund was $731, with 295,520 renters receiving refunds in a recent year."
+    }
+  },
+  {
+    "program_id": "RA-STABILITY-09",
+    "name": "Stability Vouchers (SV)",
+    "administrator": "St. Cloud HRA in partnership with the Central Minnesota CoC",
+    "state": "MN",
+    "category": "Rental assistance - homelessness response voucher",
+    "counties": [
+      "Unspecified"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "RENTER"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Statewide",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Yes - homelessness or at-risk status per CoC criteria"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Referral-based via the CoC - VERIFY current availability",
+      "window": "Referral-driven",
+      "method": "Via Central MN CoC Coordinated Entry - Call to Connect 1-866-560-7464",
+      "documents": "Coordinated Entry assessment",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://stcloudhra.com/vp-housing-choice-voucher-section-8/",
+      "phone": "Call to Connect 1-866-560-7464 | HRA (320) 252-0880",
+      "email": "",
+      "address": "1225 West St. Germain St, St. Cloud, MN 56301",
+      "hours": "",
+      "priority": "CoC prioritisation",
+      "disqualifiers": "Allocation is very small.",
+      "benefit": "Voucher rental assistance targeted at homelessness",
+      "max_benefit": "Standard voucher subsidy"
     }
   },
   {
@@ -4997,12 +7899,12 @@
     "state": "MN",
     "category": "Utility payment plan (co-op)",
     "counties": [
-      "Stearns",
-      "Morrison",
       "Todd",
       "Kandiyohi",
       "Douglas",
-      "Pope"
+      "Pope",
+      "Stearns",
+      "Morrison"
     ],
     "help_paths": [
       "utility",
@@ -5023,8 +7925,8 @@
       "standard_name": "Minnesota State Median Income",
       "tier": 50,
       "area": "MN",
-      "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "example_county": "Todd",
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Payment plans: none. CWR protection: at or below 50% State Median Income.",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -5950,8 +8852,8 @@
       "tier": 60,
       "area": "OR",
       "example_county": "Josephine",
-      "limit_4p": 73816.0,
-      "approx": false,
+      "limit_4p": null,
+      "approx": null,
       "evidence": "60% Oregon State Median Income (same standard as LIHEAP)",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
     },
@@ -6471,7 +9373,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Must be an approved EAP (LIHEAP) recipient for the current heating season; EAP eligibility is at or below 50% of State Median Income",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -6786,7 +9688,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Must be an approved EAP (LIHEAP) recipient for the current heating season; EAP eligibility is at or below 50% of State Median Income",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
@@ -6891,7 +9793,7 @@
       "tier": 50,
       "area": "MN",
       "example_county": "Stearns",
-      "limit_4p": 71998.0,
+      "limit_4p": 73969.0,
       "approx": false,
       "evidence": "Must receive Energy Assistance (EAP); EAP eligibility is at or below 50% of State Median Income",
       "republished": "Each federal fiscal year, issued by HHS over the summer"
