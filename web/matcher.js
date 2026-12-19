@@ -236,6 +236,25 @@ export function isVerified(program) {
   return !/^\s*not verified/i.test(program.verification?.confidence || '');
 }
 
+// Programs only open to people already in another program (Family
+// Self-Sufficiency, voucher portability, voucher homeownership): a person
+// without a voucher can't use them, so they stay visible but say so and sort
+// after everything they could apply for today. Read from the rule text, since
+// every market words it differently.
+const VOUCHER_PREREQ = /must already (?:be|hold|have)|already hold|current (?:hcv|voucher|section 8)|existing voucher|current voucher holders/i;
+export function requiresExistingVoucher(program) {
+  const e = program.eligibility || {};
+  return VOUCHER_PREREQ.test([e.income_standard, e.eligible_tenure, e.summary].filter(Boolean).join(' '));
+}
+export const VOUCHER_PREREQ_NOTE = 'Only for people who already have a housing voucher (Section 8) or live in public housing — skip it if you don\'t.';
+
+// Advice, education, legal help and listings rather than money, a subsidy or
+// a unit. Worth knowing about, but direct help ranks ahead of them.
+const GUIDANCE_CATEGORY = /counsel|education|fair housing|legal (?:aid|services)|locator|not a subsidy|\(not a|budget billing|installment|payment arrangement/i;
+export function isGuidanceOnly(program) {
+  return GUIDANCE_CATEGORY.test(program.category || '');
+}
+
 export const NO_RULES_NOTE = 'Eligibility details not on file — contact them to check.';
 export const UNVERIFIED_NOTE = 'Not yet verified — confirm the details with them.';
 
@@ -528,6 +547,8 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   const verified = isVerified(program);
   if (!verified) { checks.unshift(UNVERIFIED_NOTE); open.unshift(null); }
   if (!rulesOnFile) { checks.unshift(NO_RULES_NOTE); open.unshift(null); }
+  const forVoucherHolders = requiresExistingVoucher(program);
+  if (forVoucherHolders) { checks.unshift(VOUCHER_PREREQ_NOTE); open.unshift(null); }
 
   return {
     verdict: checks.length ? 'possible' : 'likely',
@@ -537,6 +558,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     fit,
     rulesOnFile,
     verified,
+    forVoucherHolders,
     reason: null,
   };
 }
@@ -587,6 +609,7 @@ export function screenAll(programs, answers, lookup, proportional, { today = new
         openness: openness(program, today),
         benefit: benefitValue(program),
         urgent: isUrgentHelp(program),
+        guidance: isGuidanceOnly(program),
       });
     } else if (result.income && answers.income <= result.income.limit * NEAR_MISS_RATIO) {
       const { limit, over, biggerHouseholdLimit } = result.income;
@@ -620,8 +643,17 @@ export function screenAll(programs, answers, lookup, proportional, { today = new
     // Programs built for who this household is come first — a veteran sees
     // veteran services at the top, even ahead of generic programs with
     // fewer open questions. The card's tag says why it ranked there.
+    // Programs only for existing voucher holders can't help most people
+    // who are asking; they go last among the open ones.
+    const byPrereq = Number(Boolean(a.forVoucherHolders)) - Number(Boolean(b.forVoucherHolders));
+    if (byPrereq) return byPrereq;
+
     const byFit = (b.fit?.length || 0) - (a.fit?.length || 0);
     if (byFit) return byFit;
+
+    // Money, a subsidy or a home before advice and listings.
+    const byDirect = Number(Boolean(a.guidance)) - Number(Boolean(b.guidance));
+    if (byDirect) return byDirect;
 
     const byVerdict = verdictOrder[a.verdict] - verdictOrder[b.verdict];
     if (byVerdict) return byVerdict;
