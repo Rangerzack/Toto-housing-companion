@@ -207,3 +207,14 @@ Deno.test('Markdown marks are stripped from replies, since the chat shows plain 
   assertEquals(out.reply, 'Results\n8 programs are likely.\n- EAP');
   assertEquals(h.stored.at(-1), out.reply);
 });
+
+Deno.test('a consent refusal tells the page to show its consent card', async () => {
+  const h = harness([
+    msg([use('screen')], 'tool_use'),
+    msg([text('Please tap I agree first.')]),
+  ], { hasConsent: () => Promise.resolve(false) });
+  const out = await chatTurn('check programs', h.deps);
+  assertEquals(out.needs_consent, true);
+  const ok = harness([msg([use('screen')], 'tool_use'), msg([text('Done.')])]);
+  assertEquals((await chatTurn('check programs', ok.deps)).needs_consent, undefined);
+});

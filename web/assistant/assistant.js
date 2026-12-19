@@ -44,19 +44,42 @@ function addMessage(role, text, pending = false) {
 }
 
 // --- Consent -------------------------------------------------------------
+// The card shows unless consent is confirmed: if the check itself fails, the
+// card appears (agreeing twice is harmless; a missing card blocks screening).
 async function checkConsent() {
-  const res = await authedFetch('profile_consent?select=screening_and_forms');
-  const rows = res.ok ? await res.json() : [];
-  $('#consent').hidden = rows[0]?.screening_and_forms === true;
+  try {
+    const res = await authedFetch('profile_consent?select=screening_and_forms');
+    const rows = res.ok ? await res.json() : [];
+    $('#consent').hidden = rows[0]?.screening_and_forms === true;
+  } catch {
+    $('#consent').hidden = false;
+  }
 }
+
+// Toto asked for consent: bring the card to where the person is looking,
+// right above the message box, instead of leaving it at the top of the page.
+let lastAsked = null;
+function showConsentCard() {
+  const card = $('#consent');
+  card.hidden = false;
+  form.before(card);
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('#consent-yes').focus({ preventScroll: true });
+}
+
 $('#consent-yes').addEventListener('click', async () => {
-  const res = await authedFetch('profile_consent', {
+  const res = await authedFetch('profile_consent?on_conflict=user_id', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' },
+    headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ user_id: user.id, screening_and_forms: true, consented_at: new Date().toISOString() }),
   });
-  if (res.ok) $('#consent').hidden = true;
-  else setMessage(message, 'Couldn’t save that. Please try again.');
+  if (!res.ok) {
+    setMessage(message, 'Couldn’t save that. Please try again.');
+    return;
+  }
+  $('#consent').hidden = true;
+  // Pick up where they left off: ask Toto again what they just asked.
+  if (lastAsked) send(lastAsked);
 });
 
 // --- Results ---------------------------------------------------------------
@@ -281,6 +304,11 @@ form.addEventListener('submit', async (event) => {
   if (!text) return;
   input.value = '';
   addMessage('user', text);
+  await send(text);
+});
+
+async function send(text) {
+  lastAsked = text;
   const pending = addMessage('assistant', 'Toto is thinking…', true);
   $('#chat-send').disabled = true;
   try {
@@ -289,14 +317,15 @@ form.addEventListener('submit', async (event) => {
     addMessage('assistant', out.reply);
     if (out.results) renderResults(out.results, out.insights);
     if (out.application) renderReview(out.application);
+    if (out.needs_consent) showConsentCard();
   } catch (e) {
     pending.remove();
     addMessage('assistant', e.message);
   } finally {
     $('#chat-send').disabled = false;
-    input.focus();
+    if ($('#consent').hidden) input.focus();
   }
-});
+}
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
 });

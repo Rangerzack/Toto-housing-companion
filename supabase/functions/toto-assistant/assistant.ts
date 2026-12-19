@@ -37,6 +37,8 @@ export interface TurnResult {
   results?: ScreenResult[];
   insights?: ScreenInsights;
   application?: unknown;
+  // A tool refused for lack of consent: the page shows its consent card.
+  needs_consent?: boolean;
 }
 
 const MAX_TOOL_ROUNDS = 8;
@@ -80,6 +82,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
 
   let results: ScreenResult[] | undefined;
   let insights: ScreenInsights | undefined;
+  let needsConsent = false;
   let application: unknown;
   let reply = '';
 
@@ -130,6 +133,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
       }
       if (outcome.results) { results = outcome.results; insights = outcome.insights; }
       if (outcome.application) application = outcome.application;
+      if (String(outcome.content).includes('consent_required')) needsConsent = true;
       toolResults.push({ type: 'tool_result', tool_use_id: use.id, content: outcome.content, is_error: outcome.isError });
     }
     messages.push({ role: 'user', content: toolResults });
@@ -139,5 +143,5 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   if (!reply) reply = 'Sorry, I lost my train of thought. Could you say that again?';
   reply = plainText(reply);
   await deps.chat.append('assistant', reply);
-  return { reply, results, insights, application };
+  return { reply, results, insights, application, ...(needsConsent ? { needs_consent: true } : {}) };
 }
