@@ -22,6 +22,7 @@ import { CIRCUMSTANCE_FIELDS, knownCircumstances } from './flow.js?v=__BUILD__';
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, PHONE_RE } from '../crisis.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
+import { understand, YES, NO } from './understand.js?v=__BUILD__';
 import { STEPS, blankAnswers, nextStep, applyAnswer, progress, stepsFor, circumstanceOptions, parseMoney } from './flow.js?v=__BUILD__';
 
 const ctx = { states: STATES, impact: null };
@@ -169,8 +170,8 @@ function toto(children) {
 const p = (text, cls) => el('p', { class: cls, text });
 
 function youSaid(step) {
-  return el('div', { class: 'you' }, [
-    el('span', { text: step.label(answers, ctx) || '' }),
+  return el('div', { class: 'you', 'data-step': step.id }, [
+    el('span', { text: said[step.id] || step.label(answers, ctx) || '' }),
     el('button', { type: 'button', class: 'you__change', text: 'Change', 'aria-label': `Change: ${step.field}`, onclick: () => askAgain(step.id) }),
   ]);
 }
@@ -206,97 +207,63 @@ function pillButton(label, pressed, onclick) {
   return el('button', { type: 'button', class: 'pill', 'aria-pressed': pressed ? 'true' : 'false', text: label, onclick });
 }
 
-function questionCard(step) {
-  const heading = el('p', { class: 'q', id: `q-${step.id}`, text: step.prompt(answers), tabindex: '-1' });
-  const parts = [heading];
-  if (step.hint) parts.push(p(step.hint, 'hint'));
-  const options = step.options ? step.options(answers, ctx) : [];
+// Setup is a conversation (zack, 2026-12-19: "all questions should be a
+// conversation flow not multiple choice"): Toto asks, the person types in
+// the composer, understand.js reads it on the device.
+const said = {}; // stepId -> the person's own words, shown back in their bubble
+let retry = null;
+let pendingFollowUp = null; // a yes/no question asked after results // { text, say } when Toto couldn't read the last answer
 
-  if (step.kind === 'single' || step.kind === 'household') {
-    const current = step.id === 'household' ? (done.has('household') ? String(Math.min(6, answers.householdSize)) : null) : answers[step.id];
-    parts.push(el('div', { class: 'pills', role: 'group', 'aria-labelledby': heading.id },
-      options.map(([v, label]) => pillButton(label, current === v, () => finishStep(step.id, v)))));
-    if (step.id === 'household') parts.push(p('More than 6? Pick 6 or more, then tell Toto the exact number later.', 'hint'));
-  } else if (step.kind === 'multi') {
-    const picked = new Set(
-      step.id === 'county' ? answers.counties
-        : step.id === 'help' ? answers.help
-          : Object.keys(answers.circumstances).filter((k) => answers.circumstances[k]),
-    );
-    const go = el('button', { type: 'button', class: 'primary', text: step.id === 'circumstances' ? 'Continue' : 'Continue' });
-    const why = el('span', { class: 'hint', text: '' });
-    const sync = () => {
-      go.disabled = step.id !== 'circumstances' && picked.size === 0;
-      why.textContent = go.disabled ? 'Pick at least one to continue.' : '';
-    };
-    const group = el('div', { class: 'pills', role: 'group', 'aria-labelledby': heading.id },
-      options.map(([v, label]) => {
-        const b = pillButton(label, picked.has(v), () => {
-          if (picked.has(v)) picked.delete(v); else picked.add(v);
-          b.setAttribute('aria-pressed', picked.has(v) ? 'true' : 'false');
-          sync();
-        });
-        return b;
-      }));
-    go.addEventListener('click', () => finishStep(step.id, [...picked]));
-    sync();
-    parts.push(group);
-    const row = el('div', { class: 'row' }, [go, why]);
-    if (step.id === 'circumstances') {
-      row.append(el('button', { type: 'button', class: 'text-btn', text: 'None of these', onclick: () => finishStep('circumstances', []) }));
-    }
-    parts.push(row);
-  } else if (step.kind === 'rent') {
-    let beds = answers.bedrooms;
-    const input = el('input', { id: 'rent-input', inputmode: 'numeric', autocomplete: 'off', placeholder: 'No limit', value: answers.maxRent ? new Intl.NumberFormat('en-US').format(answers.maxRent) : '' });
-    parts.push(el('label', { class: 'field' }, [el('span', { text: '$' }), el('span', { class: 'sr', text: 'Most you could pay in rent each month' }), input, el('span', { text: '/month' })]));
-    const group = el('div', { class: 'pills', role: 'group', 'aria-label': 'Bedrooms' },
-      options.map(([v, label]) => {
-        const b = pillButton(label, beds === v, () => {
-          beds = v;
-          group.querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-        });
-        return b;
-      }));
-    parts.push(p('Bedrooms', 'hint'), group);
-    parts.push(el('div', { class: 'row' }, [
-      el('button', { type: 'button', class: 'primary', text: 'Continue', onclick: () => finishStep('bedrooms', { bedrooms: beds || 'any', maxRent: parseMoney(input.value) }) }),
-    ]));
-  } else if (step.kind === 'income') {
-    let period = answers.incomePeriod || 'year';
-    const input = el('input', { id: 'income-input', inputmode: 'numeric', autocomplete: 'off', placeholder: period === 'month' ? '2,900' : '35,000', value: answers.income ? new Intl.NumberFormat('en-US').format(period === 'month' ? answers.income / 12 : answers.income) : '' });
-    const per = el('span', { text: period === 'month' ? '/month' : '/year' });
-    const feedback = el('p', { class: 'feedback', role: 'status' });
-    const annual = () => { const n = parseMoney(input.value); return n == null ? null : period === 'month' ? n * 12 : n; };
-    const update = () => {
-      const n = annual();
-      const at80 = limits ? lookup('HUD-MFI', 80, answers.householdSize) : null;
-      if (n == null) { feedback.textContent = at80 ? `Many housing programs here serve a household of ${answers.householdSize} earning under about ${money(at80)} a year.` : ''; return; }
-      const yearly = period === 'month' ? `That's about ${money(n)} a year. ` : '';
-      feedback.textContent = at80
-        ? `${yearly}${n <= at80 ? `That's under the ${money(at80)} limit many housing programs here use.` : `That's above the usual ${money(at80)} limit, but close numbers are worth checking and you'll still see what may fit.`}`
-        : yearly;
-    };
-    input.addEventListener('input', update);
-    const toggle = el('div', { class: 'pills', role: 'group', 'aria-label': 'How often' }, [['year', 'Per year'], ['month', 'Per month']].map(([v, label]) => {
-      const b = pillButton(label, period === v, () => {
-        period = v;
-        answers.incomePeriod = v;
-        per.textContent = v === 'month' ? '/month' : '/year';
-        input.placeholder = v === 'month' ? '2,900' : '35,000';
-        toggle.querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
-        update();
-      });
-      return b;
-    }));
-    parts.push(toggle, el('label', { class: 'field' }, [el('span', { text: '$' }), el('span', { class: 'sr', text: 'Household income before taxes' }), input, per]), feedback);
-    parts.push(el('div', { class: 'row' }, [
-      el('button', { type: 'button', class: 'primary', text: 'Continue', onclick: () => finishStep('income', annual()) }),
-      el('button', { type: 'button', class: 'text-btn', text: "I'm not sure", onclick: () => finishStep('income', null) }),
-    ]));
-    ensureLimits().then(update).catch(() => {});
-  }
+function questionCard(step) {
+  const parts = [el('p', { class: 'q', id: `q-${step.id}`, text: step.prompt(answers, ctx), tabindex: '-1' })];
+  if (step.hint) parts.push(p(step.hint, 'hint'));
+  if (editing) parts.unshift(p('Sure, tell me again.', 'hint'));
   return toto(parts);
+}
+
+function placeholderFor(step) {
+  return step?.example || 'Ask Toto anything';
+}
+
+function takeAnswer(text) {
+  const step = editing ? STEPS.find((x) => x.id === editing) : nextStep(answers, done);
+  if (!step) return false;
+  const got = understand(step.id, text, { ...ctx, cityCounties: CITY_COUNTIES, answers });
+  if (!got.ok) {
+    // A clarifying question ("Oregon or Minnesota?") is Toto's to ask; for
+    // anything else it couldn't read, the AI reads it (zack chose "on the
+    // device, AI only if stuck").
+    if (got.ambiguous || got.clarify) {
+      retry = { text, say: got.say };
+      render();
+      announce(got.say);
+      return true;
+    }
+    askAiToRead(step, text, got.say);
+    return true;
+  }
+  retry = null;
+  if (step.id === 'state' || step.id === 'county') {
+    if (got.value.state) applyAnswer(answers, 'state', got.value.state, ctx);
+    if (got.value.counties.length) applyAnswer(answers, 'county', got.value.counties, ctx);
+    for (const id of got.alsoDone) { done.add(id); said[id] = text; }
+    fresh = got.value.counties.length ? 'county' : 'state';
+    editing = null;
+    saveSession();
+    persist();
+    render({ focusQuestion: true });
+    return true;
+  }
+  if (step.id === 'income' && got.period) answers.incomePeriod = got.period === 'month' ? 'month' : 'year';
+  said[step.id] = text;
+  finishStep(step.id, got.value);
+  if (got.say) {
+    // Say how it was read ("about $30,000 a year"), so a wrong guess is
+    // caught right away; their bubble keeps a Change button.
+    const bubble = [...document.querySelectorAll('.you')].find((b) => b.dataset.step === step.id);
+    bubble?.after(toto([p(got.say, 'hint')]));
+  }
+  return true;
 }
 
 function intro() {
@@ -326,7 +293,9 @@ function announce(text) {
 // instead of a chat box that cannot answer.
 function composerMode(complete) {
   const form = $('#composer');
-  form.dataset.mode = !complete ? 'setup' : user ? 'chat' : 'signin';
+  form.dataset.mode = 'chat';
+  const step = editing ? STEPS.find((x) => x.id === editing) : nextStep(answers, done);
+  $('#msg').placeholder = complete && !pendingFollowUp ? 'Ask Toto anything' : pendingFollowUp && complete ? 'Type yes or no, or ask Toto anything' : placeholderFor(step);
   const host = $('#signin-cta');
   host.replaceChildren(
     el('p', { text: 'Want to ask Toto questions or get help with an application?' }),
@@ -350,6 +319,10 @@ function render({ focusQuestion = false } = {}) {
   }
   if (current) {
     nodes.push(questionCard(current));
+    if (retry) {
+      nodes.push(el('div', { class: 'you' }, [el('span', { text: retry.text })]));
+      nodes.push(toto([p(retry.say)]));
+    }
     // Answers after the one being changed stay visible below it.
     if (editing) {
       const after = stepsFor(answers).slice(stepsFor(answers).indexOf(current) + 1).filter((s) => done.has(s.id) && !fromProfile.has(s.id));
@@ -367,7 +340,7 @@ function render({ focusQuestion = false } = {}) {
     if (focusQuestion) {
       announce(current.prompt(answers));
       const q = document.getElementById(`q-${current.id}`);
-      q?.focus({ preventScroll: true });
+      $('#msg').focus({ preventScroll: true });
       q?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
     return;
@@ -481,16 +454,13 @@ async function showResults(host, seq) {
 
   // The one answer that would confirm the most programs, asked in place.
   const q = (screening.questions || []).find((x) => x.settles > 0 && !known.has(x.key) && (FOLLOW_UP[x.key] || (x.key === 'income' && !done.has('income'))));
+  pendingFollowUp = q && q.key !== 'income' ? q.key : null;
+  if (q && q.key === 'income') { done.delete('income'); }
   if (q) {
     const card = toto([
       p(`One more answer could confirm ${q.settles} program${q.settles === 1 ? '' : 's'}.`, 'hint'),
       el('p', { class: 'q', text: q.question }),
-      q.key === 'income'
-        ? el('div', { class: 'row' }, [el('button', { type: 'button', class: 'primary', text: 'Add my income', onclick: () => askAgain('income') })])
-        : el('div', { class: 'pills' }, [
-          pillButton('Yes', false, () => answerFollowUp(q.key, true)),
-          pillButton('No', false, () => answerFollowUp(q.key, false)),
-        ]),
+      p(q.key === 'income' ? 'Tell me roughly what your household makes, or say "not sure".' : 'Just type yes or no.', 'hint'),
     ]);
     $('#thread').insertBefore(card, $('#thread').children[[...$('#thread').children].findIndex((n) => n.querySelector?.('.group')) + 1] || null);
   }
@@ -501,12 +471,61 @@ async function showResults(host, seq) {
 // A follow-up answer is saved straight to its own profile field, "no" as
 // well as "yes", so it is never asked again.
 function answerFollowUp(key, yes) {
+  pendingFollowUp = null;
   answers.circumstances[key] = yes;
   known.add(key);
   const field = CIRCUMSTANCE_FIELDS[key];
   if (field) saveProfile({ [field]: yes }).catch(() => {});
   saveSession();
   render();
+}
+
+// The AI fallback for setup: the assistant's update_profile tool saves what
+// it understood, then the hub re-reads the profile, so the AI never becomes a
+// second way of building answers - the profile stays the one source.
+const AI_FIELDS = {
+  state: (r) => r.state, county: (r) => (r.preferred_counties || []).length || null, help: (r) => (r.support_needs || []).length || null,
+  situation: (r) => r.housing_status, bedrooms: (r) => r.bedrooms_needed ?? r.desired_rent, household: (r) => r.household_size,
+  income: (r) => r.annual_income, circumstances: () => true,
+};
+async function askAiToRead(step, text, fallbackSay) {
+  retry = { text, say: 'One moment…' };
+  render();
+  const before = profileRow ? AI_FIELDS[step.id](profileRow) : null;
+  try {
+    const out = await callAssistant(`I'm setting up my profile. Toto asked: "${step.prompt(answers, ctx)}" My answer: "${text}". Save what this answer tells you to my profile, then briefly confirm what you saved. If it's unclear, ask me one short question.`);
+    const profile = await loadProfile();
+    const after = profile ? AI_FIELDS[step.id](profile) : null;
+    if (profile && after != null && (after !== before || step.id === 'circumstances')) {
+      profileRow = profile;
+      // Take only this step's answer from the saved row; the rest of the
+      // conversation's answers stay as the person gave them.
+      const fromRow = profileToAnswers(profile);
+      const TAKE = {
+        state: ['state', 'statewideAreaId', 'counties', 'areaIds', 'county', 'areaId'], county: ['counties', 'areaIds', 'county', 'areaId'],
+        help: ['help'], situation: ['situation'], bedrooms: ['bedrooms', 'maxRent'], household: ['householdSize'], income: ['income', 'incomePeriod'],
+      };
+      for (const key of TAKE[step.id] || []) answers[key] = fromRow[key];
+      if (step.id === 'circumstances') {
+        for (const [k, v] of Object.entries(fromRow.circumstances)) if (v) answers.circumstances[k] = true;
+      }
+      known = knownCircumstances(profile);
+      done.add(step.id);
+      if (step.id === 'state' && profile.preferred_counties?.length) done.add('county');
+      said[step.id] = text;
+      retry = null;
+      editing = null;
+      fresh = step.id;
+      saveSession();
+      render({ focusQuestion: true });
+      return;
+    }
+    retry = { text, say: out.reply || fallbackSay };
+  } catch {
+    retry = { text, say: fallbackSay };
+  }
+  render();
+  announce(retry.say);
 }
 
 async function showRentals(seq) {
@@ -633,11 +652,13 @@ function wireComposer() {
     e.preventDefault();
     const text = input.value;
     input.value = '';
-    // While the profile is being built, typed text answers nothing yet; Toto
-    // says so rather than dropping it.
-    if (nextStep(answers, done) && !editing) {
+    if (!text.trim()) return;
+    // While the profile is being built, what they type answers the question.
+    if ((nextStep(answers, done) || editing) && takeAnswer(text)) return;
+    if (pendingFollowUp && (YES.test(text.trim()) || NO.test(text.trim()))) {
+      const key = pendingFollowUp;
       appendTurn(el('div', { class: 'you' }, [el('span', { text: text.trim() })]));
-      appendTurn(toto([p('Let’s finish your profile first, it only takes a minute. Then ask me anything.', 'hint')]));
+      answerFollowUp(key, YES.test(text.trim()));
       return;
     }
     sendChat(text);
@@ -655,7 +676,16 @@ function persist(now = false) {
   clearTimeout(persistTimer);
   const run = async () => {
     try {
+      // Only what has actually been answered: the blank answers' defaults
+      // (household of 1) must never be saved as if the person said so.
       const patch = answersToProfile(answers);
+      const STEP_KEYS = {
+        state: ['state'], county: ['preferred_counties'], help: ['support_needs', 'housing_status'], situation: ['housing_status'],
+        bedrooms: ['bedrooms_needed', 'bathrooms_needed', 'desired_rent'], household: ['household_size'], income: ['annual_income', 'income_period'],
+        circumstances: ['is_veteran', 'has_disability', 'is_first_time_buyer', 'has_utility_account', 'in_crisis'],
+      };
+      const allowed = new Set([...done].flatMap((id) => STEP_KEYS[id] || []));
+      for (const key of Object.keys(patch)) if (!allowed.has(key)) delete patch[key];
       if (Object.keys(patch).length) profileRow = { ...(profileRow || {}), ...(await saveProfile(patch) || patch) };
     } catch { /* best effort: never interrupt the conversation */ }
   };
