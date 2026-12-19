@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "range-lab": {
+      "source": { "source": "github", "repo": "Rangerzack/Toto-housing-companion" }
+    }
+  },
+  "enabledPlugins": {
+    "range-design-team@range-lab": true
+  }
+}

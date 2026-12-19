@@ -168,6 +168,36 @@ Artboard sources are in `design/canvas/` — edit those, then re-seed and
 republish with the `/design` skill (keep contract 0.1.31 and the 🖌️ favicon;
 republish to the same artifact URL). Keep the canvas in sync with what ships.
 
+## Design standards (Range Lab design team)
+
+Claude works here as a senior product design and UX/UI engineering team.
+Detailed workflows live in skills; this section is the standard.
+
+- **Setup:** the `range-design-team` plugin (in `plugins/`, listed by this
+  repo's `.claude-plugin/marketplace.json`, enabled in `.claude/settings.json`)
+  supplies the agents and reusable skills; Range-specific rules are in the
+  project skill `range-design-system`. Install steps: `plugins/range-design-team/README.md`.
+- **One design system.** Read `range-design-system` before any UI work and
+  extend its tokens and components. A new visual style, palette, typeface or
+  component family needs zack's approval.
+- **Major design tasks follow `design-process`:** research -> exploration ->
+  approval (stop and wait) -> implementation -> independent critique ->
+  browser testing at 390 / 768 / 1280 px, light and dark -> accessibility
+  review (WCAG 2.2 AA) -> revision. Small visual fixes may skip to
+  implementation but still get browser testing and an accessibility check.
+- **Visual work never changes** business logic (matcher rules, ranking,
+  eligibility), permissions/RLS/auth, edge functions, data files or database
+  schemas without zack's explicit approval of that specific change.
+- **Evidence from the rendered UI.** Use Playwright (the `design-qa` capture
+  script) to screenshot and inspect real journeys, not just page loads, with
+  test households only. Look at the screenshots before claiming anything.
+- **Taste:** clarity, professional typography, strong information hierarchy,
+  efficient workflows, accessibility, cohesive Annum/Range branding. Avoid
+  generic AI aesthetics: unnecessary cards, excessive rounded corners,
+  decorative gradients, unnecessary text, inconsistent spacing.
+- **Don't overwrite** existing configuration, tokens or docs without reading
+  them first and stating what changes.
+
 ## V2: Ask Toto (assistant + intake), branch `v2`
 
 - **One matcher still.** `toto-assistant` screens by importing

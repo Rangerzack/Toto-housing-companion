@@ -1,0 +1,8 @@
+{
+  "name": "range-design-team",
+  "description": "A senior product design and UX/UI engineering team: research, critique, accessibility, design QA and design-system skills plus seven specialist agents.",
+  "version": "1.0.0",
+  "author": { "name": "Range Lab" },
+  "license": "UNLICENSED",
+  "keywords": ["design", "ux", "ui", "accessibility", "design-system", "playwright"]
+}
