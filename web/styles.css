@@ -2312,3 +2312,37 @@ body:has(main .step--results.is-active) .wrap:not(main),
 body:has(main.wrap--results) .wrap:not(main) {
   max-width: var(--wrap-results);
 }
+
+/* --- Small-phone fit (design audit 2026-12-19) ---------------------- */
+/* On a 320 x 568 phone the banner, sticky header, progress, question and
+   sticky action bar together left no room for a single county. These rules
+   keep the question's options on the first screen. */
+
+.testing-banner__short { display: none; }
+
+/* Why Continue is unavailable, shown beside the disabled button. */
+.step__gate {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 30rem) {
+  .testing-banner__full { display: none; }
+  .testing-banner__short { display: block; }
+  .testing-banner__inner { padding-top: 0.5rem; padding-bottom: 0.5rem; align-items: center; }
+  .testing-banner__tag { margin-top: 0; }
+  .brand__text small { display: none; }
+  .progress { margin-top: 1.25rem; }
+}
+
+/* Short screens: a sticky action bar would cover most of the list, so the
+   buttons sit after it instead. */
+@media (max-height: 43.75rem) {
+  .step[data-step="county"] .step__actions,
+  .step[data-step="circumstances"] .step__actions {
+    position: static;
+    border-top: 0;
+  }
+}
