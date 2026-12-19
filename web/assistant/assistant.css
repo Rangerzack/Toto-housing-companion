@@ -38,3 +38,4 @@
 .chip-btn { font: inherit; font-size: .9375rem; color: var(--ink); background: var(--surface); border: 1.5px solid var(--border-strong); border-radius: var(--radius-pill); padding: .5rem .95rem; min-height: 44px; cursor: pointer; }
 .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
 .chip-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-ring); }
+.chat__help a { color: var(--primary); font-weight: 600; }
