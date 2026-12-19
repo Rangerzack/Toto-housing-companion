@@ -18,14 +18,16 @@ import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.
 import { fetchListings, screenListings } from '../housing.js?v=__BUILD__';
 import { requireAuth, currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy } from '../profile.js?v=__BUILD__';
-import { CIRCUMSTANCE_FIELDS, knownCircumstances } from './flow.js?v=__BUILD__';
+import { CIRCUMSTANCE_FIELDS, knownCircumstances, inferFromProfile } from './flow.js?v=__BUILD__';
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, PHONE_RE } from '../crisis.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
-import { understand, placeFromProfile, YES, NO } from './understand.js?v=__BUILD__';
+import { understand, placeFromProfile, readEverything, YES, NO } from './understand.js?v=__BUILD__';
 import { STEPS, blankAnswers, nextStep, applyAnswer, progress, stepsFor, circumstanceOptions, parseMoney } from './flow.js?v=__BUILD__';
 
 const ctx = { states: STATES, impact: null };
+// The circumstance step never offers what is already known (ctx.skip).
+Object.defineProperty(ctx, 'skip', { get: () => known });
 const SESSION_KEY = 'toto-hub';
 const money = (n) => `$${new Intl.NumberFormat('en-US').format(Math.round(n))}`;
 const icon = (id) => {
@@ -42,7 +44,9 @@ let answers = blankAnswers();
 let done = new Set();
 let fromProfile = new Set(); // answered before this visit: shown on the pass, not replayed in the thread
 let editing = null; // a step id the person chose to change
-let placeNote = null; // said once when the area came from the saved home city
+let placeNote = null;
+let returning = false; // a profile existed when the page opened
+let afterNote = null; // { step, say }: what else a place answer told Toto // said once when the area came from the saved home city
 let fresh = null; // the pass line that just changed, for its one animation
 let profileRow = null; // set when signed in and a profile exists
 let catalogue = null;
@@ -171,8 +175,9 @@ function toto(children) {
 const p = (text, cls) => el('p', { class: cls, text });
 
 function youSaid(step) {
+  // A step answered by an earlier sentence shows what was taken from it.
   return el('div', { class: 'you', 'data-step': step.id }, [
-    el('span', { text: said[step.id] || step.label(answers, ctx) || '' }),
+    el('span', { text: said[step.id] || `${step.field}: ${step.label(answers, ctx) || ''}` }),
     el('button', { type: 'button', class: 'you__change', text: 'Change', 'aria-label': `Change: ${step.field}`, onclick: () => askAgain(step.id) }),
   ]);
 }
@@ -180,19 +185,24 @@ function youSaid(step) {
 function askAgain(stepId) {
   editing = stepId;
   fromProfile.delete(stepId);
+  heard.delete(stepId);
   render({ focusQuestion: true });
 }
 
 function finishStep(stepId, value) {
-  applyAnswer(answers, stepId, value, ctx);
+  // Circumstances said earlier ("my 2 kids") stay ticked.
+  const earlier = stepId === 'circumstances' ? Object.keys(answers.circumstances).filter((k) => answers.circumstances[k]) : [];
+  const offered = stepId === 'circumstances' ? circumstanceOptions(answers, ctx.impact, ctx.skip).map(([k]) => k) : [];
+  applyAnswer(answers, stepId, stepId === 'circumstances' ? [...new Set([...earlier, ...value])] : value, ctx);
   done.add(stepId);
   if (stepId === 'circumstances') {
     // Everything offered and left unticked is a "no" worth keeping.
     const patch = {};
-    for (const [key, field] of Object.entries(CIRCUMSTANCE_FIELDS)) {
-      known.add(key);
-      patch[field] = Boolean(answers.circumstances[key]);
-    }
+    for (const [key, field] of Object.entries(CIRCUMSTANCE_FIELDS)) patch[field] = Boolean(answers.circumstances[key]);
+    // Everything offered was answered, so no follow-up asks it again.
+    for (const key of [...offered, ...Object.keys(CIRCUMSTANCE_FIELDS)]) known.add(key);
+    // "No children" is only a no when the question was actually offered.
+    if (offered.includes('children') && !answers.circumstances.children && profileRow?.children_count == null) patch.children_count = 0;
     saveProfile(patch).catch(() => {});
   }
   // A changed need can add a question (rent-or-own, rental prefs) that is
@@ -211,7 +221,9 @@ function pillButton(label, pressed, onclick) {
 // Setup is a conversation (zack, 2026-12-19: "all questions should be a
 // conversation flow not multiple choice"): Toto asks, the person types in
 // the composer, understand.js reads it on the device.
-const said = {}; // stepId -> the person's own words, shown back in their bubble
+const said = {};
+const notes = {};
+const heard = new Set(); // steps answered by an earlier sentence: no bubble of their own // stepId -> what Toto took from that answer ("Got it: 3 people") // stepId -> the person's own words, shown back in their bubble
 let retry = null;
 let pendingFollowUp = null; // a yes/no question asked after results // { text, say } when Toto couldn't read the last answer
 
@@ -230,11 +242,32 @@ function takeAnswer(text) {
   const step = editing ? STEPS.find((x) => x.id === editing) : nextStep(answers, done);
   if (!step) return false;
   const got = understand(step.id, text, { ...ctx, cityCounties: CITY_COUNTIES, answers });
+  // Apply this answer first: whether rent-or-own or the rent question apply
+  // depends on the needs just given.
+  if (got.ok && step.id === 'help') applyAnswer(answers, 'help', got.value, ctx);
+  if (got.ok && (step.id === 'state' || step.id === 'county')) {
+    if (got.value.state) applyAnswer(answers, 'state', got.value.state, ctx);
+    if (got.value.counties.length) applyAnswer(answers, 'county', got.value.counties, ctx);
+  }
+  const took = takeExtras(text, got.ok ? step.id : null);
+  const gotIt = took.length ? `Got it: ${listOf(took)}.` : '';
+  if (!got.ok && took.length) {
+    // Not an answer to this question, but it answered others: keep those
+    // and ask this one again, without the AI.
+    retry = { text, say: `${gotIt} ${got.say || ''}`.trim() };
+    saveSession();
+    persist();
+    render();
+    announce(retry.say);
+    return true;
+  }
   if (!got.ok) {
     // A clarifying question ("Oregon or Minnesota?") is Toto's to ask; for
     // anything else it couldn't read, the AI reads it (zack chose "on the
     // device, AI only if stuck").
-    if (got.ambiguous || got.clarify) {
+    // Short answers it can't read ("help", "food") get Toto's own question
+    // back; only a real sentence is worth the AI's time.
+    if (got.ambiguous || got.clarify || text.trim().split(/\s+/).length <= 3) {
       retry = { text, say: got.say };
       render();
       announce(got.say);
@@ -250,25 +283,26 @@ function takeAnswer(text) {
     for (const id of got.alsoDone) { done.add(id); said[id] = text; }
     fresh = got.value.counties.length ? 'county' : 'state';
     editing = null;
+    if (gotIt) notes[got.value.counties.length ? 'county' : 'state'] = gotIt;
     saveSession();
     persist();
     render({ focusQuestion: true });
     return true;
   }
   if (step.id === 'income' && got.period) answers.incomePeriod = got.period === 'month' ? 'month' : 'year';
+  // "1200" to the rent question keeps a bedroom count said earlier.
+  if (step.id === 'bedrooms' && got.value.bedrooms === 'any' && answers.bedrooms && answers.bedrooms !== 'any') got.value.bedrooms = answers.bedrooms;
+  if (gotIt) got.say = [got.say, gotIt].filter(Boolean).join(' ');
   said[step.id] = text;
+  // Say how it was read ("about $30,000 a year") and what else was taken,
+  // so a wrong guess is caught right away; their bubble keeps Change.
+  if (got.say) notes[step.id] = got.say; else delete notes[step.id];
   finishStep(step.id, got.value);
-  if (got.say) {
-    // Say how it was read ("about $30,000 a year"), so a wrong guess is
-    // caught right away; their bubble keeps a Change button.
-    const bubble = [...document.querySelectorAll('.you')].find((b) => b.dataset.step === step.id);
-    bubble?.after(toto([p(got.say, 'hint')]));
-  }
   return true;
 }
 
 function intro() {
-  if (profileRow) {
+  if (returning) {
     const parts = [p(nextStep(answers, done)
       ? `Welcome back${profileRow.first_name ? `, ${profileRow.first_name}` : ''}. Your profile is nearly done. Just a few more answers.`
       : `Welcome back${profileRow.first_name ? `, ${profileRow.first_name}` : ''}. Here is where things stand.`)];
@@ -314,11 +348,24 @@ function render({ focusQuestion = false } = {}) {
   const seq = ++renderSeq;
   const thread = $('#thread');
   const nodes = [intro()];
+  // Nothing left to ask in the circumstances step: everything is known.
+  if (!editing && nextStep(answers, done)?.id === 'circumstances' && !circumstanceOptions(answers, ctx.impact, ctx.skip).length) {
+    done.add('circumstances');
+    persist();
+  }
   const current = editing ? STEPS.find((s) => s.id === editing) : nextStep(answers, done);
 
   for (const step of stepsFor(answers)) {
     if (step === current) break;
-    if (done.has(step.id) && !fromProfile.has(step.id)) nodes.push(youSaid(step));
+    // One sentence that answered both where-questions is one bubble.
+    if (step.id === 'county' && said.county && said.county === said.state && done.has('state') && !fromProfile.has('state')) {
+      if (notes.county) nodes.push(toto([p(notes.county, 'hint')]));
+      continue;
+    }
+    if (done.has(step.id) && !fromProfile.has(step.id) && !heard.has(step.id)) {
+      nodes.push(youSaid(step));
+      if (notes[step.id]) nodes.push(toto([p(notes[step.id], 'hint')]));
+    }
   }
   if (current) {
     nodes.push(questionCard(current));
@@ -496,7 +543,8 @@ async function askAiToRead(step, text, fallbackSay) {
   render();
   const before = profileRow ? AI_FIELDS[step.id](profileRow) : null;
   try {
-    const out = await callAssistant(`I'm setting up my profile. Toto asked: "${step.prompt(answers, ctx)}" My answer: "${text}". Save what this answer tells you to my profile, then briefly confirm what you saved. If it's unclear, ask me one short question.`);
+    const knownNow = stepsFor(answers).filter((x) => done.has(x.id) && x.id !== step.id).map((x) => `${x.field}: ${x.label(answers, ctx)}`);
+    const out = await callAssistant(`I'm setting up my profile. Toto asked: "${step.prompt(answers, ctx)}" My answer: "${text}". Save everything this answer tells you to my profile, then briefly confirm what you saved. My profile already has ${knownNow.length ? knownNow.join('; ') : 'nothing yet'}: never ask me about any of that. Only if this answer can't be saved at all, ask me one short question about "${step.field}".`);
     const profile = await loadProfile();
     const after = profile ? AI_FIELDS[step.id](profile) : null;
     if (profile && after != null && (after !== before || step.id === 'circumstances')) {
@@ -699,18 +747,100 @@ function persist(now = false) {
 
 // A profile that has a home city (saved from a form) but no county must not be
 // asked which county it is in: the city already says (zack, 2026-12-19).
-function fillPlaceFromProfile(profile) {
-  if (done.has('county')) return;
-  const place = placeFromProfile(profile, { ...ctx, cityCounties: CITY_COUNTIES });
-  if (!place) return;
-  applyAnswer(answers, 'state', place.state, ctx);
-  applyAnswer(answers, 'county', place.counties, ctx);
-  done.add('state');
-  done.add('county');
-  fromProfile.add('state');
-  fromProfile.add('county');
-  placeNote = `Your home city is ${place.city}, so I've set your area to ${place.counties.join(' and ')} County. Change it on your profile card if that's wrong.`;
-  persist();
+function fillFromProfile(profile) {
+  const notes = [];
+  const place = done.has('county') ? null : placeFromProfile(profile, { ...ctx, cityCounties: CITY_COUNTIES });
+  if (place) {
+    applyAnswer(answers, 'state', place.state, ctx);
+    applyAnswer(answers, 'county', place.counties, ctx);
+    for (const id of ['state', 'county']) { done.add(id); fromProfile.add(id); }
+    notes.push(`your area is ${place.counties.join(' and ')} County (from ${place.city})`);
+  }
+  const more = inferFromProfile(profile);
+  if (more.household != null && !done.has('household')) {
+    applyAnswer(answers, 'household', more.household, ctx);
+    done.add('household'); fromProfile.add('household');
+    notes.push(`${more.household} ${more.household === 1 ? 'person' : 'people'} in your home`);
+  }
+  if (more.situation && !done.has('situation')) {
+    applyAnswer(answers, 'situation', more.situation, ctx);
+    done.add('situation'); fromProfile.add('situation');
+    notes.push('you rent');
+  }
+  const patch = {};
+  for (const key of more.yes) {
+    answers.circumstances[key] = true;
+    known.add(key);
+    if (CIRCUMSTANCE_FIELDS[key]) patch[CIRCUMSTANCE_FIELDS[key]] = true;
+    notes.push(CIRCUMSTANCE_NOTE[key]);
+  }
+  if (Object.keys(patch).length) saveProfile(patch).catch(() => {});
+  if (notes.length) {
+    placeNote = `From your profile I already know ${listOf(notes)}. Change anything on your profile card.`;
+    persist();
+  }
+}
+
+const CIRCUMSTANCE_NOTE = {
+  crisis: 'you may have to leave your home', unhoused: "you don't have a stable place right now", children: 'there are children at home',
+  veteran: 'someone served in the military', disability: 'someone has a disability', senior: 'someone is 60 or older',
+  utilityAccount: 'a utility account is in your name', firstTimeBuyer: "you'd be a first-time buyer",
+};
+const listOf = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+// One message can answer several questions ("I'm behind on rent, it's me and
+// my 2 kids in Medford"). Take everything it says for questions still open,
+// so none of them is asked later (zack, 2026-12-19), and say what was taken.
+function takeExtras(text, currentId) {
+  const { steps, circumstances } = readEverything(text, { ...ctx, cityCounties: CITY_COUNTIES }, currentId);
+  const took = [];
+  const open = (id) => id !== currentId && !done.has(id);
+  if (steps.place && open('county') && open('state')) {
+    applyAnswer(answers, 'state', steps.place.state, ctx);
+    applyAnswer(answers, 'county', steps.place.counties, ctx);
+    done.add('state'); done.add('county'); heard.add('state'); heard.add('county'); said.state = text;
+    took.push(`${steps.place.counties.join(' and ')} County`);
+  }
+  if (steps.help && open('help')) {
+    applyAnswer(answers, 'help', steps.help, ctx);
+    done.add('help'); heard.add('help');
+    took.push(`help with ${STEPS.find((x) => x.id === 'help').label(answers, ctx).toLowerCase()}`);
+  }
+  const asked = (id) => STEPS.find((x) => x.id === id).asked(answers);
+  if (steps.situation && open('situation') && asked('situation')) {
+    applyAnswer(answers, 'situation', steps.situation, ctx);
+    done.add('situation'); heard.add('situation');
+    took.push(steps.situation === 'renting' ? 'you rent' : 'you own your home');
+  }
+  if (steps.bedrooms && open('bedrooms') && asked('bedrooms')) {
+    answers.bedrooms = steps.bedrooms.bedrooms ?? answers.bedrooms;
+    answers.maxRent = steps.bedrooms.maxRent ?? answers.maxRent;
+    // The budget is the part that matters for rentals; a bedroom count alone
+    // is kept and the question then asks only for the budget.
+    if (answers.maxRent != null) done.add('bedrooms'); heard.add('bedrooms');
+    took.push([steps.bedrooms.bedrooms ? `${steps.bedrooms.bedrooms} bedrooms` : '', steps.bedrooms.maxRent ? `up to $${steps.bedrooms.maxRent.toLocaleString('en-US')}` : ''].filter(Boolean).join(', '));
+  }
+  if (steps.household && open('household')) {
+    applyAnswer(answers, 'household', steps.household, ctx);
+    done.add('household'); heard.add('household');
+    took.push(`${steps.household} ${steps.household === 1 ? 'person' : 'people'}`);
+  }
+  if (steps.income && open('income')) {
+    applyAnswer(answers, 'income', steps.income.value, ctx);
+    answers.incomePeriod = steps.income.period === 'month' ? 'month' : 'year';
+    done.add('income'); heard.add('income');
+    took.push(`about $${steps.income.value.toLocaleString('en-US')} a year`);
+  }
+  const patch = {};
+  for (const key of circumstances) {
+    if (known.has(key) || answers.circumstances[key]) continue;
+    answers.circumstances[key] = true;
+    known.add(key);
+    if (CIRCUMSTANCE_FIELDS[key]) patch[CIRCUMSTANCE_FIELDS[key]] = true;
+    took.push(CIRCUMSTANCE_NOTE[key]);
+  }
+  if (Object.keys(patch).length) saveProfile(patch).catch(() => {});
+  return took.filter(Boolean);
 }
 
 // --- Boot ---------------------------------------------------------------------------
@@ -730,12 +860,13 @@ async function boot() {
       const profile = await Promise.race([loadProfile(), new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 8000))]);
       if (profile) {
         profileRow = profile;
+        returning = true;
         answers = { ...blankAnswers(), ...profileToAnswers(profile) };
         // Never re-ask a saved answer (CLAUDE.md).
         done = new Set([...stepsSatisfiedBy(profile)].filter((id) => STEPS.some((s) => s.id === id)));
         fromProfile = new Set(done);
         known = knownCircumstances(profile);
-        fillPlaceFromProfile(profile);
+        fillFromProfile(profile);
       } else {
         loadSession();
       }

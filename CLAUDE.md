@@ -92,8 +92,10 @@ listings feed degrades to an inline note; it never blocks program results.
 
 ## Affordable properties (waitlists)
 
-`data/affordable_properties.csv` (built from Range Lab's affordable rental
-databases for OR and MN, Toto counties only) loads into
+`data/affordable_properties.csv` (built by `scripts/build_affordable.py` from
+Range Lab's affordable rental databases for OR and MN, statewide: general and
+mixed-income properties; referral-only, in-development and possibly-expired
+ones are left out; Range has no Orange County database yet) loads into
 `affordable_properties` (migration 0022, public read) via the load-affordable
 workflow. `web/affordable.js` screens them for renters against HUD-MFI at the
 property's income tier (max % in its unit mix, else 80% for HUD/USDA/public
@@ -110,7 +112,11 @@ Exception (zack, 2026-12-19, "users need a profile now"): the Toto hub
 (`/hub/`, the profile-first redesign) requires an account and sends signed-out
 visitors to `/signup/?next=`. There Toto never asks anything the profile holds,
 including a saved "no" (`knownCircumstances()` in `web/hub/flow.js`); follow-up
-answers are written straight to their profile field. The anonymous screener at
+answers are written straight to their profile field. Setup is typed and read on the device
+(`web/hub/understand.js`; the AI only gets a sentence it can't read). Every
+answer is also read against every open question (`readEverything()`), and
+`inferFromProfile()` fills what the rest of the profile says, so nothing said
+once is asked again. The anonymous screener at
 `/` is unchanged until the old pages are retired. Accounts
 add a saved profile, matches computed from it, and saved/recently-viewed items.
 Pages are `/login/`, `/signup/`, `/forgot-password/` (also the set-a-new-password
@@ -173,6 +179,36 @@ https://claude.ai/code/artifact/1eb6ec62-f46a-46d1-a0a8-ebefb32c57ed
 Artboard sources are in `design/canvas/` — edit those, then re-seed and
 republish with the `/design` skill (keep contract 0.1.31 and the 🖌️ favicon;
 republish to the same artifact URL). Keep the canvas in sync with what ships.
+
+## Design standards (Range Lab design team)
+
+Claude works here as a senior product design and UX/UI engineering team.
+Detailed workflows live in skills; this section is the standard.
+
+- **Setup:** the `range-design-team` plugin (in `plugins/`, listed by this
+  repo's `.claude-plugin/marketplace.json`, enabled in `.claude/settings.json`)
+  supplies the agents and reusable skills; Range-specific rules are in the
+  project skill `range-design-system`. Install steps: `plugins/range-design-team/README.md`.
+- **One design system.** Read `range-design-system` before any UI work and
+  extend its tokens and components. A new visual style, palette, typeface or
+  component family needs zack's approval.
+- **Major design tasks follow `design-process`:** research -> exploration ->
+  approval (stop and wait) -> implementation -> independent critique ->
+  browser testing at 390 / 768 / 1280 px, light and dark -> accessibility
+  review (WCAG 2.2 AA) -> revision. Small visual fixes may skip to
+  implementation but still get browser testing and an accessibility check.
+- **Visual work never changes** business logic (matcher rules, ranking,
+  eligibility), permissions/RLS/auth, edge functions, data files or database
+  schemas without zack's explicit approval of that specific change.
+- **Evidence from the rendered UI.** Use Playwright (the `design-qa` capture
+  script) to screenshot and inspect real journeys, not just page loads, with
+  test households only. Look at the screenshots before claiming anything.
+- **Taste:** clarity, professional typography, strong information hierarchy,
+  efficient workflows, accessibility, cohesive Annum/Range branding. Avoid
+  generic AI aesthetics: unnecessary cards, excessive rounded corners,
+  decorative gradients, unnecessary text, inconsistent spacing.
+- **Don't overwrite** existing configuration, tokens or docs without reading
+  them first and stating what changes.
 
 ## V2: Ask Toto (assistant + intake), branch `v2`
 

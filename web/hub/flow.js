@@ -109,12 +109,12 @@ export const STEPS = [
   {
     id: 'circumstances', field: 'Situation', kind: 'multi',
     prompt: (a, ctx) => {
-      const items = circumstanceOptions(a, ctx?.impact).map(([, label]) => label.toLowerCase());
+      const items = circumstanceOptions(a, ctx?.impact, ctx?.skip).map(([, label]) => label.toLowerCase());
       return `Last one, and it's optional. Does anything like this apply: ${items.slice(0, -1).join('; ')}${items.length > 1 ? '; or ' : ''}${items.at(-1)}?`;
     },
     hint: 'Some programs are built for these, and leaving them out never counts against you. Say "none" if nothing fits.',
     example: 'For example: none, or my husband is a veteran',
-    options: (a, ctx) => circumstanceOptions(a, ctx.impact),
+    options: (a, ctx) => circumstanceOptions(a, ctx.impact, ctx.skip),
     asked: () => true,
     label: (a) => {
       const n = Object.values(a.circumstances).filter(Boolean).length;
@@ -128,8 +128,10 @@ export const STEPS = [
  * crisis and unhoused always, first; the rest only if they change something,
  * most useful first. Without impact data every box shows.
  */
-export function circumstanceOptions(answers, impact) {
-  const show = CIRCUMSTANCES.filter(([k]) => k !== 'firstTimeBuyer' || answers.help.includes('buying'));
+export function circumstanceOptions(answers, impact, skip = null) {
+  // Never ask what is already known: from the profile, or said earlier in
+  // the conversation ("me and my 2 kids" already says children).
+  const show = CIRCUMSTANCES.filter(([k]) => (k !== 'firstTimeBuyer' || answers.help.includes('buying')) && !skip?.has(k));
   if (!impact) return show;
   const rank = new Map(impact.map((q, i) => [q.key, { i, touches: q.touches }]));
   return show
@@ -221,6 +223,30 @@ export function knownCircumstances(profile) {
   if (row.children_count != null || row.is_pregnant != null) known.add('children');
   if (row.housing_status) known.add('unhoused');
   return known;
+}
+
+/**
+ * What else a profile already says about the setup questions, beyond the
+ * fields stepsSatisfiedBy() reads (zack, 2026-12-19: Toto must not ask what
+ * it could know). Only certain readings: adults + children counts give the
+ * household; a rent, a landlord or a voucher says renting; SSDI or a
+ * "disabled" work status says disability; VA benefits say veteran; WIC or a
+ * parent household says children. Returns { household?, situation?, yes: [] }.
+ */
+export function inferFromProfile(profile) {
+  const row = profile || {};
+  const out = { yes: [] };
+  const fa = row.form_answers || {};
+  const benefits = new Set([...(row.benefits || []), ...(row.income_sources || [])]);
+  if (row.household_size == null) {
+    if (row.adults_count != null && row.children_count != null && row.adults_count + row.children_count > 0) out.household = row.adults_count + row.children_count;
+    else if (row.household_composition === 'single') out.household = 1;
+  }
+  if (!row.housing_status && (Number(row.current_rent) > 0 || fa.landlord_name || benefits.has('section-8') || benefits.has('public-housing'))) out.situation = 'renting';
+  if (row.has_disability == null && (benefits.has('ssdi') || benefits.has('ssi-ssdi') || row.employment_status === 'disabled')) out.yes.push('disability');
+  if (row.is_veteran == null && (benefits.has('veterans-benefits') || benefits.has('va-benefits'))) out.yes.push('veteran');
+  if (row.children_count == null && row.is_pregnant == null && (benefits.has('wic') || ['single-parent', 'two-parent'].includes(row.household_composition))) out.yes.push('children');
+  return out;
 }
 
 /** Turns a typed amount ("2,900", "$32k") into whole dollars, or null. */
