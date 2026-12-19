@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../web/styles.css"><link rel="stylesheet" href="proto.css">
+<title>A · Toto is the app</title>
+<style>
+.a-main{max-width:44rem;margin:0 auto;padding:1rem 1rem 9rem}
+.a-dock{position:fixed;left:0;right:0;bottom:0;z-index:3}
+.a-dock>div{max-width:44rem;margin:0 auto}
+.a-menu{display:flex;gap:.25rem}
+@media (max-width:40rem){.a-menu .btn span{display:none}}
+</style></head><body>
+<div class="p-banner"><b>Draft.</b> Being tested, not official. Always confirm with the program.</div>
+<header class="p-top"><div class="p-brand"><span class="p-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span> Toto</div><div class="p-spacer"></div>
+<nav class="a-menu" aria-label="Your things">
+<a class="btn btn--ghost btn--sm" href="#">Profile <span>&nbsp;</span><b class="only-setup">3/8</b><b class="only-hub">✓</b></a>
+<a class="btn btn--ghost btn--sm only-hub" href="#">Plan</a>
+<a class="btn btn--ghost btn--sm only-hub" href="#">Documents</a></nav></header>
+<main class="a-main p-stack">
+<!-- SETUP -->
+<div class="only-setup p-stack">
+ <div class="p-msg"><div class="p-who">Toto</div>Hi, I'm Toto. Let's set up your housing profile. It takes about 3 minutes, and every answer narrows down which programs can help you.<p class="p-note" style="margin:.5rem 0 0">Nothing is saved unless you create an account. You can skip any question.</p></div>
+ <div class="p-card p-stack"><div class="p-row"><b>Your profile</b><span class="p-spacer"></span><span class="p-muted">3 of 8</span></div><div class="p-progress"><i style="width:37%"></i></div></div>
+ <div class="p-msg"><div class="p-who">Toto</div>Where do you live?</div>
+ <div class="p-msg p-msg--me">Jackson County, Oregon <a href="#" class="p-note">Edit</a></div>
+ <div class="p-msg"><div class="p-who">Toto</div>What do you need help with? Pick all that fit.</div>
+ <div class="p-msg p-msg--me">Finding a rental · Utility bills <a href="#" class="p-note">Edit</a></div>
+ <div class="p-msg"><div class="p-who">Toto</div>How much rent could you pay each month?</div>
+ <div class="p-msg p-msg--me">Up to <span class="p-money">$1,200</span> · 2 bedrooms <a href="#" class="p-note">Edit</a></div>
+ <div class="p-card p-stack" role="group" aria-labelledby="q4"><div class="p-who">Toto · Question 4 of 8</div><h2 class="p-h2" id="q4">How many people live with you, including you?</h2>
+  <div class="p-choices"><button class="p-choice">Just me</button><button class="p-choice">2 people</button><button class="p-choice" aria-pressed="true">3 people</button><button class="p-choice">4 or more</button></div>
+  <div class="p-row"><button class="btn btn--primary">Continue</button><button class="btn btn--ghost">Skip</button></div></div>
+</div>
+<!-- HUB -->
+<div class="only-hub p-stack">
+ <div class="p-msg"><div class="p-who">Toto</div>Welcome back, Sam. Your profile is complete. Here is where things stand.</div>
+ <div class="p-crisis">Need help tonight? Rogue Retreat answers 24/7: <a href="#">(541) 555-0100</a></div>
+ <div class="p-card p-stack"><div class="p-row"><b>Best next steps</b><span class="p-spacer"></span><span class="p-muted">Based on 6 of your answers</span></div>
+  <div class="p-card p-result"><h4>Supportive Services for Veteran Families</h4><span class="badge badge--likely">Likely match</span><p class="p-benefit" style="margin:.5rem 0">Up to 9 months of rent help</p><div class="p-row"><button class="btn btn--primary btn--sm">Help me apply</button><button class="btn btn--ghost btn--sm">Details</button></div></div>
+  <div class="p-card p-result"><h4>Community Works Survivor Housing</h4><span class="badge badge--likely">Likely match</span><p class="p-benefit" style="margin:.5rem 0">Housing and shelter placement</p><div class="p-row"><button class="btn btn--primary btn--sm">Call (541) 555-0110</button><button class="btn btn--ghost btn--sm">Details</button></div></div>
+  <a href="#">See all 18 programs in your plan</a></div>
+ <div class="p-card p-stack"><b>Rentals within your budget</b><ul class="p-list"><li><span class="p-money">$1,050</span><span>2 bd apartment, Medford · $150 under your cap</span></li><li><span class="p-money">$1,125</span><span>2 bd duplex, Central Point · $75 under</span></li></ul><a href="#">See 14 rentals</a></div>
+ <div class="p-card p-stack"><b>One answer could confirm 4 more programs</b><p style="margin:0">Has anyone in your home served in the military?</p><div class="p-row"><button class="p-choice">Yes</button><button class="p-choice">No</button><button class="p-choice">Prefer not to say</button></div></div>
+ <div class="p-msg p-msg--me">Can you fill out the energy assistance form for me?</div>
+ <div class="p-msg"><div class="p-who">Toto</div>Yes. I filled 31 of 38 boxes from your profile. Review the 7 I left blank, then approve. Nothing is sent until you do.<div class="p-row" style="margin-top:.5rem"><button class="btn btn--primary btn--sm">Review the form</button></div></div>
+</div>
+</main>
+<div class="a-dock"><div><div class="p-suggest only-hub"><button class="chip">What changed this week?</button><button class="chip">I'm behind on rent</button><button class="chip">Help with my heating bill</button></div>
+<div class="p-composer"><label class="visually-hidden" for="m">Message Toto</label><textarea id="m" rows="1" placeholder="Type an answer or ask Toto anything"></textarea><button class="btn btn--primary">Send</button></div></div></div>
+<span class="p-label">A · Toto is the app</span>
+<script>document.body.dataset.state=new URLSearchParams(location.search).get("state")||"setup"</script></body></html>
