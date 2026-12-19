@@ -302,18 +302,38 @@ export function bedroomsLabel(bedrooms) {
  *
  * @returns {{listing: object, affordable: boolean|null}[]}
  */
+// Rental search areas wider than one county. Someone looking for a place in
+// southern Oregon is usually open to the whole region, and one county's
+// listings are thin, so picking any of these counties searches all of them
+// (zack, 2026-12-19: "southern Oregon and also the Oregon coast, Douglas
+// County and below"). Each card names its city, so distance stays visible.
+export const RENTAL_REGIONS = {
+  OR: ['Jackson', 'Josephine', 'Douglas', 'Klamath', 'Coos', 'Curry'],
+};
+
+/** The counties a rental search covers for these picks. */
+export function rentalCounties(state, counties) {
+  const picked = (counties || []).filter(Boolean);
+  const region = RENTAL_REGIONS[String(state || '').toUpperCase()] || [];
+  const norm = (c) => String(c).toLowerCase().replace(/\s+county$/, '').trim();
+  if (!picked.some((c) => region.some((r) => norm(r) === norm(c)))) return picked;
+  return [...new Set([...picked, ...region])];
+}
+
 export function screenListings(listings, answers, countiesForCity) {
   const budget = monthlyBudget(answers.income);
   const floor = (v) => (v == null || v === 'any' ? null : Number(v));
   const minBeds = floor(answers.bedrooms);
   const minBaths = floor(answers.bathrooms);
   const maxRent = answers.maxRent != null ? Number(answers.maxRent) : null;
-  const wantedCounties =
+  const wantedCounties = rentalCounties(
+    answers.state,
     Array.isArray(answers.counties) && answers.counties.length
       ? answers.counties
       : answers.county
         ? [answers.county]
-        : [];
+        : [],
+  );
 
   const inWantedCounty = (county) => wantedCounties.some((c) => sameCounty(county, c));
 

@@ -71,3 +71,30 @@ Deno.test('rate-limits a caller past 20 searches a minute', async () => {
   assertEquals(last, 429);
   globalThis.fetch = realFetch;
 });
+
+Deno.test('forwards valid narrowing params and drops malformed ones', async () => {
+  resetRateLimit(); mockUpstream();
+  await handler(req('state=OR&county=Jackson&city=Medford&zip_code=97501&lat=42.33&lng=-122.87&radius=60&evil=1'));
+  assertEquals(upstreamCalls[0],
+    'https://upstream.test/properties?state=OR&county=Jackson&city=Medford&zip_code=97501&lat=42.33&lng=-122.87&radius=60');
+  await handler(req('state=OR&county=Jackson&city=' + encodeURIComponent('x&limit=9') + '&zip_code=9750'));
+  assertEquals(upstreamCalls[1], 'https://upstream.test/properties?state=OR&county=Jackson');
+  globalThis.fetch = realFetch;
+});
+
+Deno.test('reads every page up to 500 rows', async () => {
+  resetRateLimit();
+  upstreamCalls = [];
+  globalThis.fetch = ((input: string | URL | Request) => {
+    const url = String(input);
+    upstreamCalls.push(url);
+    const offset = Number(new URL(url).searchParams.get('offset') ?? 0);
+    const rows = Array.from({ length: 20 }, (_, i) => ({ id: offset + i }));
+    return Promise.resolve(new Response(JSON.stringify({ data: rows, meta: { total: 9000, limit: 20, offset } })));
+  }) as typeof fetch;
+  const res = await handler(req('state=OR&county=Jackson'));
+  const body = await res.json();
+  assertEquals(body.data.length, 500);
+  assertEquals(upstreamCalls.length, 25);
+  globalThis.fetch = realFetch;
+});

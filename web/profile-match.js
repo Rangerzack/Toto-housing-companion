@@ -22,7 +22,7 @@
 
 import { evaluateProgram, moveInPrograms, tenantAnswers } from './matcher.js?v=__BUILD__';
 import { openness, benefitValue, isUrgentHelp, bundles } from './insights.js?v=__BUILD__';
-import { bedroomsLabel, monthlyBudget } from './housing.js?v=__BUILD__';
+import { bedroomsLabel, monthlyBudget, rentalCounties } from './housing.js?v=__BUILD__';
 import { profileToAnswers } from './profile.js?v=__BUILD__';
 
 // ---------------------------------------------------------------------------
@@ -197,7 +197,7 @@ export function matchUserToHousing(profile, listing, countiesForCity) {
   const missingCriteria = [];
   const failedCriteria = [];
 
-  const wanted = answers.counties || [];
+  const wanted = rentalCounties(answers.state, answers.counties || []);
   const budget = monthlyBudget(answers.income);
 
   // --- Location -------------------------------------------------------
@@ -210,7 +210,7 @@ export function matchUserToHousing(profile, listing, countiesForCity) {
         ? (countiesForCity(listing.city, listing.state || answers.state) || [])[0]
         : null);
     if (county && wanted.some((c) => sameCounty(county, c))) {
-      matchedCriteria.push(`It’s in ${strip(county).replace(/^./, (m) => m.toUpperCase())} County, one of your areas`);
+      matchedCriteria.push(`It’s in ${strip(county).replace(/^./, (m) => m.toUpperCase())} County, in your search area`);
     } else if (county) {
       failedCriteria.push('It’s outside the counties you chose');
     } else {

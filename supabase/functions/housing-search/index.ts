@@ -84,6 +84,31 @@ export function resetRateLimit(): void {
 // A county is a short place name. Anything else is not a screener request.
 const COUNTY_RE = /^[A-Za-z .'-]{0,40}$/;
 
+// Narrower searches the upstream API accepts, forwarded only when they look
+// like what they claim to be. Without them the API returns the whole state,
+// and a few pages of a 28,000-listing state rarely reach the person's area.
+const PASSTHROUGH: Record<string, RegExp> = {
+  city: /^[A-Za-z .'-]{1,40}$/,
+  zip_code: /^\d{5}$/,
+  lat: /^-?\d{1,3}(\.\d{1,6})?$/,
+  lng: /^-?\d{1,3}(\.\d{1,6})?$/,
+  radius: /^\d{1,3}(\.\d{1,2})?$/,
+};
+
+/** The upstream URL for this request, with any valid narrowing params. */
+export function upstreamTarget(template: string, searchParams: URLSearchParams): string {
+  let target = template
+    .replace('{state}', encodeURIComponent((searchParams.get('state') ?? '').toUpperCase()))
+    .replace('{county}', encodeURIComponent(searchParams.get('county') ?? ''));
+  for (const [name, pattern] of Object.entries(PASSTHROUGH)) {
+    const value = searchParams.get(name);
+    if (value && pattern.test(value)) {
+      target += `${target.includes('?') ? '&' : '?'}${name}=${encodeURIComponent(value)}`;
+    }
+  }
+  return target;
+}
+
 let cors: Record<string, string> = corsHeaders(null);
 
 function json(body: unknown, status: number): Response {
@@ -154,9 +179,7 @@ export async function handler(request: Request): Promise<Response> {
   }
 
   const { searchParams } = new URL(request.url);
-  const target = upstreamUrl
-    .replace('{state}', encodeURIComponent((searchParams.get('state') ?? '').toUpperCase()))
-    .replace('{county}', encodeURIComponent(searchParams.get('county') ?? ''));
+  const target = upstreamTarget(upstreamUrl, searchParams);
 
   const headers: Record<string, string> = {};
   if (apiKey) {
@@ -192,19 +215,26 @@ export async function handler(request: Request): Promise<Response> {
         typeof parsed?.meta?.total === 'number' &&
         parsed.data.length < parsed.meta.total
       ) {
+        // The API serves 20 rows a page, so 500 rows is 25 requests. They are
+        // fetched in parallel so a search does not wait on them one by one.
         const MAX_ROWS = 500;
-        const MAX_EXTRA_PAGES = 5;
         const sep = target.includes('?') ? '&' : '?';
-        let offset = (parsed.meta.offset ?? 0) + parsed.data.length;
-        for (let page = 0; page < MAX_EXTRA_PAGES; page++) {
-          if (parsed.data.length >= Math.min(parsed.meta.total, MAX_ROWS)) break;
-          const next = await fetch(`${target}${sep}offset=${offset}`, { headers });
-          if (!next.ok) break;
-          const nextPage = await next.json();
-          if (!Array.isArray(nextPage?.data) || nextPage.data.length === 0) break;
-          parsed.data.push(...nextPage.data);
-          offset += nextPage.data.length;
-        }
+        const pageSize = parsed.data.length;
+        const start = (parsed.meta.offset ?? 0) + pageSize;
+        const end = Math.min(parsed.meta.total, MAX_ROWS);
+        const offsets: number[] = [];
+        for (let offset = start; pageSize > 0 && offset < end; offset += pageSize) offsets.push(offset);
+        const pages = await Promise.all(offsets.map(async (offset) => {
+          try {
+            const next = await fetch(`${target}${sep}offset=${offset}`, { headers });
+            if (!next.ok) return [];
+            const nextPage = await next.json();
+            return Array.isArray(nextPage?.data) ? nextPage.data : [];
+          } catch {
+            return [];
+          }
+        }));
+        for (const rows of pages) parsed.data.push(...rows);
         body = JSON.stringify(parsed);
       }
     } catch {
