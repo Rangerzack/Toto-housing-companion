@@ -96,6 +96,24 @@ export async function fetchProgramCatalogue() {
 }
 
 /**
+ * Income-restricted apartments in these counties (affordable_properties).
+ * A failure returns an empty list: this section never blocks results.
+ */
+export async function fetchAffordable(state, counties) {
+  const list = (counties || []).filter(Boolean);
+  if (!state || !list.length) return [];
+  const names = list.map((c) => `"${String(c).replace(/"/g, '')}"`).join(',');
+  const query = `affordable_properties?select=*&state_code=eq.${encodeURIComponent(state)}` +
+    `&county=in.(${encodeURIComponent(names)})`;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, { headers: PUBLIC_HEADERS });
+    return response.ok ? await response.json() : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Published limits for the local-area counties plus the statewide SMI table.
  *
  * v_current_income_limits already drops expired rows and expands published

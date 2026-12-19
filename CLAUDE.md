@@ -90,6 +90,18 @@ alone) normalizes and screens listings; the API has no county field, so
 cities are shown, never hidden, per the no-hard-exclusion rule. A broken
 listings feed degrades to an inline note; it never blocks program results.
 
+## Affordable properties (waitlists)
+
+`data/affordable_properties.csv` (built from Range Lab's affordable rental
+databases for OR and MN, Toto counties only) loads into
+`affordable_properties` (migration 0022, public read) via the load-affordable
+workflow. `web/affordable.js` screens them for renters against HUD-MFI at the
+property's income tier (max % in its unit mix, else 80% for HUD/USDA/public
+housing, 60% for tax credit): unknown tier or income = "possible", income
+above 110% of the limit is left out. Results show them in "Affordable
+apartments you could apply to" with the 2-3 year waitlist note, which also
+appears as a step on voucher/Section 8/public housing programs.
+
 ## Accounts (optional)
 
 Signing in is never required: the screener works anonymously and saves nothing

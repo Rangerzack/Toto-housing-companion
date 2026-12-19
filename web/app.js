@@ -11,11 +11,13 @@ import { screenAll, questionImpact, moveInPrograms } from './matcher.js?v=__BUIL
 import {
   fetchProgramCatalogue,
   fetchLimitRows,
+  fetchAffordable,
   lookupLimit,
 } from './data-api.js?v=__BUILD__';
 import {
   fetchListings,
   screenListings,
+  rentalCounties,
   monthlyBudget,
   bedroomsLabel,
 } from './housing.js?v=__BUILD__';
@@ -23,6 +25,7 @@ import {
 // account nor reads one; answers still live in this tab alone.
 import { isSignedIn, currentUser } from './auth.js?v=__BUILD__';
 import { copyPanel } from './copy-answers.js?v=__BUILD__';
+import { screenAffordable, waitlistLabel, isWaitlistProgram, WAITLIST_NOTE } from './affordable.js?v=__BUILD__';
 // The saved profile is the canonical copy of these answers. When someone is
 // signed in, the wizard reads it instead of asking again.
 import {
@@ -1446,6 +1449,59 @@ async function toggleApplied(programId, on) {
   return ok;
 }
 
+function renderAffordableRow({ property, verdict, notes }) {
+  const phone = property.phone && PHONE_RE.test(property.phone) ? property.phone.split(/[;(]/)[0].trim() : null;
+  const link = property.application_url || (/^https:\/\//.test(property.webpage || '') ? property.webpage : null);
+  const where = [property.city, property.total_units ? `${property.total_units} units` : null].filter(Boolean).join(' · ');
+  return el('li', { class: 'crow' }, [
+    el('div', { class: 'crow__main' }, [
+      el('div', { class: 'crow__head' }, [
+        el('h3', { class: 'crow__name', text: property.property_name }),
+        el('span', {
+          class: `tag ${property.waitlist_status === 'open' ? 'tag--applied' : property.waitlist_status === 'closed' ? 'tag--closed' : ''}`.trim(),
+          text: waitlistLabel(property.waitlist_status),
+        }),
+      ]),
+      el('p', { class: 'crow__meta' }, [
+        el('span', { text: where }),
+        el('span', { class: 'crow__check', text: ` · ${verdict === 'likely' ? '✓ Your income fits' : `◔ ${notes[0] || 'Check with the property'}`}` }),
+      ]),
+      property.waitlist_estimate
+        ? el('p', { class: 'crow__meta', text: `Wait: ${property.waitlist_estimate}` })
+        : null,
+    ]),
+    el('div', { class: 'crow__actions' }, [
+      phone ? el('a', { class: 'btn btn--ghost btn--sm', href: `tel:${phone.replace(/[^\d+]/g, '')}`, text: `☎ ${phone}` }) : null,
+      link ? el('a', { class: 'btn btn--ghost btn--sm', href: link, target: '_blank', rel: 'noopener', text: 'Apply →' }) : null,
+    ]),
+  ]);
+}
+
+function buildAffordableSection(affordable) {
+  const list = el('ul', { class: 'crow-list' }, affordable.slice(0, 4).map(renderAffordableRow));
+  const section = el('section', { class: 'rsection', id: 'affordable' }, [
+    el('div', { class: 'rsection__head' }, [
+      el('h3', { class: 'rsection__title', text: 'Affordable apartments you could apply to' }),
+      el('span', { class: 'rsection__count', text: `${affordable.length} propert${affordable.length === 1 ? 'y' : 'ies'}` }),
+    ]),
+    el('p', { class: 'rsection__hint', text: `Income-restricted buildings your income fits. ${WAITLIST_NOTE}` }),
+    list,
+  ]);
+  if (affordable.length > 4) {
+    const btn = el('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--sm results__more',
+      text: `Show all ${affordable.length} properties`,
+      onclick: () => {
+        affordable.slice(4).forEach((m) => list.append(renderAffordableRow(m)));
+        btn.remove();
+      },
+    });
+    section.append(btn);
+  }
+  return section;
+}
+
 function buildMoveInSection(moveIn) {
   const list = el('ul', { class: 'crow-list' }, moveIn.slice(0, 4).map(renderCompactRow));
   const section = el('section', { class: 'rsection', id: 'move-in' }, [
@@ -1503,6 +1559,9 @@ function openProgramDialog(match) {
   }
   if (program.required_documents) {
     steps.push([`Bring what they ask for: ${program.required_documents}`, null]);
+  }
+  if (isWaitlistProgram(program)) {
+    steps.push([WAITLIST_NOTE, null]);
   }
   steps.push(['They will confirm whether you qualify and what they can offer.', null]);
 
@@ -2319,6 +2378,17 @@ async function renderResults() {
   // asking them another question.
   const moveIn = moveInPrograms(programs, answers, limitLookup, proportionalStandards, matches);
   if (moveIn.length) host.append(buildMoveInSection(moveIn));
+
+  // Income-restricted apartments, for anyone looking for (or keeping) a
+  // rental. Only those the person would income-qualify for are listed.
+  const needs = Array.isArray(answers.help) ? answers.help : [];
+  if (needs.includes('rental') || (needs.includes('staying') && answers.situation === 'renting')) {
+    const area = rentalCounties(answers.state, answers.counties || []);
+    const properties = await fetchAffordable(answers.state, area);
+    if (seq !== renderSeq) return;
+    const affordable = screenAffordable(properties, answers, limitLookup, area);
+    if (affordable.length) host.append(buildAffordableSection(affordable));
+  }
 
   const sharpen = buildSharpenNotice(screening.questions);
   if (sharpen) host.append(sharpen);
