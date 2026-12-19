@@ -69,3 +69,14 @@ Deno.test('rent or own', () => {
   assertEquals(understand('situation', 'we rent', ctx).value, 'renting');
   assertEquals(understand('situation', 'I own my house', ctx).value, 'homeowner');
 });
+
+Deno.test('a saved home city gives the county; a town outside the state on file is still read', async () => {
+  const { placeFromProfile, understand } = await import('../web/hub/understand.js');
+  const { STATES, CITY_COUNTIES } = await import('../web/config.js');
+  const ctx = { states: STATES, cityCounties: CITY_COUNTIES };
+  const got = placeFromProfile({ state: 'OR', form_answers: { home_city: 'Medford' } }, ctx);
+  if (got?.state !== 'OR' || got.counties.join() !== 'Jackson') throw new Error(JSON.stringify(got));
+  if (placeFromProfile({ state: 'OR', form_answers: {} }, ctx) !== null) throw new Error('no city should give null');
+  const moved = understand('county', 'Medford', { ...ctx, answers: { state: 'MN' } });
+  if (!moved.ok || moved.value.state !== 'OR' || moved.value.counties[0] !== 'Jackson') throw new Error(JSON.stringify(moved));
+});

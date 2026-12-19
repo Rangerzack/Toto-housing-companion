@@ -160,13 +160,32 @@ export function readBedrooms(text) {
 const money = (n) => `$${new Intl.NumberFormat('en-US').format(Math.round(n))}`;
 
 /** The main entry: what this typed text answers for this step. */
+/**
+ * The place a profile already names without a county: the home or mailing
+ * city saved from a form. Returns { state, counties, city } or null, and
+ * never guesses between states.
+ */
+export function placeFromProfile(profile, ctx) {
+  const fa = profile?.form_answers || {};
+  for (const key of ['home_city', 'mailing_city']) {
+    const city = String(fa[key] || '').trim();
+    if (!city) continue;
+    const place = readPlace(city, ctx, profile.state || null);
+    if (place.counties.length && !place.ambiguous) return { ...place, city };
+  }
+  return null;
+}
+
 export function understand(stepId, text, ctx) {
   const t = norm(text);
   if (!t) return { ok: false, say: 'Type your answer in the box below.' };
   switch (stepId) {
     case 'state':
     case 'county': {
-      const place = readPlace(text, ctx, stepId === 'county' ? ctx.answers?.state : null);
+      let place = readPlace(text, ctx, stepId === 'county' ? ctx.answers?.state : null);
+      // A town outside the state on file ("Medford" when the profile says
+      // Minnesota) is still a place Toto knows: take it, state and all.
+      if (stepId === 'county' && !place.counties.length && !place.ambiguous) place = readPlace(text, ctx, null);
       if (place.ambiguous) {
         return { ok: false, ambiguous: true, say: `That name is in more than one state I cover. Which state: ${place.ambiguous.map((c) => ctx.states.find((s) => s.code === c)?.label).join(' or ')}?` };
       }
