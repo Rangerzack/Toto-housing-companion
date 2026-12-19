@@ -1044,6 +1044,1425 @@
     }
   },
   {
+    "program_id": "CHAR-AARP-TAXAIDE-JACKSON",
+    "name": "AARP Foundation Tax-Aide (Jackson County sites)",
+    "administrator": "AARP Foundation",
+    "state": "OR",
+    "category": "Tax Assistance",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": true,
+      "matches": [],
+      "evidence": ""
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Focus on low-to-moderate income and age 50+; no hard cap published",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": "None (focus 50+)"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": ""
+      }
+    ],
+    "intake": {
+      "status": "CLOSED for season — AARP: \"The AARP Foundation Tax-Aide Locator is now closed\" until next tax season (2026-10-10)",
+      "window": "Tax season (roughly Feb–Apr; 2027 dates not published)",
+      "method": "Site locator (reopens next tax season)",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.aarp.org/money/taxes/aarp_taxaide/locations/",
+      "phone": "Unknown — site phones published only during season",
+      "email": "",
+      "address": "Seasonal",
+      "hours": "Seasonal",
+      "priority": "Age 50+, low-to-moderate income",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Free tax preparation",
+      "max_benefit": "N/A — free"
+    }
+  },
+  {
+    "program_id": "CHAR-ARC-KWEF-JACKSON",
+    "name": "Ken Wonderly Emergency Fund",
+    "administrator": "The Arc of Jackson County",
+    "state": "OR",
+    "category": "Emergency Financial Assistance — disability",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Any"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "None published (\"last resort\")",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "required",
+        "evidence": "Required — intellectual and/or developmental disability (self or family member)"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Yes — urgent/unexpected crisis"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open — by case-manager referral",
+      "window": "Year-round",
+      "method": "Services Coordinator/Personal Agent/Case Manager completes the application; four-member board committee reviews; staff notify applicant",
+      "documents": "Unknown — application completed by coordinator",
+      "form_url": null,
+      "form_notes": "Not public",
+      "program_url": "https://thearcjackson.org/2792-2/",
+      "phone": "(541) 283-3056",
+      "email": "office@thearcjackson.org",
+      "address": "Unknown — not published on Arc site (Rangefinder: 311 S Holly St, Medford — unconfirmed)",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Must go through a JCDDS Services Coordinator, Creative Supports Personal Agent, Provider or Case Manager",
+      "benefit": "Emergency payment (has covered medical travel, utilities, housing)",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "CHAR-AVISTA-PROJSHARE-JACKSON",
+    "name": "Project Share (Avista customer-donation energy fund)",
+    "administrator": "Avista (collects donations); distributed by local community action agencies (ACCESS in Jackson County — CAA match per Avista agency list)",
+    "state": "OR",
+    "category": "Utility Crisis — charitable",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Unknown — not published",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No — \"open to anyone, whether or not they're an Avista customer\""
+      }
+    ],
+    "intake": {
+      "status": "Unknown — not published",
+      "window": "Unknown — not published",
+      "method": "Through local CAA (Avista agency search https://www.myavista.com/agency-search)",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://www.myavista.com/your-account/power-of-compassion/oregonassistance",
+      "phone": "ACCESS (541) 779-9020 (confirm)",
+      "email": "Unknown — not published",
+      "address": "3630 Aviation Way, Medford, OR 97504 (confirm)",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Grant toward natural gas, electricity, propane, wood or coal",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "CHAR-CCCS-JACKSON",
+    "name": "Consumer Credit Counseling Service of Southern Oregon — credit, debt, housing and bankruptcy counseling",
+    "administrator": "Consumer Credit Counseling Service of Southern Oregon (footer: \"Consumer Credit Counseling of Oregon\")",
+    "state": "OR",
+    "category": "Financial Counseling",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Any"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HHS-FPG",
+      "standard_name": "HHS Poverty Guidelines",
+      "tier": 100,
+      "area": "US-48",
+      "example_county": "Jackson",
+      "limit_4p": 33000.0,
+      "approx": false,
+      "evidence": "None for counseling; bankruptcy fee waiver below 150% FPG",
+      "republished": "Each January, in the Federal Register"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": "None stated (reverse-mortgage eligibility discussed; 62+ not stated on site)"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": ""
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Mon–Fri 8am–5pm by appointment",
+      "method": "Call 541-779-2273 or use contact form/appointment worksheet",
+      "documents": "Appointment worksheet / financial worksheet (bankruptcy); income proof for fee waiver",
+      "form_url": null,
+      "form_notes": "Appointment worksheet linked on services page",
+      "program_url": "https://improvedcredit.org/services/",
+      "phone": "541-779-2273",
+      "email": "Not published — contact form",
+      "address": "820 Crater Lake Ave #202, Medford, OR 97504",
+      "hours": "Mon–Fri 8:00am–5:00pm",
+      "priority": "",
+      "disqualifiers": "",
+      "benefit": "Free financial counseling; credit report with review \"for a fee\"; debt management; student loan counseling; HUD-approved housing counseling (buy a home / stay in home / reverse mortgage); bankruptcy pre-filing and pre-discharge courses",
+      "max_benefit": "N/A — service"
+    }
+  },
+  {
+    "program_id": "CHAR-COLUMBIACARE-VRC-JACKSON",
+    "name": "ColumbiaCare Veterans Resource Center",
+    "administrator": "ColumbiaCare Services, Inc.",
+    "state": "OR",
+    "category": "Veterans Services / Navigation",
+    "counties": [
+      "Jackson",
+      "Klamath"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Any"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "None stated",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "required",
+        "evidence": "Required — military veterans of all eras"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": ""
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Visit or call 541-779-8564",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.columbiacare.org/veteransservices",
+      "phone": "541-779-8564",
+      "email": "kridpath@columbiacare.org (Kim Ridpath, Veterans Services Program Director)",
+      "address": "601 N. Grape Street, Medford, OR 97501",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Single entry point: housing assistance, case management, outreach; Third Thursday outreach events",
+      "max_benefit": ""
+    }
+  },
+  {
+    "program_id": "CHAR-JCFC-JACKSON",
+    "name": "Jackson County Fuel Committee — Free Firewood and Heating Help",
+    "administrator": "Jackson County Fuel Committee (volunteer private membership association, est. 1978)",
+    "state": "OR",
+    "category": "Heating Fuel — charitable",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "\"Low-income families struggling to heat their homes\" (no figure)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Unknown — 2026-27 season not published (site last modified 2023-08-01)",
+      "window": "Unknown — not published",
+      "method": "Call (541) 488-2905",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "None published",
+      "program_url": "https://fuelcommittee.org/benefit-program/",
+      "phone": "(541) 488-2905",
+      "email": "Unknown — not published",
+      "address": "120 West Second Street, Phoenix, OR 97535",
+      "hours": "\"Seven days a week\" (hours not published)",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Membership terms unknown",
+      "benefit": "Free firewood; utility advocacy; weatherization; heating/cooling equipment distribution; information & referral",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "CHAR-URCC-JACKSON",
+    "name": "Upper Rogue Community Center — Energy and Rent Assistance",
+    "administrator": "Upper Rogue Community Center, Inc.",
+    "state": "OR",
+    "category": "Utility/Rent Crisis — charitable",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Unknown — not published",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "Unknown — not published (org site did not render)",
+      "window": "Unknown — not published",
+      "method": "Unknown — not published",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "http://www.upperroguecommunitycenter.com/community-assistance",
+      "phone": "Unknown — not confirmed (Rangefinder: 541-878-2702)",
+      "email": "Unknown — not confirmed (Rangefinder: urcc216@gmail.com)",
+      "address": "Unknown — not confirmed (Rangefinder: 22465 Highway 62, Shady Cove, OR 97539)",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Unknown — not published",
+      "max_benefit": "Unknown — not published (Rangefinder says up to $200, unconfirmed)"
+    }
+  },
+  {
+    "program_id": "CHAR-VITA-TMAC-JACKSON",
+    "name": "VITA Free Tax Preparation — Teresa McCormick Center / United Way of Jackson County",
+    "administrator": "The Teresa McCormick Center (TMAC) with United Way of Jackson County",
+    "state": "OR",
+    "category": "Tax Assistance (VITA)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": true,
+      "matches": [],
+      "evidence": ""
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Earned $67,000 or less in 2025",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": ""
+      }
+    ],
+    "intake": {
+      "status": "Between seasons — United Way page: \"Available May to September 18th\"; next filing-season dates not published (2026-10-10)",
+      "window": "Unknown — not published",
+      "method": "Appointment: Jonelle Thorpe 541-864-0448 or vita@tmaconline.org (English/Spanish); self-service MyFreeTaxes.com",
+      "documents": "Physical Social Security/ITIN cards (or SS statement) for everyone on the return; physical photo ID; W-2s/1099s; 1095-A/B/C; 1098-T, 1099-G; bank routing/account numbers; prior-year return",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.tmaconline.org/tax-assistance",
+      "phone": "541-864-0448",
+      "email": "vita@tmaconline.org",
+      "address": "2600 S. Pacific Hwy, Medford, OR 97501",
+      "hours": "By appointment",
+      "priority": "",
+      "disqualifiers": "Rental property and some other complex returns excluded",
+      "benefit": "Free basic federal return preparation with e-file (unlocks EITC/CTC and Oregon credits)",
+      "max_benefit": "N/A — free service"
+    }
+  },
+  {
+    "program_id": "CITY-ASHLAND-CONSERV-JACKSON",
+    "name": "City of Ashland Conservation Incentives — Income-Qualified Enhancements",
+    "administrator": "City of Ashland Climate, Energy & Conservation",
+    "state": "OR",
+    "category": "Weatherization / Electrification (municipal)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Homeowner; Renter (renters qualify for heat pump and Electric Ready incentives on own income)"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Income-qualified: 1 $31,920; 2 $43,280; 3 $54,600; 4 $66,000 (= 200% of 2026 HHS guidelines)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "required",
+        "evidence": "Yes — City of Ashland Electric"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Continuous (apply before or with installation)",
+      "method": "City online Climate & Energy Rebate/Incentive Application + Income Qualified Application; schedule home energy review",
+      "documents": "Proof of income: IRS Form 1040, HUD/Section 8 eligibility, TANF, SNAP or SSI",
+      "form_url": null,
+      "form_notes": "Forms linked from incentives page",
+      "program_url": "https://www.ashlandoregon.gov/ResidentialIncentives",
+      "phone": "541-488-5306",
+      "email": "climate@ashland.or.us",
+      "address": "51 Winburn Way, Ashland, OR 97520",
+      "hours": "Unknown — not published",
+      "priority": "",
+      "disqualifiers": "Home energy review by City staff required before weatherization/HVAC work; permits required",
+      "benefit": "Rebates: 2x multiplier on heat pumps, heat pump water heaters, EVs; Electric Ready panel up to 100% (cap $2,000) and circuit (cap $600) for income-qualified; standard insulation/window/duct incentives",
+      "max_benefit": "Panel $2,000; circuit $600; base forced-air heat pump $1,500 (x2 income-qualified); ductless $900/unit (x2)"
+    }
+  },
+  {
+    "program_id": "CITY-ASHLAND-HEAT-JACKSON",
+    "name": "City of Ashland Emergency HEAT Assistance",
+    "administrator": "City of Ashland Utility Billing",
+    "state": "OR",
+    "category": "Utility Crisis (municipal)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner (utility customer)"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "1 $22,590; 2 $30,660; 3 $38,730; 4 $46,800; 5 $54,870; 6 $62,940 per year (= 150% of 2024 HHS guidelines — two years stale)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": "None stated"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": "None stated"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Yes — disconnect notice received"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "required",
+        "evidence": "Yes — City of Ashland utility account"
+      }
+    ],
+    "intake": {
+      "status": "Open — \"depending on available funding\"",
+      "window": "Year-round when funded",
+      "method": "Online \"Application for One-Time Utility Assistance\"",
+      "documents": "Unknown — not published on page (online form); Rangefinder lists disconnect notice and proof of income",
+      "form_url": null,
+      "form_notes": "Online form",
+      "program_url": "https://ashlandoregon.gov/253/Utilities-Assistance-Programs",
+      "phone": "541-488-6004",
+      "email": "utilitybilling@ashland.or.us",
+      "address": "2245 Ashland St, Ashland, OR 97520",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Account more than $100 past due; received this assistance in the last 12 months",
+      "benefit": "One-time utility payment (electric, water, sewer)",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "CITY-ASHLAND-LIUD-JACKSON",
+    "name": "City of Ashland Low Income Utilities Discount (year-round 30%)",
+    "administrator": "City of Ashland (municipal electric, water, sewer utility)",
+    "state": "OR",
+    "category": "Utility Discount (municipal)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner (utility customer)"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HHS-FPG",
+      "standard_name": "HHS Poverty Guidelines",
+      "tier": 200,
+      "area": "US-48",
+      "example_county": "Jackson",
+      "limit_4p": 66000.0,
+      "approx": false,
+      "evidence": "At or below 200% FPL: 1 $31,300; 2 $42,300; 3 $53,300; 4 $64,300 (City table = 200% of 2025 HHS guidelines; City's own conservation page already uses 2026 figures: 1 $31,920)",
+      "republished": "Each January, in the Federal Register"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": "None stated"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": "None stated on current page (Rangefinder showed 65+ / 60+ with disability — not on City page)"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": "None stated"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": "None stated"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "required",
+        "evidence": "Yes — City of Ashland utility account"
+      }
+    ],
+    "intake": {
+      "status": "Open — applications accepted year-round",
+      "window": "Benefit year July 1–June 30; recipients reapply each June",
+      "method": "Online \"Application for Year-Round Utility Assistance\"",
+      "documents": "Unknown — not published (online form)",
+      "form_url": null,
+      "form_notes": "Online form",
+      "program_url": "https://ashlandoregon.gov/253/Utilities-Assistance-Programs",
+      "phone": "541-488-6004 (Utility Billing); 541-488-5306 (Climate, Energy & Conservation)",
+      "email": "utilitybilling@ashland.or.us; climate@ashland.or.us",
+      "address": "2245 Ashland St, Ashland, OR 97520",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "30% discount on electric, water and sewer charges",
+      "max_benefit": "CONFLICT — $800 per year (ashlandoregon.gov/253/Utilities-Assistance-Programs, read by research agent) vs up to $400 per year (ashlandoregon.gov/utilityassistance, read in verification pass 2026-10-10). Confirm with City of Ashland Utility Billing."
+    }
+  },
+  {
+    "program_id": "CITY-ASHLAND-SHELTER-JACKSON",
+    "name": "Ashland Night Lawn (overnight resting area) and Ashland Severe Weather Shelter",
+    "administrator": "City of Ashland; operated by OHRA",
+    "state": "OR",
+    "category": "Emergency overnight shelter / camping area (city-sponsored)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - Night Lawn six-month pilot 2026-09-28 to 2027-03-30; severe weather shelter opens on activation",
+      "window": "Unknown — not published",
+      "method": "Night Lawn: go during operating hours; Severe weather: text 97520SHELTER to 888777 for activation alerts",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://ashlandoregon.gov/HomelessServices",
+      "phone": "541-631-2235 (OHRA); 541-488-6002 (City)",
+      "email": "citymanageroffice@ashlandoregon.gov",
+      "address": "1175 E Main St, Ashland, OR 97520 (Night Lawn); 2350 Ashland St, Ashland, OR 97520 (severe weather)",
+      "hours": "Night Lawn pilot hours not published on city page; April 13 2026 council change set 3pm-10am (all day weekends/holidays) per JPR - CONFIRM under OHRA pilot",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Night Lawn: designated overnight resting area at 1175 E Main St (behind police station); Severe Weather Shelter at 2350 Ashland St incl. cooling and cleaner-air centers",
+      "max_benefit": ""
+    }
+  },
+  {
+    "program_id": "CITY-MEDFORD-REPAIR-JACKSON",
+    "name": "City of Medford Homeowner Repair Loan Program (CDBG)",
+    "administrator": "City of Medford Housing & Community Development; administered by Housing Authority of Jackson County",
+    "state": "OR",
+    "category": "Home repair - city CDBG loan",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Owner (buying or owns outright)"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 80,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": 78500.0,
+      "approx": false,
+      "evidence": "At or below 80% AMI by family size - page cites HUD FY2018 Jackson County limits (STALE); current FY2026 80%: 1p $54,950 / 4p $78,500 (City income-limits page)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Unknown - page does not say whether accepting applications (2026-10-10)",
+      "window": "Unknown — not published",
+      "method": "Contact HAJC (Jeff Jackson, 541-779-5785 ext. 1019); obtain three bids from licensed, bonded contractors where possible",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://www.medfordoregon.gov/Government/Departments/Housing-and-Community-Development/Homeowner-Repair",
+      "phone": "541-779-5785 ext. 1019 (HAJC); 541-774-2390 (City, neighborhood boundaries)",
+      "email": "hcd@cityofmedford.org (City HCD)",
+      "address": "2251 Table Rock Rd, Medford, OR 97501 (HAJC)",
+      "hours": "HAJC Mon-Thu 8:00am-4:30pm",
+      "priority": "Liberty Park, McLoughlin and Washington neighborhoods",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Repair loan (terms not published): health/safety repairs, weatherization, accessibility for disabled owners",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "CITY-MEDFORD-WATER-JACKSON",
+    "name": "Medford Water Bill Payment Assistance (agency-administered)",
+    "administrator": "Medford Water (grantor); screening/disbursement by The Salvation Army, ACCESS and St. Vincent de Paul",
+    "state": "OR",
+    "category": "Utility Crisis — water",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner (account holder)"
+    },
+    "income": {
+      "tested": true,
+      "standard": "OR-SMI",
+      "standard_name": "Oregon State Median Income",
+      "tier": 60,
+      "area": "OR",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Agencies \"generally\" use 60% of Oregon SMI; Medford Water still links the FFY2025 SMI table",
+      "republished": "Each federal fiscal year, issued by HHS over the summer"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "required",
+        "evidence": "Yes — Medford Water account"
+      }
+    ],
+    "intake": {
+      "status": "Unknown — agencies hold the funds; current balance not published (page modified 2026-01-06)",
+      "window": "Annual grant cycle (dates not published)",
+      "method": "Call The Salvation Army (541) 772-8149, ACCESS (541) 779-6691, or St. Vincent de Paul (541) 772-3828",
+      "documents": "Set by each agency",
+      "form_url": null,
+      "form_notes": "No form",
+      "program_url": "https://www.medfordwater.org/billing-payment-information/bill-payment-assistance/",
+      "phone": "Medford Water 541-774-2430",
+      "email": "customerservice@medfordwater.org",
+      "address": "200 S. Ivy St., Room 177, Medford, OR 97501",
+      "hours": "Medford Water 8:00am–5:00pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Water bill payment",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
     "program_id": "COMWORKS-HOUSING-OR-001",
     "name": "Community Works Survivor Housing Services",
     "administrator": "Community Works (nonprofit domestic/sexual violence services agency)",
@@ -1144,6 +2563,108 @@
       "disqualifiers": "Not a general-population rental assistance fund - services are specifically for survivors of violence/trafficking and homeless youth",
       "benefit": "Emergency shelter (Dunn House), transitional housing (Mary's Haven, up to 2 years), homeless youth transitional housing (up to 2 years), and Housing Advocate support finding permanent housing COC CE entry point for LTRA",
       "max_benefit": "Not published as a dollar figure - housing/shelter placement rather than a cash grant"
+    }
+  },
+  {
+    "program_id": "EAP-ACCESS-WX-JACKSON",
+    "name": "ACCESS Weatherization Program",
+    "administrator": "ACCESS (Aging Community Coordinated Enterprises and Supportive Services) — Jackson County Community Action Agency",
+    "state": "OR",
+    "category": "Weatherization",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "Not stated on ACCESS page (OHCS/UCAN practice includes renters with landlord approval — confirm)"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HHS-FPG",
+      "standard_name": "HHS Poverty Guidelines",
+      "tier": 200,
+      "area": "US-48",
+      "example_county": "Jackson",
+      "limit_4p": 66000.0,
+      "approx": false,
+      "evidence": "Gross household income at or below 200% of Federal Poverty Level (ACCESS; OHCS; FFY2027 LIHEAP plan §5.1). Households over 6 persons: call.",
+      "republished": "Each January, in the Federal Register"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": "None stated"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": "None (OHCS priority: 60+)"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": "None (OHCS priority)"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": "None (OHCS priority: children under 19)"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No (fuel type not restricted on ACCESS page)"
+      }
+    ],
+    "intake": {
+      "status": "Open — waitlist (apply to join)",
+      "window": "Continuous waitlist intake; served as funding allows",
+      "method": "Online waitlist application or paper application (English/Spanish PDF); Weatherization Department (541) 779-6691",
+      "documents": "Not listed on ACCESS page — application form collects them",
+      "form_url": null,
+      "form_notes": "Paper (English/Spanish): https://accesshelps.org/wp-content/uploads/Weatherization-Application-English-Spanish.pdf",
+      "program_url": "https://accesshelps.org/weatherization/",
+      "phone": "(541) 779-6691 (Weatherization Department)",
+      "email": "Unknown — not published (contact form)",
+      "address": "3630 Aviation Way, Medford, OR 97504",
+      "hours": "Mon–Thu 8:00am–5:00pm; Fri 9:00am–4:30pm",
+      "priority": "OHCS: seniors 60+, people with disabilities, children under 19, high energy users, high energy burden",
+      "disqualifiers": "Measures limited to what the energy audit and available funds support",
+      "benefit": "No-cost weatherization after energy audit: ceiling/floor/wall insulation, air-leakage reduction, HVAC repairs and duct improvements, windows/doors, energy-related minor repairs",
+      "max_benefit": "Not published — per audit and funding"
     }
   },
   {
@@ -1354,6 +2875,109 @@
       "disqualifiers": "Renters are ineligible; must be EAP-approved first",
       "benefit": "Direct payment to contractor for repair or replacement of primary heating system",
       "max_benefit": "Varies by repair scope - confirm current cap with Tri-CAP"
+    }
+  },
+  {
+    "program_id": "EAP-LIFELINE-OR-JACKSON",
+    "name": "Oregon Lifeline (formerly OTAP) — phone/high-speed internet discount",
+    "administrator": "Oregon Public Utility Commission (Residential Service Protection Fund) with participating providers",
+    "state": "OR",
+    "category": "Telecom Discount",
+    "counties": [
+      "Jackson",
+      "Josephine",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Any"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HHS-FPG",
+      "standard_name": "HHS Poverty Guidelines",
+      "tier": 100,
+      "area": "US-48",
+      "example_county": "Jackson",
+      "limit_4p": 33000.0,
+      "approx": false,
+      "evidence": "At or below 135% FPG: 1 $21,546; 2 $29,214; 3 $36,882; 4 $44,550; 5 $52,218; 6 $59,886; 7 $67,554; 8 $75,222; +$7,668 each; OR household participation in SNAP, Medicaid (no documentation), SSI, Federal Public Housing Assistance, Veterans/Survivors Pension, BIA GA, Tribal TANF, FDPIR, Tribal Head Start",
+      "republished": "Each January, in the Federal Register"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Veterans/Survivors Pension is a qualifying program"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "18+"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Phone or broadband service with participating provider"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Online (free wireless or discounted service application on OPUC site); phone 800-848-4442 (9–4 M–F); fax 877-567-1977; email puc.rspf@puc.oregon.gov",
+      "documents": "Proof of qualifying program (none for SNAP/Medicaid) or income",
+      "form_url": null,
+      "form_notes": "Free wireless: https://www.oregon.gov/puc/Pages/Free-Service.aspx",
+      "program_url": "https://www.oregon.gov/puc/Pages/Oregon-Lifeline.aspx",
+      "phone": "800-848-4442",
+      "email": "puc.rspf@puc.oregon.gov",
+      "address": "OPUC, PO Box 1088, Salem, OR 97308-1088",
+      "hours": "Phone Mon–Fri 9:00am–4:00pm",
+      "priority": "",
+      "disqualifiers": "One per household; free wireless and discounted service cannot be combined",
+      "benefit": "Monthly discount on phone or high-speed internet, or free wireless voice/data",
+      "max_benefit": "Up to $20.25/mo phone or $24.25/mo broadband; +$25/mo on Tribal lands; Tribal Link Up up to $100"
     }
   },
   {
@@ -1672,6 +3296,110 @@
       "disqualifiers": "Budget billing requires at least 1 year at the current residence AND a zero account balance to enroll",
       "benefit": "Budget billing (levels payments across 12 months); payment arrangements; CWR shutoff protection",
       "max_benefit": "N/A - not a financial grant"
+    }
+  },
+  {
+    "program_id": "ETO-SWR-OR-001",
+    "name": "Energy Trust of Oregon - Savings Within Reach",
+    "administrator": "Energy Trust of Oregon (nonprofit, utility ratepayer-funded), delivered through trained Trade Ally contractors",
+    "state": "OR",
+    "category": "Weatherization",
+    "counties": [
+      "Jackson",
+      "Josephine"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter (with owner approval); Homeowner"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "County-specific moderate-income table published in dollars (not a flat AMI %). Jackson County 2026, 1-8 person: $103,050 / $117,750 / $132,450 / $147,150 / $159,000 / $170,700 / $182,550 / $194,250. Josephine County: $87,900 / $100,350 / $112,950 / $125,400 / $135,450 / $145,500 / $155,550 / $165,600.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "required",
+        "evidence": "Yes — heat with electricity or natural gas from PGE, Pacific Power, NW Natural, Cascade Natural Gas or Avista"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Continuous, funding dependent",
+      "method": "Contact an Energy Trust Trade Ally contractor trained in Savings Within Reach. The contractor obtains the bid, handles income verification, and submits the incentive application - there is NO customer-submitted application.",
+      "documents": "Signed Income Verification form (provided and submitted by the contractor); prior-year federal tax return household information",
+      "form_url": null,
+      "form_notes": "No customer-facing downloadable form. Use the link above to find a Trade Ally contractor (searchable by ZIP), or call 1.866.368.7878 for a referral to three approved contractors. Historical copies of Form 310SWR/320SWR found online are EXPIRED (\"do not use after December 31, 2020\").",
+      "program_url": "https://www.energytrust.org/incentives/savings-within-reach/",
+      "phone": "1.866.368.7878 (single-family); 1.877.510.2130 (multifamily)",
+      "email": "residential@energytrust.org",
+      "address": "920 SW Sixth Ave., Suite 900, Portland, OR 97204",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Increased cash incentives paid to the contractor as an invoice discount for insulation, heat pumps, gas furnaces, and related weatherization",
+      "max_benefit": "Varies by measure: attic insulation $1.50/sq ft; wall insulation $2.25/sq ft; floor insulation $1.00-1.25/sq ft; efficient heat pump $3,000; extended capacity heat pump $2,000; ductless heat pump $1,800; high-efficiency gas furnace $1,600"
     }
   },
   {
@@ -2611,6 +4339,109 @@
     }
   },
   {
+    "program_id": "HAJC-APTS-OR-001",
+    "name": "HAJC Affordable (Non-Subsidized) Apartments",
+    "administrator": "Housing Authority of Jackson County (HAJC)",
+    "state": "OR",
+    "category": "Rent Support",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "Renter"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "NOT income-based. Rents are a fixed amount set below market rate, not calculated from household income.",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "Open by property - every apartment has a waitlist of 6 months to 4 years (hajc.net 2026-10-10)",
+      "window": "Continuous",
+      "method": "HAJC applicant portal; search properties at hajc.net/applicants/search-properties/",
+      "documents": "Unknown — not published",
+      "form_url": "https://www.pha-web.com/portals/applicant/2123",
+      "form_notes": "Property search: https://hajc.net/applicants/search-properties/ - apply via the Applicant Portal.",
+      "program_url": "https://hajc.net/housing-overview/",
+      "phone": "(541) 779-5785",
+      "email": "Unknown — not published",
+      "address": "2251 Table Rock Road, Medford, OR 97501",
+      "hours": "Mon-Thu 8:00am-4:30pm. CLOSED FRIDAYS. Closed daily 12:00-1:00pm.",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Property-specific income limits and background screening per Tenant Selection Criteria (Aug 2025 PDF, not opened); all properties smoke-free",
+      "benefit": "Below-market-rate rental units in HAJC-owned and managed properties (1,500+ units across Southern Oregon)",
+      "max_benefit": "Not applicable - the benefit is the below-market rent itself"
+    }
+  },
+  {
     "program_id": "HAJC-FSS-OR-001",
     "name": "HAJC Family Self-Sufficiency (FSS) Program",
     "administrator": "Housing Authority of Jackson County (HAJC), HUD-funded",
@@ -3022,6 +4853,109 @@
     }
   },
   {
+    "program_id": "HAJC-PBV-OR-001",
+    "name": "HAJC Project-Based Voucher (PBV) Program",
+    "administrator": "Housing Authority of Jackson County (HAJC)",
+    "state": "OR",
+    "category": "Rent Support",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "unhoused?"
+      ],
+      "evidence": "Renter"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 50,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": 49050.0,
+      "approx": false,
+      "evidence": "Same very-low-income limits as the standard Housing Choice Voucher",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "Unknown - HAJC page states no PBV waitlist status 2026-10-10 (third-party \"closed 10/01/2025\" claim unconfirmed)",
+      "window": "Unknown — not published",
+      "method": "Through HAJC - confirm current waitlist status before referring",
+      "documents": "Unknown — not published",
+      "form_url": "https://www.pha-web.com/portals/applicant/2123",
+      "form_notes": "Applications route through the HAJC Applicant Portal when the PBV waitlist is open.",
+      "program_url": "https://hajc.net/housing-programs/housing-choice-voucher/",
+      "phone": "(541) 779-5785",
+      "email": "Unknown — not published",
+      "address": "2251 Table Rock Road, Medford, OR 97501",
+      "hours": "Mon-Thu 8:00am-4:30pm. CLOSED FRIDAYS.",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Rent subsidy tied to a specific unit; household pays roughly 30% of income toward rent and utilities",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
     "program_id": "HEATSHARE-05",
     "name": "HeatShare",
     "administrator": "The Salvation Army - St. Cloud (Northern Division)",
@@ -3123,6 +5057,107 @@
       "disqualifiers": "LAST-RESORT program - must first be denied by county assistance and/or EAP",
       "benefit": "Emergency payment to utility/fuel vendor (gas, oil, propane, wood, electricity, emergency furnace repair)",
       "max_benefit": "Varies by locality; statewide average approx. $400/household"
+    }
+  },
+  {
+    "program_id": "HO-ACCESS-HBE-JACKSON",
+    "name": "ACCESS Homebuyer Education and Housing Counseling (Homeownership Center)",
+    "administrator": "ACCESS, Inc. Homeownership Center",
+    "state": "OR",
+    "category": "Homebuyer education / HUD-certified counseling (gatekeeper)",
+    "counties": [
+      "Jackson",
+      "Josephine"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "None for education (fee waiver for low income)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open 2026-10-10",
+      "window": "Unknown — not published",
+      "method": "Register via ACCESS homeownership intake; online course at ehomeamerica.org/access",
+      "documents": "None for enrollment",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://accesshelps.org/homeownership/",
+      "phone": "(541) 774-4305",
+      "email": "hocinfo@accesshelps.org",
+      "address": "3630 Aviation Way, Medford, OR 97504",
+      "hours": "Mon-Thu 8:00am-5:00pm; Fri 9:00am-4:30pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Realizing the American Dream (live), eHome America (online), one-on-one pre-purchase counseling, Financial Capabilities course",
+      "max_benefit": "N/A - education; prerequisite for DPA"
     }
   },
   {
@@ -3746,6 +5781,110 @@
     }
   },
   {
+    "program_id": "HO-FORECLOSURE-JACKSON",
+    "name": "Foreclosure Avoidance Counseling (OHCS Oregon Foreclosure Avoidance Program; ACCESS Homeownership Center)",
+    "administrator": "OHCS (program); ACCESS Homeownership Center (local counseling)",
+    "state": "OR",
+    "category": "Homeowner foreclosure prevention counseling",
+    "counties": [
+      "Jackson",
+      "Josephine"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "homeowner"
+      ],
+      "evidence": "Homeowner in default or at risk"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Not published (counseling)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - listed on ACCESS homeownership page and OHCS page 2026-10-10",
+      "window": "Unknown — not published",
+      "method": "Call ACCESS Homeownership Center (541) 774-4305 / hocinfo@accesshelps.org; OHCS HO.Programs@hcs.oregon.gov",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://www.oregon.gov/ohcs/homeownership/pages/foreclosure-default-prevention.aspx",
+      "phone": "(541) 774-4305 (ACCESS HOC); 800-453-5511 (OHCS)",
+      "email": "hocinfo@accesshelps.org; HO.Programs@hcs.oregon.gov",
+      "address": "3630 Aviation Way, Medford, OR 97504",
+      "hours": "Mon-Thu 8:00am-5:00pm; Fri 9:00am-4:30pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Default and foreclosure counseling; referral to legal aid and remaining resources",
+      "max_benefit": "N/A - counseling (\"free and low-cost resources\" - OHCS)"
+    }
+  },
+  {
     "program_id": "HO-HABITAT-12",
     "name": "Central Minnesota Habitat for Humanity Homeownership Program",
     "administrator": "Central Minnesota Habitat for Humanity",
@@ -4154,6 +6293,306 @@
       "disqualifiers": "MINIMUM CASH INVESTMENT: the lesser of 1% of purchase price or $1,000, including prepaids, from the borrower's OWN assets - it may not be a gift, grant, loan or sweat equity. Purchase loans only.",
       "benefit": "Amortising second mortgage at the same interest rate as the first mortgage, for downpayment and closing costs",
       "max_benefit": "Commonly cited as up to $14,000 - CONFIRM, as sources conflict across the Minnesota Housing second-mortgage products"
+    }
+  },
+  {
+    "program_id": "HO-RPR-HABITAT-ABWK-JACKSON",
+    "name": "Rogue Valley Habitat A Brush With Kindness (accessibility ramps)",
+    "administrator": "Rogue Valley Habitat for Humanity",
+    "state": "OR",
+    "category": "Home repair - accessibility ramps",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Owner-occupant"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 80,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": 78500.0,
+      "approx": false,
+      "evidence": "Below 80% of Jackson County AMI",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Homeowner with mobility challenges"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Depends on funding and project capacity - open/closed not stated (2026-10-10)",
+      "window": "Unknown — not published",
+      "method": "Printable application or call Brandon Thoms 541-779-1983",
+      "documents": "Unknown — not published",
+      "form_url": "https://www.roguevalleyhabitat.org/_files/ugd/14d89e_e7a050ca421943119901dffc625b0389.pdf",
+      "form_notes": "Unknown — not published",
+      "program_url": "https://www.roguevalleyhabitat.org/repair-programs",
+      "phone": "(541) 779-1983",
+      "email": "bthoms@roguevalleyhabitat.org",
+      "address": "CONFLICT - relocating (see HABITAT-RV-OR-001)",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unable to complete repair physically or financially; 10 hours sweat equity per $1,000 estimated cost (exceptions for physical limitations)",
+      "benefit": "Ramp construction/repair/replacement",
+      "max_benefit": "Often no cost; any repayment <= material cost, one-year interest-free plan; labor never charged"
+    }
+  },
+  {
+    "program_id": "HO-RPR-HABITAT-CRP-JACKSON",
+    "name": "Rogue Valley Habitat Critical Home Repair Program (CRP)",
+    "administrator": "Rogue Valley Habitat for Humanity",
+    "state": "OR",
+    "category": "Home repair - nonprofit 0% loan",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Owner-occupant"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": 80,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": 78500.0,
+      "approx": false,
+      "evidence": "30%-80% of Jackson County AMI: 1p $20,610-$54,960; 2p $23,550-$62,800; 3p $26,490-$70,640; 4p $29,430-$78,480; 5p $31,800-$84,800; 6p $34,140-$91,040; 7p $36,510-$97,360",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Case-by-case, depends on available funding - open/closed not stated (2026-10-10)",
+      "window": "Unknown — not published",
+      "method": "Printable application (PDF) to Habitat; contact Brandon Thoms 541-779-1983",
+      "documents": "If approved: homeowners insurance declaration page; proof of income for all applicants; recent bank statements; valid ID; veteran discharge proof if applicable",
+      "form_url": "https://www.roguevalleyhabitat.org/_files/ugd/14d89e_4fd715847d58423abdf70e890e47366d.pdf",
+      "form_notes": "Unknown — not published",
+      "program_url": "https://www.roguevalleyhabitat.org/repair-programs",
+      "phone": "(541) 779-1983",
+      "email": "bthoms@roguevalleyhabitat.org",
+      "address": "CONFLICT - relocating (see HABITAT-RV-OR-001)",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Must have sufficient home equity to cover repair costs; cannot complete repairs due to physical or financial limits",
+      "benefit": "Health and safety repairs financed by a zero-interest loan; lien until repaid",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "HO-RPR-USDA504-JACKSON",
+    "name": "USDA Section 504 Home Repair Loans and Grants",
+    "administrator": "USDA Rural Development (Oregon state office)",
+    "state": "OR",
+    "category": "Home repair - federal loan/grant",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Owner-occupant"
+    },
+    "income": {
+      "tested": false,
+      "standard": "USDA-502-GUARANTEED",
+      "standard_name": "USDA Section 502 Guaranteed Loan Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Very-low income limit by county (USDA map RD-DirectLimitMap.pdf; Jackson figure not retrieved)",
+      "republished": "Each federal fiscal year, issued as a procedure notice (FY2026 was PN 657, 13 July 2026)"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Grants: 62 or older; loans: no age rule"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - applications accepted year-round (Oct 1 - Sep 30)",
+      "window": "Unknown — not published",
+      "method": "Contact USDA home loan specialist; optional prequalification (Forms RD 3550-35, 3550-1); full application RD 410-4, 3550-1, 3550-4, Attachment 12-E",
+      "documents": "Attachment 12-E checklist (not opened)",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://www.rd.usda.gov/programs-services/single-family-housing-programs/single-family-housing-repair-loans-grants",
+      "phone": "(866) 923-5626 ext. 1 (Oregon SFH, from 502 page)",
+      "email": "direct.questions@usda.gov",
+      "address": "1220 SW 3rd Ave Suite 1801, Portland, OR 97204",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Repair loan (1% fixed, 20 years) and/or grant",
+      "max_benefit": "Loan up to $40,000; grant up to $10,000 (lifetime); combined up to $50,000; grant repaid if sold within 3 years"
     }
   },
   {
@@ -5394,6 +7833,111 @@
     }
   },
   {
+    "program_id": "ODOE-HOMES-OR-001",
+    "name": "ODOE Home Efficiency Rebates Program (HOMES)",
+    "administrator": "Oregon Department of Energy (ODOE), federally funded under the Inflation Reduction Act; delivered by Energy Trust of Oregon in Pacific Power/PGE territory",
+    "state": "OR",
+    "category": "Weatherization",
+    "counties": [
+      "Jackson",
+      "Josephine",
+      "Statewide"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "HEAR: up to 150% AMI; low-income <80% AMI; moderate 80–150% AMI (Energy Trust implementer page); HOMES open to all incomes with reserved low-income funds",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "NOT LAUNCHED — \"No rebates are currently available\"; contractor enrollment opens Monday 2026-10-12; no date for household applications (ODOE, checked 2026-10-10)",
+      "window": "No application window currently open",
+      "method": "Not yet available",
+      "documents": "Not yet published",
+      "form_url": null,
+      "form_notes": "NO APPLICATION EXISTS - the program has not launched. Sign up for ODOE email updates at the link above to be notified.",
+      "program_url": "https://www.oregon.gov/energy/incentives/pages/home-energy-rebates.aspx",
+      "phone": "ODOE 503-378-4040 / 800-221-8035; email homeenergyrebates@energy.oregon.gov",
+      "email": "Unknown — not published",
+      "address": "Unknown — not published",
+      "hours": "Unknown — not published",
+      "priority": "Low-income households, Oregon Tribes, rural households, and communities with high energy costs",
+      "disqualifiers": "Most installations must be completed by a contractor on ODOE's Enrolled Contractor list once launched",
+      "benefit": "Performance-based rebate for whole-home efficiency retrofits including insulation and air sealing, based on modeled or measured energy savings (minimum 20% expected savings)",
+      "max_benefit": "Third-party sources cite 50-100% of project costs up to $10,000 for individuals - NOT confirmed on ODOE materials since the program has not launched"
+    }
+  },
+  {
     "program_id": "OEAP-OR-JACKSON-001",
     "name": "Oregon Energy Assistance Program (OEAP)",
     "administrator": "ACCESS, Inc. (Community Action Agency)",
@@ -6437,6 +8981,615 @@
     }
   },
   {
+    "program_id": "PROV-ACCESS-OUTREACH-JACKSON",
+    "name": "ACCESS Outreach & Peer Support - OESP, Deflection, CoC Rapid Rehousing, The Roxy, The Merrick",
+    "administrator": "ACCESS, Inc.",
+    "state": "OR",
+    "category": "Street outreach / shelter referral / rapid rehousing",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Not published",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unsheltered/unsafe conditions (OESP); substance-related charges (Deflection)"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - walk-ins Wednesdays 9am-3pm at 110 N Ivy St; Roxy/Merrick referral only",
+      "window": "Unknown — not published",
+      "method": "Outreach line 541-200-3684; Ivy Street walk-ins Wed 9-3; Resource Desks at Providence Stewart Meadows (Mon/Fri) and Central Point Medical Plaza (Tue/Thu)",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://accesshelps.org/resource-navigation/",
+      "phone": "541-200-3684 (outreach & shelter referrals); (541) 779-6691",
+      "email": "Unknown — not published",
+      "address": "110 N Ivy St, Medford (walk-in); 3630 Aviation Way, Medford, OR 97504",
+      "hours": "Ivy St walk-ins Wed 9:00am-3:00pm; Resource Desks 8am-5pm on scheduled days",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Outreach, resource navigation, peer support, emergency sheltering (OESP), Deflection program, CoC Rapid Rehousing; The Roxy (6-12 months, no sobriety/employment requirement) and The Merrick",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "PROV-ACCESS-SWS-JACKSON",
+    "name": "Medford Severe Weather Shelter (ACCESS)",
+    "administrator": "ACCESS, Inc. with City of Medford Office of Emergency Management",
+    "state": "OR",
+    "category": "Emergency severe-weather shelter",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown - page states no age rule (Rangefinder says 18+)"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Activation-based (cold, heat, smoke, storms); 2-3 days notice before opening",
+      "window": "Unknown — not published",
+      "method": "Walk in when activated; text MED4SHELTERS to 888777 for alerts or call (541) 779-6691",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://accesshelps.org/medford-severe-weather-shelter",
+      "phone": "(541) 779-6691",
+      "email": "Unknown — not published",
+      "address": "332 W 6th St, Medford, OR 97501",
+      "hours": "Activation nights only; hours not listed on page (Rangefinder 5:30pm-8:30am unverified)",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Indoor sleeping (64 beds, first come first served), meals, water, dry storage, restrooms, pet food; non-aggressive pets welcome; no sobriety requirement",
+      "max_benefit": ""
+    }
+  },
+  {
+    "program_id": "PROV-AVISTA-ARREARS-JACKSON",
+    "name": "Avista Oregon Past-Due Balance Programs, Hardship Grants & Income-Qualified Protections",
+    "administrator": "Avista Utilities; hardship grants via local CAA (ACCESS in Jackson County)",
+    "state": "OR",
+    "category": "Utility Arrears / Protection",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner (account holder)"
+    },
+    "income": {
+      "tested": true,
+      "standard": "OR-SMI",
+      "standard_name": "Oregon State Median Income",
+      "tier": 60,
+      "area": "OR",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Income-qualified (protections: energy assistance in last 12 months, income-qualified program enrollment, <60% Oregon SMI, or medical certificate/self-certification)",
+      "republished": "Each federal fiscal year, issued by HHS over the summer"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "qualifying",
+        "evidence": "Medical certificate or self-certification qualifies for protections"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Past-due balance for arrears help"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "required",
+        "evidence": "Yes — Avista Oregon natural gas"
+      }
+    ],
+    "intake": {
+      "status": "Active",
+      "window": "Year-round",
+      "method": "Call Avista (800) 227-9187; hardship grants via ACCESS (541) 779-9020",
+      "documents": "None stated (self-declared via My Energy Discount)",
+      "form_url": null,
+      "form_notes": "No form; phone or CAA",
+      "program_url": "https://www.myavista.com/your-account/power-of-compassion/oregonassistance",
+      "phone": "(800) 227-9187 (Mon–Fri 7am–6pm); TTY 711",
+      "email": "Unknown — not published",
+      "address": "",
+      "hours": "Mon–Fri 7:00am–6:00pm (phone)",
+      "priority": "Medically vulnerable",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Past-due balance assistance (auto-enrollment from My Energy Discount unless opted out); CAA hardship grants; protections: no late fees, no deposits, no business-hours reconnection fees, reconnection balances over $200 waived with payment arrangement on the rest",
+      "max_benefit": "Unknown — not published (arrears); reconnection: balance over $200 waived"
+    }
+  },
+  {
+    "program_id": "PROV-OHDC-EAP-JACKSON",
+    "name": "OHDC Energy Assistance Program",
+    "administrator": "Oregon Human Development Corporation (OHDC)",
+    "state": "OR",
+    "category": "Utility Bill Assistance",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner"
+    },
+    "income": {
+      "tested": true,
+      "standard": "OR-SMI",
+      "standard_name": "Oregon State Median Income",
+      "tier": 60,
+      "area": "OR",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Below 60% Oregon SMI; page still shows PY2025 table (1 $38,385; 2 $50,196; 3 $62,006; 4 $73,817; +$2,115) — stale vs FFY2027",
+      "republished": "Each federal fiscal year, issued by HHS over the summer"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": "None (priority elderly)"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": "None (priority)"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "not-required",
+        "evidence": "None (priority families with children)"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No (crisis payments possible under LIHEAP)"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Energy bill in applicant's name"
+      }
+    ],
+    "intake": {
+      "status": "CONFLICT — page says \"The Program is NOW OPEN!\" and also that the cooling program closed and a waiting list is open",
+      "window": "Appointment-based; waiting list",
+      "method": "Online application or waiting list; phone (503) 245-2600; appointments Mon–Thu 8am–noon",
+      "documents": "Completed application; ID for all adults; Social Security cards for all members; current proof of income; most recent energy bill in applicant's name",
+      "form_url": null,
+      "form_notes": "Online application",
+      "program_url": "https://www.ohdc.org/programs/energy-assistance-program",
+      "phone": "(503) 245-2600 (central)",
+      "email": "Energy@ohdc.org",
+      "address": "Central office 1550 NW Eastman Pkwy, Suite 205, Gresham, OR 97030",
+      "hours": "Mon–Thu 8:00am–12:00pm",
+      "priority": "Elderly, families with children, disabled — first month",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Heating/cooling bill payment; crisis payment",
+      "max_benefit": "Not published (state caps $750/$1,000)"
+    }
+  },
+  {
+    "program_id": "PROV-OLC-EDP-JACKSON",
+    "name": "Eviction Defense Project (Oregon Law Center)",
+    "administrator": "Oregon Law Center",
+    "state": "OR",
+    "category": "Legal aid - eviction defense",
+    "counties": [
+      "Jackson",
+      "Josephine",
+      "Statewide"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Low-income tenants (no limit published)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Active eviction court case (pre-court help only in Multnomah)"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - high demand, may not reach everyone (page modified 2026-05-29)",
+      "window": "Unknown — not published",
+      "method": "Web form or call 888-585-9638 with case number and hearing date; contact before first appearance; one message only",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://oregonlawcenter.org/eviction-defense-project/",
+      "phone": "888-585-9638",
+      "email": "Unknown - web form only on OLC page (PPL page lists evictiondefense@oregonlawcenter.org)",
+      "address": "Unknown - not published",
+      "hours": "Unknown — not published",
+      "priority": "Tenants with a case number and a hearing at least 48 hours away",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Legal help, resources, referral; possible court defense. Does NOT help with rent assistance applications",
+      "max_benefit": "N/A - legal service"
+    }
+  },
+  {
+    "program_id": "PROV-ROGUERETREAT-SHELTER-JACKSON",
+    "name": "Rogue Retreat Community Living & Long-term Housing (Kelly Shelter, Crossings, Hope Village, The Redwood, Havens, Apartments)",
+    "administrator": "Rogue Retreat (nonprofit)",
+    "state": "OR",
+    "category": "Emergency shelter / transitional / supportive housing continuum",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Not published (apartments for low-income households)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - waitlists; check status daily (Kelly Shelter) or monthly (others); removed after 6 months without check-in",
+      "window": "Unknown — not published",
+      "method": "Apply online, by mail (printable PDF) or in person at 711 E Main St #25; call to confirm receipt",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://rogueretreat.org/get-help",
+      "phone": "(541) 499-0880",
+      "email": "office@rogueretreat.org",
+      "address": "711 E Main St #25, Medford, OR 97504",
+      "hours": "Mon-Fri 8am-5pm (closed noon-1)",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Kelly Shelter (95 congregate beds incl. 18 medical respite, initial 6-month stay); Crossings urban campground (160 beds, 3 phases; Village phase needs 30 days clean and sober); Hope Village (38 tiny homes, small monthly fee); The Redwood (21 respite + 23 transitional studios); Havens shared recovery homes (30-day sobriety); 46 apartments (25 project-based, 21 unsubsidized)",
+      "max_benefit": "N/A - housing placement"
+    }
+  },
+  {
     "program_id": "RA-811-13",
     "name": "HUD Section 811 Project-Based Rental Assistance",
     "administrator": "Minnesota Housing in partnership with Minnesota DHS",
@@ -6540,6 +9693,306 @@
       "disqualifiers": "Subsidy is tied to the property. Moving means losing it.",
       "benefit": "Project-based rental subsidy on designated supportive housing units",
       "max_benefit": "Rent reduced to roughly 30% of income"
+    }
+  },
+  {
+    "program_id": "RA-ACCESS-CCR-JACKSON",
+    "name": "ACCESS Center for Community Resilience (CCR) - Fire Survivor Rental Assistance & Case Management",
+    "administrator": "ACCESS, Inc. (partly OHCS-funded)",
+    "state": "OR",
+    "category": "Disaster recovery rental assistance",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Unknown — not published",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Yes - documented structural loss to primary residence from 2020 Labor Day fires in Jackson County"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Unknown - not stated on CCR page 2026-10-10",
+      "window": "Unknown — not published",
+      "method": "Request eligibility screening with CCR staff",
+      "documents": "Proof of structural loss to primary residence; 60 days of income documentation; bank statements",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://accesshelps.org/center-for-community-resilience/",
+      "phone": "(541) 414-0318",
+      "email": "ccr@accesshelps.org",
+      "address": "3630 Aviation Way, Medford, OR 97504",
+      "hours": "Mon-Thu 8:00am-5:00pm; Fri 9:00am-4:30pm (general office)",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Rental assistance, landlord incentives, utility assistance, moving assistance, housing search, budgeting, case management",
+      "max_benefit": "Unknown — not published"
+    }
+  },
+  {
+    "program_id": "RA-ACCESS-PROPERTIES-JACKSON",
+    "name": "ACCESS Affordable Rental Properties",
+    "administrator": "ACCESS, Inc.",
+    "state": "OR",
+    "category": "Affordable rental housing (nonprofit-owned)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Eligibility in application (not published on page)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - apply anytime; waitlists by property",
+      "window": "Unknown — not published",
+      "method": "Online application (accesshelps.org/property-application/) or in person at 3630 Aviation Way; one or several properties",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://accesshelps.org/affordable-housing/",
+      "phone": "(541) 779-6691",
+      "email": "Unknown — not published",
+      "address": "3630 Aviation Way, Medford, OR 97504",
+      "hours": "Mon-Thu 8:00am-5:00pm; Fri 9:00am-4:30pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Below-market rental units",
+      "max_benefit": "N/A - rental housing"
+    }
+  },
+  {
+    "program_id": "RA-ACCESS-RENTWELL-JACKSON",
+    "name": "Rent Well Tenant Education (ACCESS)",
+    "administrator": "ACCESS, Inc. with community partners and local landlords (state curriculum)",
+    "state": "OR",
+    "category": "Tenant education / rental barrier reduction",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Low-income tenants with rental barriers (no dollar limit published)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - scheduled classes (accesshelps.org/events/)",
+      "window": "Unknown — not published",
+      "method": "Call (541) 779-6691 or register via accesshelps.org/events/",
+      "documents": "None listed",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://accesshelps.org/rental-assistance/",
+      "phone": "(541) 779-6691",
+      "email": "Unknown — not published",
+      "address": "3630 Aviation Way, Medford, OR 97504",
+      "hours": "Mon-Thu 8:00am-5:00pm; Fri 9:00am-4:30pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "6-session course; OHCS certificate to show landlords",
+      "max_benefit": "N/A - education (\"Reimbursement for this class may be available\")"
     }
   },
   {
@@ -6958,6 +10411,106 @@
       "disqualifiers": "Must be leaving or have recently left the foster care system.",
       "benefit": "Housing Choice Voucher rental assistance for care leavers",
       "max_benefit": "Standard voucher subsidy"
+    }
+  },
+  {
+    "program_id": "RA-HAJC-VASH-JACKSON",
+    "name": "HUD-VASH Vouchers (HAJC with VA Southern Oregon)",
+    "administrator": "Housing Authority of Jackson County (vouchers) with VA Southern Oregon Rehabilitation Center & Clinics (case management/referral)",
+    "state": "OR",
+    "category": "Special-purpose voucher - homeless veterans",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "HCV income limits (50% AMI) - HUD FY2026 Medford-Ashland MSA limits (City of Medford FY2026 CDBG table, eff. 2026-06-01): 50% = 1p $34,350 / 2p $39,250 / 3p $44,150 / 4p $49,050 / 5p $53,000 / 6p $56,900 / 7p $60,850 / 8p $64,750",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Eligible homeless or vulnerable veteran (VA determines)"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Unknown - by VA referral; voucher availability not published",
+      "window": "Unknown — not published",
+      "method": "Referral by VA Homeless Programs (White City VA SORCC, Homeless Programs Bldg 216, 8495 Crater Lake Hwy, 541-826-2111) - not through HAJC waitlist",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://hajc.net/housing-programs/housing-choice-voucher/",
+      "phone": "HAJC 541-779-5785; VA Homeless Programs 541-826-2111 (CoC page)",
+      "email": "VA HCHV coordinator: rhionna.watson@va.gov (VA page)",
+      "address": "2251 Table Rock Rd, Medford, OR 97501 (HAJC)",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Housing Choice Voucher paired with VA case management",
+      "max_benefit": "HCV payment standard; tenant pays ~30% of income"
     }
   },
   {
@@ -7690,6 +11243,106 @@
       "disqualifiers": "Allocation is very small.",
       "benefit": "Voucher rental assistance targeted at homelessness",
       "max_benefit": "Standard voucher subsidy"
+    }
+  },
+  {
+    "program_id": "RESOLVE-MEDIATION-OR-001",
+    "name": "Resolve - Eviction Prevention Mediation (Jackson County Circuit Court)",
+    "administrator": "Resolve Center for Dispute Resolution and Restorative Justice, funded in partnership with the Jackson County Continuum of Care",
+    "state": "OR",
+    "category": "Rent Support",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Unknown — not published"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "NOT APPLICABLE - free mediation service, not a means-tested cash benefit",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Must have an active Forcible Entry and Detainer (eviction) case filed in Jackson County Circuit Court"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Continuous - built into the Circuit Court eviction process",
+      "method": "Judge refers at first appearance; also Mediation Intake Form (resolvecenter.org/mediation-facilitation-intake-form/) or phone",
+      "documents": "None beyond the existing court case - cases are referred to mediation automatically by the judge",
+      "form_url": null,
+      "form_notes": "No application - automatic referral at First Appearance. Oregon Judicial Department page: https://www.courts.oregon.gov/courts/jackson/programs-services/Pages/Mediation-SC-LT.aspx",
+      "program_url": "https://resolvecenter.org/our-services/forcible-entry-and-detainer/",
+      "phone": "(541) 770-2468",
+      "email": "Unknown — not published",
+      "address": "201 West Main St, Suite 3A, Medford, OR 97501 (office); mediation at Jackson County Circuit Court first appearance",
+      "hours": "Office Mon-Thu 9:00am-5:00pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Only available to those with a filed court case - does not serve people not yet taken to court",
+      "benefit": "Free, confidential, in-person mediation between landlord and tenant at the First Appearance, aimed at a mutual agreement that avoids a formal eviction judgment",
+      "max_benefit": "Free mediation - NOT a cash benefit"
     }
   },
   {
@@ -8823,6 +12476,413 @@
     }
   },
   {
+    "program_id": "SYS-CES-JACKSON",
+    "name": "Jackson County Continuum of Care (OR-502) Coordinated Entry System",
+    "administrator": "Jackson County Continuum of Care (OR-502 Medford, Ashland/Jackson County CoC), operated collaboratively with partner access points",
+    "state": "OR",
+    "category": "System - homeless Coordinated Entry (CoC)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "unhoused"
+      ],
+      "evidence": "Homeless or at risk of homelessness"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "No CE income test; matched programs set their own limits",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "required",
+        "evidence": "Yes - homeless or at risk"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open - access points active (CoC page 2026-10-10); \"entry on to the Coordinated Entry System is not guaranteed\"",
+      "window": "Continuous; call access point for drop-in hours",
+      "method": "Contact any access point: Maslow (youth/families) 541-608-6868; ACCESS 541-779-6691 (Aviation Way or 110 N Ivy St); Community Works (DV/SA/stalking/trafficking) 541-779-2393; Salvation Army 541-773-6965; OHRA 541-631-2235; VA SORCC Homeless Programs Bldg 216 (veterans only) 541-826-2111; Rogue Retreat 541-499-0880. If none reachable, contact the CoC.",
+      "documents": "None listed by CoC",
+      "form_url": null,
+      "form_notes": "Unknown — not published",
+      "program_url": "https://jacksoncountyorcoc.org/coordinated-entry/",
+      "phone": "See access points (no central hotline)",
+      "email": "Unknown — not published",
+      "address": "Multiple - see Application Method",
+      "hours": "\"Call for current drop in hours\" (none published)",
+      "priority": "Length of homelessness, severity of service needs, risk factors (uniform assessment tool - name not published)",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Standardized assessment and matching to CoC housing programs (rapid rehousing, PSH, supportive services) as openings occur",
+      "max_benefit": "N/A - access/matching system"
+    }
+  },
+  {
+    "program_id": "SYS-ODHS-TANF-JACKSON",
+    "name": "Temporary Assistance for Needy Families (TANF) and ODHS Self-Sufficiency benefits",
+    "administrator": "Oregon Department of Human Services — Self-Sufficiency Programs",
+    "state": "OR",
+    "category": "Cash Assistance (state/federal)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "rental",
+      "staying",
+      "buying",
+      "utility"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [],
+      "evidence": "Any"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "\"Little or no income and very few resources\" (no table on page)",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "not-required",
+        "evidence": ""
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "required",
+        "evidence": "Required — child 18 or younger, or pregnant"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "not-required",
+        "evidence": "No"
+      }
+    ],
+    "intake": {
+      "status": "Open",
+      "window": "Year-round",
+      "method": "Online benefits.oregon.gov / ONE; phone 800-699-9075 (Mon–Fri 7am–6pm); in person at a local office; interview follows",
+      "documents": "Not listed on ODHS TANF page",
+      "form_url": null,
+      "form_notes": "ONE portal",
+      "program_url": "https://www.oregon.gov/odhs/cash/Pages/tanf.aspx",
+      "phone": "800-699-9075 (ONE Customer Service)",
+      "email": "N/A — online portal",
+      "address": "Unknown — not confirmed on oregon.gov (Rangefinder: 673 Market St, Medford; 1658 Ashland St, Ashland; 3131 Avenue C, White City)",
+      "hours": "Local offices Mon–Fri 8:00am–5:00pm; phone Mon–Fri 7:00am–6:00pm",
+      "priority": "",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Monthly cash on EBT; clothing allowance",
+      "max_benefit": "Example: family of 3 with no income up to $506/month; clothing allowance $270 total (May, Aug, Nov)"
+    }
+  },
+  {
+    "program_id": "SYS-ODOE-CHPDP-JACKSON",
+    "name": "ODOE Community Heat Pump Deployment Program — Southern Oregon Region",
+    "administrator": "Oregon Department of Energy; regional administrator Illinois Valley Community Development Organization (IVCanDO)",
+    "state": "OR",
+    "category": "Weatherization / Heat Pump — CLOSED (funds reserved)",
+    "counties": [
+      "Jackson"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "homeowner"
+      ],
+      "evidence": "Homeowner (owner-occupied)"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Unknown — not published on ODOE page",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "CLOSED — \"Funding Fully Reserved\" / \"Not Accepting Applications\" (ODOE contact sheet updated 2026-01-22)",
+      "window": "Closed",
+      "method": "N/A — closed in Southern Oregon",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "",
+      "program_url": "https://www.oregon.gov/energy/incentives/Documents/CHPDP-Regional-Admin-Contact-Info.pdf",
+      "phone": "(541) 592-4440 (IVCanDO)",
+      "email": "energy@ivcdo.org",
+      "address": "341 E Cottage Park Dr, Cave Junction, OR 97523",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Region funds fully reserved",
+      "benefit": "Heat pump grant + upgrades grant",
+      "max_benefit": "Up to $5,000 (or $7,000 higher efficiency) heat pump + up to $4,000 upgrades; not over 100% of cost"
+    }
+  },
+  {
+    "program_id": "SYS-ODOE-HEATPUMP-JACKSON",
+    "name": "ODOE Heat Pump Purchase Program ($2,000) and Oregon Rental Home Heat Pump Program",
+    "administrator": "Oregon Department of Energy",
+    "state": "OR",
+    "category": "Heat Pump Incentive (state)",
+    "counties": [
+      "Jackson",
+      "Josephine",
+      "Statewide"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "homeowner"
+      ],
+      "evidence": "Homeowners, rental property owners, builders (HP3)"
+    },
+    "income": {
+      "tested": false,
+      "standard": "HUD-MFI",
+      "standard_name": "HUD Multifamily Tax Subsidy / Section 8 Income Limits",
+      "tier": null,
+      "area": "applicant county",
+      "example_county": "Jackson",
+      "limit_4p": null,
+      "approx": null,
+      "evidence": "Unknown — not published",
+      "republished": "Annually, usually announced in spring"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "not-required",
+        "evidence": "No"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "not-required",
+        "evidence": "N/A — not applicable to this record type"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "Heat Pump Purchase Program: funds available/applications open; Rental Home Heat Pump: general funding fully reserved (Tribes only) — per ODOE incentives table updated 2026-02-09 (program pages could not be fetched 2026-10-10)",
+      "window": "Unknown — not published",
+      "method": "Unknown — not published",
+      "documents": "Unknown — not published",
+      "form_url": null,
+      "form_notes": "Program pages errored on fetch",
+      "program_url": "https://www.oregon.gov/energy/incentives/pages/default.aspx",
+      "phone": "503-378-4040 / 800-221-8035",
+      "email": "AskEnergy@energy.oregon.gov",
+      "address": "ODOE, Salem",
+      "hours": "Unknown — not published",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Heat pump incentive",
+      "max_benefit": "$2,000 (HP3); Ashland page notes the state rental heat pump incentive is $2,000"
+    }
+  },
+  {
     "program_id": "UCAN-OEAP-OR-001",
     "name": "Oregon Energy Assistance Program (OEAP) - Josephine/Douglas",
     "administrator": "United Community Action Network (UCAN)",
@@ -9029,6 +13089,110 @@
       "disqualifiers": "",
       "benefit": "Case management, emergency motel/shelter placement, housing search support, temporary cash assistance for urgent needs, deposits, and rental assistance to help veteran households obtain or retain housing",
       "max_benefit": "Not published - case-by-case"
+    }
+  },
+  {
+    "program_id": "UCAN-WX-OR-001",
+    "name": "UCAN Weatherization Program",
+    "administrator": "United Community Action Network (UCAN)",
+    "state": "OR",
+    "category": "Weatherization",
+    "counties": [
+      "Josephine",
+      "Douglas"
+    ],
+    "help_paths": [
+      "utility",
+      "staying"
+    ],
+    "tenure": {
+      "any": false,
+      "matches": [
+        "renting",
+        "homeowner",
+        "unhoused?"
+      ],
+      "evidence": "Renter; Homeowner"
+    },
+    "income": {
+      "tested": true,
+      "standard": "HHS-FPG",
+      "standard_name": "HHS Poverty Guidelines",
+      "tier": 100,
+      "area": "US-48",
+      "example_county": "Josephine",
+      "limit_4p": 33000.0,
+      "approx": false,
+      "evidence": "Income-qualified; Oregon weatherization standard is 200% FPL (OHCS); UCAN does not publish amounts",
+      "republished": "Each January, in the Federal Register"
+    },
+    "gates": [
+      {
+        "key": "veteran",
+        "question": "Is a household member a veteran?",
+        "label": "veteran status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "senior",
+        "question": "Is a household member 60 or older?",
+        "label": "the age of household members",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "disability",
+        "question": "Does a household member have a disability?",
+        "label": "a household member with a disability",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "children",
+        "question": "Are there children, or is someone pregnant?",
+        "label": "children in the household or pregnancy",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "crisis",
+        "question": "Facing eviction, a shutoff, or displacement?",
+        "label": "an eviction, shutoff, or displacement crisis",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "firstTimeBuyer",
+        "question": "Has nobody in the household owned a home in 3 years?",
+        "label": "first-time homebuyer status",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      },
+      {
+        "key": "utilityAccount",
+        "question": "Is a utility account in your name?",
+        "label": "a utility account in your name",
+        "state": "unknown",
+        "evidence": "Unknown — not published"
+      }
+    ],
+    "intake": {
+      "status": "Open — waitlist (multi-year)",
+      "window": "Continuous intake; waitlist can run a couple of years",
+      "method": "Call (541) 956-4064 (Josephine) or (541) 492-3902 (Douglas) to join waitlist; UCAN prepares application when name reaches top, then home visit",
+      "documents": "Photo ID for adults; utility bills; proof of income; proof of ownership or landlord approval",
+      "form_url": null,
+      "form_notes": "No downloadable application - call to be added to the waiting list, then UCAN staff conduct an energy audit once funding is available.",
+      "program_url": "https://www.ucancap.org/warm-home/",
+      "phone": "(541) 956-4064 Josephine; (541) 492-3902 Douglas; 1-800-301-8226 general",
+      "email": "Unknown — not published",
+      "address": "Not on the weatherization page; see https://www.ucancap.org/contact/ (prior: 201 NE 8th St, Grants Pass — not re-confirmed)",
+      "hours": "Mon-Fri 9:00am-12:00pm and 1:00pm-5:00pm; closed 12:00-1:00pm",
+      "priority": "Unknown — not published",
+      "disqualifiers": "Unknown — not published",
+      "benefit": "Free weatherization: attic/wall/floor insulation, air sealing, attic/under-floor ventilation, CO and smoke alarms, duct sealing/insulation, heating-equipment servicing, minor health & safety repairs, energy kits. General home repairs NOT included.",
+      "max_benefit": "Not published - case-by-case based on the home and its needs"
     }
   },
   {
