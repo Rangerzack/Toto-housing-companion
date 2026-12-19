@@ -92,8 +92,10 @@ listings feed degrades to an inline note; it never blocks program results.
 
 ## Affordable properties (waitlists)
 
-`data/affordable_properties.csv` (built from Range Lab's affordable rental
-databases for OR and MN, Toto counties only) loads into
+`data/affordable_properties.csv` (built by `scripts/build_affordable.py` from
+Range Lab's affordable rental databases for OR and MN, statewide: general and
+mixed-income properties; referral-only, in-development and possibly-expired
+ones are left out; Range has no Orange County database yet) loads into
 `affordable_properties` (migration 0022, public read) via the load-affordable
 workflow. `web/affordable.js` screens them for renters against HUD-MFI at the
 property's income tier (max % in its unit mix, else 80% for HUD/USDA/public
