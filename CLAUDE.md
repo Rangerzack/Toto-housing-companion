@@ -112,7 +112,11 @@ Exception (zack, 2026-12-19, "users need a profile now"): the Toto hub
 (`/hub/`, the profile-first redesign) requires an account and sends signed-out
 visitors to `/signup/?next=`. There Toto never asks anything the profile holds,
 including a saved "no" (`knownCircumstances()` in `web/hub/flow.js`); follow-up
-answers are written straight to their profile field. The anonymous screener at
+answers are written straight to their profile field. Setup is typed and read on the device
+(`web/hub/understand.js`; the AI only gets a sentence it can't read). Every
+answer is also read against every open question (`readEverything()`), and
+`inferFromProfile()` fills what the rest of the profile says, so nothing said
+once is asked again. The anonymous screener at
 `/` is unchanged until the old pages are retired. Accounts
 add a saved profile, matches computed from it, and saved/recently-viewed items.
 Pages are `/login/`, `/signup/`, `/forgot-password/` (also the set-a-new-password
