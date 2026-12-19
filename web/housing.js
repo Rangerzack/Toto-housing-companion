@@ -320,6 +320,12 @@ export function rentalCounties(state, counties) {
   return [...new Set([...picked, ...region])];
 }
 
+// A monthly rent under this is a placeholder in the feed ($1 listings), not a
+// price: it is kept (never hide on missing information) but treated as "rent
+// not confirmed" so it neither tops the cheapest-first list nor claims to sit
+// $1,199 under someone's cap.
+export const PLAUSIBLE_MIN_RENT = 100;
+
 export function screenListings(listings, answers, countiesForCity) {
   const budget = monthlyBudget(answers.income);
   const floor = (v) => (v == null || v === 'any' ? null : Number(v));
@@ -343,24 +349,35 @@ export function screenListings(listings, answers, countiesForCity) {
     if (listing.county && wantedCounties.length && !inWantedCounty(listing.county)) continue;
 
     // No county on the record: resolve it from the city where we can. A city
-    // the map doesn't know stays in the results rather than vanishing.
+    // the map doesn't know stays in the results rather than vanishing, but is
+    // marked unplaced so it sorts after listings we know are in the area.
+    let placed = wantedCounties.length ? null : true;
+    if (listing.county && wantedCounties.length) placed = true;
     if (!listing.county && listing.city && wantedCounties.length && countiesForCity) {
       const counties = countiesForCity(listing.city, listing.state || answers.state);
       if (counties && !counties.some(inWantedCounty)) continue;
+      if (counties) placed = true;
     }
 
     if (minBeds != null && listing.bedrooms != null && listing.bedrooms < minBeds) continue;
     if (minBaths != null && listing.bathrooms != null && listing.bathrooms < minBaths) continue;
     if (maxRent != null && listing.rent != null && listing.rent > maxRent) continue;
 
+    const rentSuspect = listing.rent != null && listing.rent < PLAUSIBLE_MIN_RENT;
     results.push({
       listing,
       affordable:
-        listing.rent != null && budget != null ? listing.rent <= budget : null,
+        listing.rent != null && !rentSuspect && budget != null ? listing.rent <= budget : null,
+      placed,
+      rentSuspect,
     });
   }
 
+  // Listings known to be in the area first, then the ones whose city we could
+  // not place; within each, real rents cheapest first, unconfirmed rents last.
   results.sort((a, b) => {
+    if ((a.placed === true) !== (b.placed === true)) return a.placed === true ? -1 : 1;
+    if (a.rentSuspect !== b.rentSuspect) return a.rentSuspect ? 1 : -1;
     const aRent = a.listing.rent ?? Infinity;
     const bRent = b.listing.rent ?? Infinity;
     if (aRent !== bRent) return aRent - bRent;

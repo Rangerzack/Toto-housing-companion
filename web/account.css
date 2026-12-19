@@ -129,6 +129,11 @@
   background: var(--likely-tint);
   color: var(--likely);
 }
+.form-message--warn {
+  border-color: color-mix(in srgb, var(--possible) 35%, transparent);
+  background: var(--possible-tint);
+  color: var(--possible);
+}
 .form-message:empty {
   display: none;
 }
