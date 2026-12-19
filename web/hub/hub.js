@@ -22,7 +22,7 @@ import { CIRCUMSTANCE_FIELDS, knownCircumstances } from './flow.js?v=__BUILD__';
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, PHONE_RE } from '../crisis.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
-import { understand, YES, NO } from './understand.js?v=__BUILD__';
+import { understand, placeFromProfile, YES, NO } from './understand.js?v=__BUILD__';
 import { STEPS, blankAnswers, nextStep, applyAnswer, progress, stepsFor, circumstanceOptions, parseMoney } from './flow.js?v=__BUILD__';
 
 const ctx = { states: STATES, impact: null };
@@ -42,6 +42,7 @@ let answers = blankAnswers();
 let done = new Set();
 let fromProfile = new Set(); // answered before this visit: shown on the pass, not replayed in the thread
 let editing = null; // a step id the person chose to change
+let placeNote = null; // said once when the area came from the saved home city
 let fresh = null; // the pass line that just changed, for its one animation
 let profileRow = null; // set when signed in and a profile exists
 let catalogue = null;
@@ -268,9 +269,11 @@ function takeAnswer(text) {
 
 function intro() {
   if (profileRow) {
-    return toto([p(nextStep(answers, done)
+    const parts = [p(nextStep(answers, done)
       ? `Welcome back${profileRow.first_name ? `, ${profileRow.first_name}` : ''}. Your profile is nearly done. Just a few more answers.`
-      : `Welcome back${profileRow.first_name ? `, ${profileRow.first_name}` : ''}. Here is where things stand.`)]);
+      : `Welcome back${profileRow.first_name ? `, ${profileRow.first_name}` : ''}. Here is where things stand.`)];
+    if (placeNote) parts.push(p(placeNote, 'hint'));
+    return toto(parts);
   }
   if (fromProfile.size && !nextStep(answers, done)) {
     return toto([p("Hi, I'm Toto. Here's what I found for these answers. Change any of them on your profile card.")]);
@@ -694,6 +697,22 @@ function persist(now = false) {
   return Promise.resolve();
 }
 
+// A profile that has a home city (saved from a form) but no county must not be
+// asked which county it is in: the city already says (zack, 2026-12-19).
+function fillPlaceFromProfile(profile) {
+  if (done.has('county')) return;
+  const place = placeFromProfile(profile, { ...ctx, cityCounties: CITY_COUNTIES });
+  if (!place) return;
+  applyAnswer(answers, 'state', place.state, ctx);
+  applyAnswer(answers, 'county', place.counties, ctx);
+  done.add('state');
+  done.add('county');
+  fromProfile.add('state');
+  fromProfile.add('county');
+  placeNote = `Your home city is ${place.city}, so I've set your area to ${place.counties.join(' and ')} County. Change it on your profile card if that's wrong.`;
+  persist();
+}
+
 // --- Boot ---------------------------------------------------------------------------
 async function boot() {
   renderAccount();
@@ -716,6 +735,7 @@ async function boot() {
         done = new Set([...stepsSatisfiedBy(profile)].filter((id) => STEPS.some((s) => s.id === id)));
         fromProfile = new Set(done);
         known = knownCircumstances(profile);
+        fillPlaceFromProfile(profile);
       } else {
         loadSession();
       }
