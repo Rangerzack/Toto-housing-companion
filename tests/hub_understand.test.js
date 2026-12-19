@@ -80,3 +80,38 @@ Deno.test('a saved home city gives the county; a town outside the state on file 
   const moved = understand('county', 'Medford', { ...ctx, answers: { state: 'MN' } });
   if (!moved.ok || moved.value.state !== 'OR' || moved.value.counties[0] !== 'Jackson') throw new Error(JSON.stringify(moved));
 });
+
+Deno.test('one sentence answers every open question it covers, conservatively', async () => {
+  const { readEverything, understand } = await import('../web/hub/understand.js');
+  const { STATES, CITY_COUNTIES } = await import('../web/config.js');
+  const ctx = { states: STATES, cityCounties: CITY_COUNTIES };
+  const eq = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${JSON.stringify(a)} != ${JSON.stringify(b)}`); };
+  const a = readEverything("I'm behind on rent, it's me and my 2 kids in Medford", ctx, 'help');
+  eq(a.steps.place.counties, ['Jackson']); eq(a.steps.situation, 'renting'); eq(a.steps.household, 3); eq(a.circumstances, ['children']);
+  const b = readEverything('Medford, looking for a 2 bedroom apartment under $1200', ctx, 'state');
+  eq(b.steps.help, ['rental']); eq(b.steps.bedrooms, { bedrooms: '2', maxRent: 1200 });
+  // "Lane" mid-sentence is a street, not Lane County; "behind on rent" alone is not a crisis.
+  eq(readEverything('I live on Lane street', ctx, 'help').steps.place, undefined);
+  eq(readEverything('behind on rent', ctx, 'help').circumstances, []);
+  // A number is not an age unless it says so.
+  eq(readEverything('I need help with rent, I am 67 and disabled', ctx, 'help').circumstances.sort(), ['disability', 'senior']);
+  eq(readEverything('rent is 900, about 65 a week for gas', ctx, 'help').circumstances, []);
+  // Phrasings that used to be misread.
+  eq(understand('household', '2 adults 1 kid', { ...ctx, answers: {} }).value, 3);
+  eq(understand('household', 'me + 2 kids', { ...ctx, answers: {} }).value, 3);
+  eq(understand('household', 'me and my wife, she is a veteran, we rent', { ...ctx, answers: {} }).value, 2);
+  eq(understand('income', 'I make 900 every two weeks', { ...ctx, answers: {} }).value, 23400);
+  eq(understand('state', 'St Cloud', { ...ctx, answers: {} }).value.state, 'MN');
+  eq(understand('state', 'Anaheim', { ...ctx, answers: {} }).value, { state: 'CA', counties: ['Orange'] });
+  eq(understand('bedrooms', '2', { ...ctx, answers: {} }).value.bedrooms, '2');
+  eq(understand('help', 'I am homeless', { ...ctx, answers: {} }).value, ['rental']);
+});
+
+Deno.test('the whole profile answers setup questions it already covers', async () => {
+  const { inferFromProfile } = await import('../web/hub/flow.js');
+  const got = inferFromProfile({ adults_count: 2, children_count: 1, current_rent: 950, benefits: ['ssdi', 'wic'], income_sources: ['va-benefits'] });
+  if (got.household !== 3 || got.situation !== 'renting') throw new Error(JSON.stringify(got));
+  if (got.yes.sort().join() !== 'disability,veteran') throw new Error(JSON.stringify(got)); // children_count is set, so WIC adds nothing
+  const none = inferFromProfile({ household_size: 2, housing_status: 'homeowner', has_disability: false, benefits: ['ssdi'] });
+  if (none.household != null || none.situation || none.yes.length) throw new Error(JSON.stringify(none));
+});
