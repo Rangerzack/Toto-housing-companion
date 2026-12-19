@@ -46,6 +46,33 @@
   },
   {
    "shot": "06-household"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "fill": [
+    "#income",
+    "28000"
+   ]
+  },
+  {
+   "shot": "07-income"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "shot": "08-circumstances"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "wait": 6000
+  },
+  {
+   "shot": "09-results"
   }
  ]
 }
