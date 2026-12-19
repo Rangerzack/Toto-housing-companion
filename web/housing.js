@@ -161,8 +161,45 @@ export function humanizeAvailability(value) {
   return raw;
 }
 
+// The feed mixes in office, retail and warehouse space for lease. Someone
+// looking for a home should never see those, so a listing that says it is
+// commercial is dropped. This is evidence, not a gap: a listing that says
+// nothing about its use stays.
+const COMMERCIAL_TYPE = /commercial|office|retail|industrial|warehouse|land|parking/i;
+const COMMERCIAL_TEXT = new RegExp([
+  String.raw`\bcommercial\b`, String.raw`\b(?:office|retail|warehouse|restaurant|shop|industrial)\s+(?:space|suite|building|bay)s?\b`,
+  String.raw`\bclass\s+a\s+office\b`, String.raw`\bprofessional\s+office\b`, String.raw`\bexecutive\s+suites?\b`,
+  String.raw`\bindustrial\s+park\b`, String.raw`\bturnkey\s+restaurant\b`, String.raw`\bmixed[\s-]+use\s+shop\b`,
+  String.raw`\bgarage\s*\/\s*shop\b`, String.raw`\blease\s+opportunity\b`,
+  String.raw`\b(?:three|four|five|[3-9])(?:\s*(?:-|–|to)\s*(?:[3-9]|ten))?[\s-]*(?:yr|year)s?\s+lease\b`,
+].join('|'), 'i');
+// Only in a listing's own name: "great storage space" in a home's
+// description is a selling point, "Storage Space for rent" is not a home.
+const COMMERCIAL_NAME = /\bstorage\s+(?:space|unit)s?\b/i;
+// "323 Commercial St" is an address, not a use.
+const COMMERCIAL_STREET = /\bcommercial\s+(?:st|street|ave|avenue|way|rd|road|dr|drive|blvd|boulevard|ln|lane)\b\.?/gi;
+const RESIDENTIAL_NAME = /\b(?:bed(?:room)?s?|br|studio|home|house|apartment|apt|townho(?:use|me)|condo|duplex|cottage)\b/i;
+
+export function isNonResidential(raw) {
+  if (!raw || typeof raw !== 'object') return false;
+  const declared = [raw.category, raw.listing_type, raw.use, raw.usage].filter(Boolean).join(' ');
+  if (declared && COMMERCIAL_TYPE.test(declared) && !/residential/i.test(declared)) return true;
+  const name = String(raw.property_name ?? raw.name ?? raw.title ?? '').replace(COMMERCIAL_STREET, '');
+  if (COMMERCIAL_NAME.test(name)) return true;
+  const text = [name, raw.description, raw.full_description].filter(Boolean).join(' ').replace(COMMERCIAL_STREET, '');
+  if (!COMMERCIAL_TEXT.test(text)) return false;
+  const beds = Number.parseFloat(raw.beds ?? raw.bedrooms);
+  if (beds >= 1 && !COMMERCIAL_TEXT.test(name)) return false;
+  // A home that mentions a commercial district nearby is still a home: its
+  // own name says so. A listing whose name is a home but whose text sells
+  // office or retail space is the feed's commercial stock and goes.
+  if (RESIDENTIAL_NAME.test(name) && !COMMERCIAL_TEXT.test(name)) return false;
+  return true;
+}
+
 export function normalizeListing(raw) {
   if (!raw || typeof raw !== 'object') return null;
+  if (isNonResidential(raw)) return null;
 
   const listing = {};
   for (const [field, aliases] of Object.entries(FIELD_ALIASES)) {
