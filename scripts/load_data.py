@@ -292,6 +292,9 @@ INACTIVE_PATTERNS = [
     (re.compile(r'negative row|not offered|no program (?:found|identified)|'
                 r'out of area|documented to prevent misdirected|closed program', re.I),
      'Recorded as not available here'),
+    # A rule about how another program works (voucher portability), not
+    # something anyone applies to.
+    (re.compile(r'not a separate program', re.I), 'Rule of another program, not a program'),
 ]
 
 

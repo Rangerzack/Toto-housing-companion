@@ -234,6 +234,11 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
   `questions` (Ask Toto's ask_next, the results "sharpen" notice) come from
   `rankQuestions()`. Simulated over 270 MN/OR households: 7.2 boxes -> 5.0 (MN),
   3.9 (OR). Orange County CA has no programs loaded yet.
+- **Ranking quality** (2026-12-19): programs only for existing voucher
+  holders (FSS, portability, voucher homeownership; `requiresExistingVoucher()`
+  reads the rule text) are never "likely", say so, and sort after everything
+  else open; advice/education/legal/listing programs (`isGuidanceOnly()`,
+  read from the category) sort after direct help with the same fit.
 - **When you move in** (zack 2026-12-18): someone finding a rental (without
   utility or staying help) also gets a "When you move in" section of the
   utility programs their area offers, screened as a new tenant with the account
