@@ -292,15 +292,22 @@ function offerScreenerImport() {
   );
   if (!useful.length) return;
 
-  const banner = el('div', { class: 'form-message form-message--good', role: 'status' }, [
+  // A screener run for another place (often a test, or helping someone else)
+  // must not quietly move the profile to that state: say so before the click.
+  const where = (state, counties) =>
+    [(counties || []).join(', '), state].filter(Boolean).join(', ');
+  const movesState = patch.state && values.state && patch.state !== values.state;
+  const banner = el('div', { class: `form-message form-message--${movesState ? 'warn' : 'good'}`, role: 'status' }, [
     el('span', {
-      text: `You answered ${useful.length} of these in the screener just now. Bring those answers in?`,
+      text: movesState
+        ? `Your screener answers are for ${where(patch.state, patch.preferred_counties)}, but your profile is set to ${where(values.state, values.preferred_counties)}. Using them switches your profile to the new area.`
+        : `You answered ${useful.length} of these in the screener just now. Bring those answers in?`,
     }),
     el('span', { text: ' ' }),
     el('button', {
       type: 'button',
       class: 'btn btn--ghost btn--sm',
-      text: 'Use them',
+      text: movesState ? 'Switch my profile' : 'Use them',
       onclick: async (event) => {
         const done = busy(event.target, 'Bringing them in…');
         for (const [key, value] of useful) values[key] = value;

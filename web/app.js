@@ -1077,7 +1077,7 @@ const HOUSE_SVG =
 // Photo-forward listing card: an image (or placeholder) on top with the
 // affordability badge overlaid, the rent beside the name, one quiet facts
 // line, and a contact/action footer.
-function renderListingCard({ listing, affordable }) {
+function renderListingCard({ listing, affordable, placed, rentSuspect }) {
   const card = el('li', { class: 'result result--listing' });
   const budget = monthlyBudget(answers.income);
   const cap = answers.maxRent != null ? Number(answers.maxRent) : budget;
@@ -1097,8 +1097,10 @@ function renderListingCard({ listing, affordable }) {
   body.append(
     el('div', { class: 'result__headline' }, [
       el('span', {
-        class: `result__rent${listing.rent == null ? ' result__rent--unknown' : ''}`,
-        html: listing.rent != null ? `${money(listing.rent)}<small>/mo</small>` : 'Rent not listed',
+        class: `result__rent${listing.rent == null || rentSuspect ? ' result__rent--unknown' : ''}`,
+        html: rentSuspect
+          ? 'Rent to confirm'
+          : listing.rent != null ? `${money(listing.rent)}<small>/mo</small>` : 'Rent not listed',
       }),
       listing.availability
         ? el('span', { class: 'result__avail' }, [
@@ -1128,10 +1130,15 @@ function renderListingCard({ listing, affordable }) {
   if (named) body.append(el('p', { class: 'result__name', text: named }));
   const place = [street, listing.city].filter(Boolean).join(', ');
   if (place) body.append(el('p', { class: 'result__admin', text: place }));
+  if (placed === null && listing.city) {
+    body.append(el('p', { class: 'result__budget result__budget--over' }, [
+      el('small', { text: `We couldn't confirm ${listing.city} is in your area — check the location first.` }),
+    ]));
+  }
 
   // Saying HOW FAR under the cap is more use than saying it fits: it is the
   // difference between "this is possible" and "this leaves room for bills".
-  if (affordable === true && listing.rent != null && cap > 0) {
+  if (affordable === true && listing.rent != null && !rentSuspect && cap > 0) {
     const under = Math.round(cap - listing.rent);
     body.append(
       el('p', { class: 'result__budget result__budget--in' }, [
@@ -1575,6 +1582,7 @@ function openProgramDialog(match) {
           profile: profileRow || answersToProfile(answers),
           email: currentUser()?.email || null,
           signedIn: Boolean(profileRow),
+          hasAccount: isSignedIn(),
           profileHref: 'profile/',
           signInHref: 'login/',
           appliedAt: appliedMap.get(program.program_id) || null,
@@ -2285,9 +2293,12 @@ async function renderResults() {
     if (seq !== renderSeq) return;
     places = listingsError ? 0 : screenListings(listings || [], answers, countiesForCity).length;
     if (places) {
-      // The headline counts what is actually on the page: "2 programs" above
-      // sixty rentals undersells it for someone looking for a place.
-      headline.textContent = `We found ${places} housing option${places === 1 ? '' : 's'}`;
+      // The headline counts what is actually on the page, both kinds named:
+      // "81 housing options" read as 81 programs when 81 were rentals.
+      const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+      headline.textContent = matches.length
+        ? `We found ${plural(matches.length, 'program', 'programs')} and ${plural(places, 'rental', 'rentals')} that may fit`
+        : `We found ${plural(places, 'rental', 'rentals')} that may fit`;
       const cta = header.querySelector('.results__cta');
       const browse = el('button', {
         type: 'button',
@@ -2353,7 +2364,7 @@ async function renderResults() {
         ]),
         el('p', {
           class: 'rsection__hint',
-          text: 'Each of these needs a detail or two confirmed before we can say how well it fits.',
+          text: 'Worth a look after your best next steps. Open any one to see what it needs from you.',
         }),
         list,
       ]);
