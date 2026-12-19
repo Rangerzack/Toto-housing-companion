@@ -1,0 +1,78 @@
+{
+ "name": "renter-in-jackson-county-finds-help (read-only, test household)",
+ "start": "/",
+ "steps": [
+  {
+   "shot": "01-intro"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "shot": "02-state"
+  },
+  {
+   "click": ".step.is-active label:has-text('Oregon')"
+  },
+  {
+   "wait": 400
+  },
+  {
+   "shot": "03-area"
+  },
+  {
+   "click": ".step.is-active label:has-text('Jackson')"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "shot": "04-need"
+  },
+  {
+   "click": ".step.is-active label:has-text('Finding a home')"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "shot": "05-rental-prefs"
+  },
+  {
+   "click": ".step.is-active label:has-text('2 +')"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "shot": "06-household"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "fill": [
+    "#income",
+    "28000"
+   ]
+  },
+  {
+   "shot": "07-income"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "shot": "08-circumstances"
+  },
+  {
+   "click": ".step.is-active [data-action=next]"
+  },
+  {
+   "wait": 6000
+  },
+  {
+   "shot": "09-results"
+  }
+ ]
+}

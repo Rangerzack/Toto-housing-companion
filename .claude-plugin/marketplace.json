@@ -1,0 +1,12 @@
+{
+  "name": "range-lab",
+  "description": "Range Lab's Claude Code plugins.",
+  "owner": { "name": "Range Lab" },
+  "plugins": [
+    {
+      "name": "range-design-team",
+      "source": "./plugins/range-design-team",
+      "description": "A senior product design and UX/UI engineering team: research, critique, accessibility, design QA and design-system skills plus seven specialist agents."
+    }
+  ]
+}
