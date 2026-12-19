@@ -1,0 +1,228 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C, modern pass · Toto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* Exploration only. Modern pass on direction C: cool neutral ground, no chat
+   bubbles for Toto, quick-reply pills, a floating composer, and one bold
+   element - the profile as a "housing pass" that fills in as you answer. */
+:root{
+  --bg:#f6f6f8; --pane:#ffffff; --line:#e6e5ea; --ink:#18161b; --muted:#625f69;
+  --rose:#c8294f; --rose-soft:#fbe9ee; --on-rose:#fff;
+  --pass:#2a1a2b; --pass-ink:#fbf4f7; --pass-muted:#c9b6c4; --pass-line:rgba(255,255,255,.12);
+  --ok:#1d7a45; --ok-soft:#e5f4ea; --warn:#8a5a00; --warn-soft:#fbf0d6;
+  --r-lg:20px; --r:12px; --r-pill:999px;
+  --font:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141317; --pane:#1c1b20; --line:#2e2c33; --ink:#f3f1f5; --muted:#a9a5b0;
+  --rose:#ef6a89; --rose-soft:#3a1f29; --on-rose:#1a1216;
+  --pass:#3a2236; --ok:#7fd6a0; --ok-soft:#173523; --warn:#f0c064; --warn-soft:#3a2f15;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--rose)}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding:14px 20px;position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--rose);color:var(--on-rose);display:grid;place-items:center}
+.logo i svg{width:16px;height:16px}
+.draft{font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 10px}
+.grow{flex:1}
+.app>*,.composer,.sugg{min-width:0}
+.ghost{background:none;border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.me{width:36px;height:36px;border-radius:50%;background:var(--pass);color:var(--pass-ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+
+/* layout */
+.app{max-width:1180px;margin:0 auto;padding:0 20px 20px;display:grid;gap:24px}
+@media(min-width:1000px){.app{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
+.chat{background:var(--pane);border:1px solid var(--line);border-radius:var(--r-lg);display:flex;flex-direction:column;min-height:calc(100vh - 90px);position:relative}
+.thread{flex:1;padding:28px clamp(18px,4vw,44px) 24px;display:grid;gap:22px;align-content:start;max-width:760px;width:100%;margin:0 auto}
+
+/* messages */
+.toto{display:grid;grid-template-columns:28px 1fr;gap:12px}
+.toto .av{width:28px;height:28px;border-radius:8px;background:var(--rose-soft);color:var(--rose);display:grid;place-items:center}
+.toto .av svg{width:15px;height:15px}
+.toto p{margin:2px 0 0}
+.toto .body{display:grid;gap:12px;min-width:0}
+.you{justify-self:end;max-width:80%;background:var(--bg);border-radius:18px 18px 4px 18px;padding:9px 15px;display:flex;gap:10px;align-items:baseline}
+.you button{background:none;border:0;padding:0;color:var(--muted);font-size:13px;text-decoration:underline}
+.q{font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.3;margin:2px 0 0}
+.hint{color:var(--muted);font-size:14px;margin:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:1px solid var(--line);background:var(--pane);border-radius:var(--r-pill);padding:10px 16px;min-height:44px;font-weight:600;font-size:15px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--pane);border-color:var(--ink)}
+.field{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:0 14px;max-width:320px;min-height:52px;background:var(--pane)}
+.field span{color:var(--muted);font-weight:600}
+.field input{border:0;outline:0;background:none;font:700 20px var(--font);color:var(--ink);width:100%;letter-spacing:-.01em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.primary{background:var(--rose);color:var(--on-rose);border:0;border-radius:var(--r-pill);padding:11px 20px;min-height:44px;font-weight:700;font-size:15px}
+.text-btn{background:none;border:0;color:var(--muted);font-weight:600;font-size:15px;padding:10px 6px}
+
+/* results list */
+.group{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.item{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.ico{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;color:var(--ink)}
+.item h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.item .ben{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-top:6px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.tag.ok{color:var(--ok)} .tag.maybe{color:var(--warn)}
+.go{background:var(--rose);color:var(--on-rose);border:0;border-radius:var(--r-pill);padding:9px 16px;font-weight:700;font-size:14px;min-height:40px;white-space:nowrap}
+.go.quiet{background:var(--bg);color:var(--ink)}
+@media(max-width:520px){.item{grid-template-columns:40px 1fr}.item .go{grid-column:2;justify-self:start}}
+.sos{display:flex;gap:12px;align-items:center;background:var(--rose-soft);color:var(--ink);border-radius:14px;padding:12px 14px}
+.sos svg{color:var(--rose)}
+.sos a{font-weight:700;white-space:nowrap}
+.rentals{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.rent{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rent b{font-size:20px;letter-spacing:-.02em}
+.rent small{display:block;color:var(--muted);font-size:13px}
+.under{color:var(--ok);font-weight:700;font-size:13px}
+
+/* composer */
+.composer{position:sticky;bottom:0;margin-top:auto;border-radius:0 0 var(--r-lg) var(--r-lg);padding:16px clamp(12px,3vw,32px) 18px;background:linear-gradient(to top,var(--pane) 70%,transparent)}
+.composer .box{max-width:720px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;border:1px solid var(--line);background:var(--pane);border-radius:24px;padding:8px 8px 8px 18px;box-shadow:0 6px 24px rgba(20,16,24,.08)}
+.composer textarea{flex:1;border:0;outline:0;resize:none;background:none;font:inherit;color:var(--ink);padding:8px 0;min-height:24px}
+.send{width:40px;height:40px;border-radius:50%;border:0;background:var(--rose);color:var(--on-rose);display:grid;place-items:center}
+.sugg{max-width:720px;margin:0 auto 10px;display:flex;gap:8px;overflow-x:auto}
+.sugg button{white-space:nowrap;border:1px solid var(--line);background:var(--pane);border-radius:var(--r-pill);padding:7px 13px;font-size:14px;font-weight:600}
+
+/* the housing pass */
+.side{display:grid;gap:16px;position:sticky;top:72px}
+.pass{background:var(--pass);color:var(--pass-ink);border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.pass::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:28px solid rgba(239,106,137,.18)}
+.pass h2{margin:0;font-size:13px;font-weight:600;color:var(--pass-muted)}
+.pass .who{font-size:26px;font-weight:800;letter-spacing:-.03em;margin:2px 0 16px}
+.meter{display:flex;gap:4px;margin:0 0 16px}
+.meter i{flex:1;height:5px;border-radius:3px;background:var(--pass-line)}
+.meter i.on{background:#ef6a89}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.kv div{min-width:0}
+.kv dt{font-size:12px;color:var(--pass-muted)}
+.kv dd{margin:1px 0 0;font-weight:700;font-size:15px}
+.kv dd.wait{color:var(--pass-muted);font-weight:600}
+.kv .fresh dd{animation:land .6s ease-out}
+@keyframes land{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.kv .fresh dd{animation:none}}
+.pass .edit{position:absolute;right:16px;top:16px;z-index:1;background:rgba(255,255,255,.12);color:var(--pass-ink);border:0;border-radius:var(--r-pill);padding:6px 12px;font-size:13px;font-weight:700}
+.panel{background:var(--pane);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.panel h2{margin:0 0 8px;font-size:15px}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;font-size:15px}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;margin-top:2px;display:grid;place-items:center}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.done svg{width:12px;height:12px;stroke-width:3}
+.steps .done-t{color:var(--muted);text-decoration:line-through}
+.doc{display:flex;justify-content:space-between;padding:8px 0;font-size:15px}
+.doc span{color:var(--muted);font-size:14px}
+
+/* phone: pass collapses to a strip above the chat */
+.strip{display:none}
+@media(max-width:999px){
+  .side{display:none}
+  .strip{display:flex;align-items:center;gap:12px;background:var(--pass);color:var(--pass-ink);border-radius:16px;padding:12px 14px;margin:0 0 12px}
+  .strip b{font-size:15px}.strip small{color:var(--pass-muted);font-size:13px;display:block}
+  .strip .meter{flex:1;margin:0;max-width:110px}
+  .app{padding:0 10px 10px}
+  .chat{min-height:calc(100vh - 150px);border-radius:18px}
+  .top{padding:12px 14px}
+  .draft{font-size:12px;padding:2px 8px}
+  .chat{border:0}
+}
+@media(max-width:520px){.toto{grid-template-columns:1fr;gap:6px}.sos{flex-wrap:wrap}.sos .grow{display:none}.thread{padding:18px 14px 12px}}
+[data-state=setup] .hub, [data-state=hub] .setup{display:none !important}
+.label{position:fixed;left:8px;bottom:8px;z-index:9;font:700 12px var(--font);background:var(--ink);color:var(--pane);padding:4px 8px;border-radius:6px;opacity:.8}
+</style></head>
+<body>
+<svg style="display:none"><symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol></svg>
+
+<header class="top">
+ <div class="logo"><i><svg><use href="#home"/></svg></i>Toto</div>
+ <span class="draft">Draft, not official</span>
+ <div class="grow"></div>
+ <button class="ghost setup">Sign in</button>
+ <span class="me hub" aria-label="Sam's account">S</span>
+</header>
+
+<div class="app">
+<main class="chat" aria-label="Conversation with Toto">
+ <div class="thread">
+  <div class="strip">
+   <div><b class="setup">Your profile</b><b class="hub">Sam's profile</b><small class="setup">4 of 8 answered</small><small class="hub">Jackson County, 3 people</small></div>
+   <div class="meter setup"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+   <div class="grow"></div><button class="ghost" style="color:inherit;border-color:rgba(255,255,255,.25)">View</button>
+  </div>
+
+  <!-- setup -->
+  <div class="toto setup"><span class="av"><svg><use href="#home"/></svg></span><div class="body"><p>Hi, I'm Toto. Let's build your housing profile. Each answer narrows down which programs can help, and you can change any of them later.</p><p class="hint">Nothing is saved unless you create an account.</p></div></div>
+  <div class="you setup">Jackson County, Oregon <button>Change</button></div>
+  <div class="you setup">A rental, and help with utility bills <button>Change</button></div>
+  <div class="you setup">Up to $1,200 a month, 2 bedrooms <button>Change</button></div>
+  <div class="you setup">3 people <button>Change</button></div>
+  <div class="toto setup"><span class="av"><svg><use href="#home"/></svg></span><div class="body">
+   <p class="q">About how much does your household earn in a year, before taxes?</p>
+   <p class="hint">A rough number is fine. Income limits depend on it.</p>
+   <label class="field"><span>$</span><span class="sr">Yearly income</span><input value="32,000" inputmode="numeric"></label>
+   <div class="row"><button class="primary">Continue</button><button class="text-btn">I'm not sure</button></div>
+  </div></div>
+
+  <!-- hub -->
+  <div class="toto hub"><span class="av"><svg><use href="#home"/></svg></span><div class="body"><p>Your profile is complete, Sam. I found 18 programs that may help. Start with these.</p>
+   <div class="sos"><svg><use href="#phone"/></svg><span>Need somewhere safe tonight? Rogue Retreat answers 24/7.</span><span class="grow"></span><a href="#">(541) 555-0100</a></div>
+   <div class="group">
+    <div class="item"><span class="ico"><svg><use href="#shield"/></svg></span><div><h3>Supportive Services for Veteran Families</h3><p class="ben">Up to 9 months of rent help</p><span class="tag ok">Likely match</span></div><button class="go">Help me apply</button></div>
+    <div class="item"><span class="ico"><svg><use href="#key"/></svg></span><div><h3>Community Works Survivor Housing</h3><p class="ben">Housing and shelter placement</p><span class="tag ok">Likely match</span></div><button class="go quiet">Call</button></div>
+    <div class="item"><span class="ico"><svg><use href="#bolt"/></svg></span><div><h3>Rogue Retreat Eviction Prevention</h3><p class="ben">Back rent, amount not published</p><span class="tag maybe">Worth checking</span></div><button class="go quiet">Details</button></div>
+   </div>
+   <p class="hint" style="margin:0">Based on 6 of your answers. <a href="#">See all 18</a></p>
+  </div></div>
+  <div class="you hub">Any rentals I could afford?</div>
+  <div class="toto hub"><span class="av"><svg><use href="#home"/></svg></span><div class="body"><p>14 rentals in Jackson County are under your $1,200 cap. The closest fits:</p>
+   <div class="rentals"><div class="rent"><b>$1,050</b><small>2 bd apartment, Medford</small><span class="under">$150 under your cap</span></div><div class="rent"><b>$1,125</b><small>2 bd duplex, Central Point</small><span class="under">$75 under your cap</span></div></div>
+  </div></div>
+ </div>
+ <div class="composer">
+  <div class="sugg hub"><button>What should I do first?</button><button>Help with my heating bill</button><button>I'm behind on rent</button></div>
+  <div class="box"><label class="sr" for="m">Message Toto</label><textarea id="m" rows="1" placeholder="Ask Toto anything"></textarea><button class="send" aria-label="Send"><svg><use href="#arrow"/></svg></button></div>
+ </div>
+</main>
+
+<aside class="side" aria-label="Your profile">
+ <section class="pass">
+  <button class="edit hub">Edit</button>
+  <h2>Housing profile</h2>
+  <p class="who setup">4 of 8 done</p><p class="who hub">Sam</p>
+  <div class="meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="setup"></i><i class="setup"></i><i class="setup"></i><i class="setup"></i><i class="hub on"></i><i class="hub on"></i><i class="hub on"></i><i class="hub on"></i></div>
+  <dl class="kv">
+   <div><dt>Area</dt><dd>Jackson County, OR</dd></div>
+   <div><dt>Looking for</dt><dd>Rental, utilities</dd></div>
+   <div><dt>Rent up to</dt><dd>$1,200, 2 bd</dd></div>
+   <div class="fresh"><dt>Household</dt><dd>3 people</dd></div>
+   <div><dt>Income</dt><dd class="wait setup">Asking now</dd><dd class="hub">$32,000 a year</dd></div>
+   <div><dt>Age</dt><dd class="wait setup">Next</dd><dd class="hub">25 to 54</dd></div>
+  </dl>
+ </section>
+ <section class="panel setup"><h2>Why these questions</h2><p class="hint">Toto only asks what changes your matches. Questions about disability or a crisis are optional and never count against you.</p></section>
+ <section class="panel hub"><h2>Your plan</h2><ul class="steps">
+  <li><span class="dot done"><svg><use href="#check"/></svg></span><span class="done-t">Call Community Works</span></li>
+  <li><span class="dot"></span><span>Apply to Veteran Families, form ready to review</span></li>
+  <li><span class="dot"></span><span>Look at 14 rentals under $1,200</span></li></ul></section>
+ <section class="panel hub"><h2>Documents</h2><div class="doc">Signature release<span>Signed</span></div><div class="doc">Energy assistance form<span>Draft</span></div></section>
+</aside>
+</div>
+<span class="label">C, modern pass (sample data)</span>
+<script>document.body.dataset.state=new URLSearchParams(location.search).get("state")||"setup"</script>
+</body></html>
