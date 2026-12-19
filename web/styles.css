@@ -2294,3 +2294,21 @@ a.brand:hover .brand__text strong { text-decoration: underline; }
     text-align: center;
   }
 }
+
+/* Every checkbox and radio on the site takes the accent, including the few
+   left as native controls ("I'm not sure", the release agreement). */
+input[type='checkbox'],
+input[type='radio'] { accent-color: var(--primary); }
+
+/* Placeholders are hints, not answers: lighter and in the body face, so
+   "$ 35,000" never reads as a value someone already typed. */
+input::placeholder,
+textarea::placeholder { color: var(--ink-faint); opacity: 0.7; font-family: var(--font); }
+
+/* One frame per page: when the content widens (results, dashboard, Ask
+   Toto), the header, banner and footer widen with it, so the logo lines up
+   with the content's left edge instead of floating in a centred column. */
+body:has(main .step--results.is-active) .wrap:not(main),
+body:has(main.wrap--results) .wrap:not(main) {
+  max-width: var(--wrap-results);
+}
