@@ -243,4 +243,13 @@ export const STATES = [
       { name: 'Ramsey', areaId: 'MN-RAMSEY' },
     ],
   },
+  {
+    code: 'CA',
+    label: 'California',
+    name: 'Orange County',
+    statewideAreaId: 'CA',
+    counties: [
+      { name: 'Orange', areaId: 'CA-ORANGE' },
+    ],
+  },
 ];

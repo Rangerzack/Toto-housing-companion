@@ -28,7 +28,7 @@
 //
 //   * only the project's own publishable key is accepted (a PUBLISHABLE_KEY
 //     secret overrides the built-in value after a key rotation),
-//   * only the states the screener serves (ALLOWED_STATES, default OR,MN),
+//   * only the states the screener serves (ALLOWED_STATES, default OR,MN,CA),
 //   * browsers only from the site's own origins (ALLOWED_ORIGINS, comma-
 //     separated; default the GitHub Pages site and localhost previews),
 //   * a per-caller rate limit well inside the upstream quota.
@@ -50,7 +50,7 @@ function allowedOrigins(): string[] {
 }
 
 function allowedStates(): Set<string> {
-  const raw = Deno.env.get('ALLOWED_STATES') ?? 'OR,MN';
+  const raw = Deno.env.get('ALLOWED_STATES') ?? 'OR,MN,CA';
   return new Set(raw.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean));
 }
 

@@ -170,7 +170,11 @@ function matchesTenure(eligibleTenure, situations) {
 
   const isRenter = /renter/.test(raw);
   const isOwner = /homeowner/.test(withoutProspective);
-  const isBuyer = /prospective homeowner|first-time/.test(raw);
+  // The eligibility tracker words buyers several ways ("Homebuyer",
+  // "Prospective homebuyers", "Renter becoming owner", "Must not currently own
+  // a home"); reading only "prospective homeowner" excluded every one of them.
+  const isBuyer =
+    /prospective home(?:owner|buyer)|first-time|homebuyer|becoming (?:an? )?(?:home)?owner|moving to (?:home)?ownership|not currently own/.test(raw);
   const isUnhoused = /homeless|unstably housed|transitional|unhoused/.test(raw);
 
   // A program matching ANY of the person's situations stays in.

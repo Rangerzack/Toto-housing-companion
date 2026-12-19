@@ -174,7 +174,7 @@ export function matchProfileToPrograms(profile, programs, lookup, proportional, 
 const strip = (v) => String(v).toLowerCase().replace(/\s+county$/, '').trim();
 const sameCounty = (a, b) => strip(a) === strip(b);
 
-const STATE_NAMES = { oregon: 'OR', minnesota: 'MN' };
+const STATE_NAMES = { oregon: 'OR', minnesota: 'MN', california: 'CA' };
 function sameState(listingState, code) {
   const raw = String(listingState).trim();
   if (/^[A-Za-z]{2}$/.test(raw)) return raw.toUpperCase() === code;

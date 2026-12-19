@@ -1,6 +1,7 @@
 # Toto Housing Companion
 
-A housing-assistance screener for Southern Oregon and Central Minnesota (Annum
+A housing-assistance screener for Southern Oregon, Central Minnesota and Orange
+County, California (Annum
 Housing / annumhousing.com). Live at
 https://rangerzack.github.io/Toto-housing-companion/ (staging at `/staging/`).
 GitHub: `Rangerzack/Toto-housing-companion`. Backend: Supabase project
@@ -135,6 +136,18 @@ repo-side cell fixes must be re-applied after every fresh export until the
 user pastes them into the sheet. Directory rows are held inactive via
 INACTIVE_PATTERNS ("not an assistance programme", "organisation profile").
 
+The eligibility tracker (Google Sheet `1arI45RHS8IXVEObMLHELsgKVyHKaIUwX-mZN78HAMzw`,
+tabs Minnesota / Oregon / Orange County, headers on row 2) is merged in with
+`scripts/merge_tracker.py <tab.csv> <matrix.csv|-> <out.csv>`: rows already in
+a matrix keep the matrix's version (it carries the hand fixes), same-programme
+rows under another id are skipped (`SAME_AS`), and unresearched `RANGE-*`
+directory listings are left out unless `--include-leads` (then labelled NOT
+VERIFIED). Orange County (state `CA`, area `CA-ORANGE`, `CA-SMI` from CSD's
+LIHEAP table, migration 0021) loads from `data/Orange_County_Housing_Matrix.csv`;
+its "negative rows" (a search that found nothing) load inactive. Its voucher
+programs fall back to HUD-MFI until the OC housing authorities' own tables are
+loaded.
+
 ## Design canvas
 
 The editable design canvas is a Claude artifact:
@@ -224,4 +237,6 @@ republish to the same artifact URL). Keep the canvas in sync with what ships.
 
 JHCDC call about its 2025 table (issue #2); paste the 13 MN cell fixes into
 the MASTER sheet; tenure research for 6 OR programs; agency intake-script
-outreach; MN rental programs to come later by design.
+outreach; MN rental programs to come later by design. OR-SMI (FFY2026) expired
+2026-09-30, so Oregon SMI programs show income as "check" until FFY2027
+figures are loaded.

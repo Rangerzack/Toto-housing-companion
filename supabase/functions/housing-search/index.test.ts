@@ -41,7 +41,7 @@ Deno.test('refuses a request without the publishable key', async () => {
 
 Deno.test('refuses states Toto does not serve', async () => {
   resetRateLimit(); mockUpstream();
-  const res = await handler(req('state=CA&county=Orange'));
+  const res = await handler(req('state=TX&county=Harris'));
   assertEquals(res.status, 400);
   assertEquals(upstreamCalls.length, 0);
   globalThis.fetch = realFetch;

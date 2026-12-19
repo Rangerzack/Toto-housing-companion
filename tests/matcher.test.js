@@ -108,3 +108,19 @@ Deno.test('an unknown situation or undocumented tenure still keeps the program o
   const blank = program({ eligibility: { utility_required: 'Yes', eligible_tenure: '' } });
   assertEquals(evaluateProgram(blank, { ...answers, situation: 'renting' }, lookup, proportional).verdict, 'likely');
 });
+
+Deno.test('every way the tracker words a homebuyer counts as buying', () => {
+  const buyer = { ...answers, help: ['buying'], circumstances: {} };
+  for (const tenure of ['Homebuyer', 'Prospective homebuyers', 'Renter becoming owner',
+    'Must not currently own a home', 'Current voucher holder moving to ownership',
+    'Prospective homeowner (first-time homebuyer)']) {
+    const r = evaluateProgram(program({ category: 'Homeownership - down payment assistance',
+      eligibility: { eligible_tenure: tenure }, income_rule: null }), buyer, lookup, proportional);
+    assert(r.verdict !== 'excluded', `${tenure} was excluded`);
+  }
+  // An owners-only program still does not reach a buyer.
+  const owner = evaluateProgram(program({ category: 'Home repair - deferred loan',
+    eligibility: { eligible_tenure: 'HOMEOWNER - existing owner-occupants' }, income_rule: null }),
+  buyer, lookup, proportional);
+  assertEquals(owner.verdict, 'excluded');
+});
