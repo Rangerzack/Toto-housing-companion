@@ -319,18 +319,44 @@ export function bedroomsLabel(bedrooms) {
  *
  * @returns {{listing: object, affordable: boolean|null}[]}
  */
+// Rental search areas wider than one county. Someone looking for a place in
+// southern Oregon is usually open to the whole region, and one county's
+// listings are thin, so picking any of these counties searches all of them
+// (zack, 2026-12-19: "southern Oregon and also the Oregon coast, Douglas
+// County and below"). Each card names its city, so distance stays visible.
+export const RENTAL_REGIONS = {
+  OR: ['Jackson', 'Josephine', 'Douglas', 'Klamath', 'Coos', 'Curry'],
+};
+
+/** The counties a rental search covers for these picks. */
+export function rentalCounties(state, counties) {
+  const picked = (counties || []).filter(Boolean);
+  const region = RENTAL_REGIONS[String(state || '').toUpperCase()] || [];
+  const norm = (c) => String(c).toLowerCase().replace(/\s+county$/, '').trim();
+  if (!picked.some((c) => region.some((r) => norm(r) === norm(c)))) return picked;
+  return [...new Set([...picked, ...region])];
+}
+
+// A monthly rent under this is a placeholder in the feed ($1 listings), not a
+// price: it is kept (never hide on missing information) but treated as "rent
+// not confirmed" so it neither tops the cheapest-first list nor claims to sit
+// $1,199 under someone's cap.
+export const PLAUSIBLE_MIN_RENT = 100;
+
 export function screenListings(listings, answers, countiesForCity) {
   const budget = monthlyBudget(answers.income);
   const floor = (v) => (v == null || v === 'any' ? null : Number(v));
   const minBeds = floor(answers.bedrooms);
   const minBaths = floor(answers.bathrooms);
   const maxRent = answers.maxRent != null ? Number(answers.maxRent) : null;
-  const wantedCounties =
+  const wantedCounties = rentalCounties(
+    answers.state,
     Array.isArray(answers.counties) && answers.counties.length
       ? answers.counties
       : answers.county
         ? [answers.county]
-        : [];
+        : [],
+  );
 
   const inWantedCounty = (county) => wantedCounties.some((c) => sameCounty(county, c));
 
@@ -340,24 +366,35 @@ export function screenListings(listings, answers, countiesForCity) {
     if (listing.county && wantedCounties.length && !inWantedCounty(listing.county)) continue;
 
     // No county on the record: resolve it from the city where we can. A city
-    // the map doesn't know stays in the results rather than vanishing.
+    // the map doesn't know stays in the results rather than vanishing, but is
+    // marked unplaced so it sorts after listings we know are in the area.
+    let placed = wantedCounties.length ? null : true;
+    if (listing.county && wantedCounties.length) placed = true;
     if (!listing.county && listing.city && wantedCounties.length && countiesForCity) {
       const counties = countiesForCity(listing.city, listing.state || answers.state);
       if (counties && !counties.some(inWantedCounty)) continue;
+      if (counties) placed = true;
     }
 
     if (minBeds != null && listing.bedrooms != null && listing.bedrooms < minBeds) continue;
     if (minBaths != null && listing.bathrooms != null && listing.bathrooms < minBaths) continue;
     if (maxRent != null && listing.rent != null && listing.rent > maxRent) continue;
 
+    const rentSuspect = listing.rent != null && listing.rent < PLAUSIBLE_MIN_RENT;
     results.push({
       listing,
       affordable:
-        listing.rent != null && budget != null ? listing.rent <= budget : null,
+        listing.rent != null && !rentSuspect && budget != null ? listing.rent <= budget : null,
+      placed,
+      rentSuspect,
     });
   }
 
+  // Listings known to be in the area first, then the ones whose city we could
+  // not place; within each, real rents cheapest first, unconfirmed rents last.
   results.sort((a, b) => {
+    if ((a.placed === true) !== (b.placed === true)) return a.placed === true ? -1 : 1;
+    if (a.rentSuspect !== b.rentSuspect) return a.rentSuspect ? 1 : -1;
     const aRent = a.listing.rent ?? Infinity;
     const bRent = b.listing.rent ?? Infinity;
     if (aRent !== bRent) return aRent - bRent;

@@ -7,6 +7,8 @@ import {
   answersToProfile,
 } from '../profile.js?v=__BUILD__';
 import { $, el, renderField, renderAccountNav, setMessage, busy } from '../account-ui.js?v=__BUILD__';
+import { renderReleaseSection } from '../signature.js?v=__BUILD__';
+import { documentsSection, renderSavedAnswers } from '../documents.js?v=__BUILD__';
 
 // The redirect is a courtesy, not the security boundary — RLS is. See the note
 // on requireAuth in auth.js.
@@ -51,6 +53,15 @@ async function start() {
 
   render();
   offerScreenerImport();
+  // Separate from the profile fields: it is signed, not saved, and it never
+  // counts towards completion.
+  const defaultName = [saved.first_name, saved.last_name].filter(Boolean).join(' ');
+  renderReleaseSection($('#release'), { defaultName }).catch(() => {});
+  // What Toto keeps from filling in forms: typed answers and the documents.
+  renderSavedAnswers($('#saved-answers'), saved);
+  documentsSection({ sectionClass: 'psection release-section', titleClass: '' })
+    .then((section) => { if (section) $('#documents').replaceChildren(section); })
+    .catch(() => {});
 
   if (new URLSearchParams(location.search).get('welcome')) {
     setMessage(
@@ -281,15 +292,22 @@ function offerScreenerImport() {
   );
   if (!useful.length) return;
 
-  const banner = el('div', { class: 'form-message form-message--good', role: 'status' }, [
+  // A screener run for another place (often a test, or helping someone else)
+  // must not quietly move the profile to that state: say so before the click.
+  const where = (state, counties) =>
+    [(counties || []).join(', '), state].filter(Boolean).join(', ');
+  const movesState = patch.state && values.state && patch.state !== values.state;
+  const banner = el('div', { class: `form-message form-message--${movesState ? 'warn' : 'good'}`, role: 'status' }, [
     el('span', {
-      text: `You answered ${useful.length} of these in the screener just now. Bring those answers in?`,
+      text: movesState
+        ? `Your screener answers are for ${where(patch.state, patch.preferred_counties)}, but your profile is set to ${where(values.state, values.preferred_counties)}. Using them switches your profile to the new area.`
+        : `You answered ${useful.length} of these in the screener just now. Bring those answers in?`,
     }),
     el('span', { text: ' ' }),
     el('button', {
       type: 'button',
       class: 'btn btn--ghost btn--sm',
-      text: 'Use them',
+      text: movesState ? 'Switch my profile' : 'Use them',
       onclick: async (event) => {
         const done = busy(event.target, 'Bringing them in…');
         for (const [key, value] of useful) values[key] = value;

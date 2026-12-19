@@ -20,8 +20,9 @@
 // Adding a program to the database is enough to make it matchable: the
 // eligibility columns are read generically, so nothing here changes.
 
-import { evaluateProgram } from './matcher.js?v=__BUILD__';
-import { bedroomsLabel, monthlyBudget } from './housing.js?v=__BUILD__';
+import { evaluateProgram, moveInPrograms, tenantAnswers } from './matcher.js?v=__BUILD__';
+import { openness, benefitValue, isUrgentHelp, bundles } from './insights.js?v=__BUILD__';
+import { bedroomsLabel, monthlyBudget, rentalCounties } from './housing.js?v=__BUILD__';
 import { profileToAnswers } from './profile.js?v=__BUILD__';
 
 // ---------------------------------------------------------------------------
@@ -119,23 +120,49 @@ export function matchAnswersToProgram(answers, program, lookup, proportional) {
  * try, not a rejection letter. It exists so a "why isn't X here?" view can be
  * built later without a second matching path.
  */
-export function matchProfileToPrograms(profile, programs, lookup, proportional, { includeNonMatches = false } = {}) {
+export function matchProfileToPrograms(profile, programs, lookup, proportional, { includeNonMatches = false, today = new Date() } = {}) {
   const answers = profileToAnswers(profile);
   const results = [];
 
   for (const program of programs || []) {
     const match = matchAnswersToProgram(answers, program, lookup, proportional);
     if (match.matchType === 'none' && !includeNonMatches) continue;
-    results.push({ program, match });
+    results.push({
+      program,
+      match,
+      // Same reading of the record the screener uses (insights.js).
+      open: openness(program, today),
+      benefit: benefitValue(program),
+      urgent: isUrgentHelp(program),
+    });
   }
 
+  const inCrisis = Boolean(answers.circumstances?.crisis || answers.circumstances?.unhoused);
+  const OPEN_ORDER = { open: 0, unknown: 1, closed: 2 };
   results.sort((a, b) => {
-    // Targeted programs first, exactly as the screener ranks them, then score.
+    // Open today first, exactly as the screener ranks them; then, for
+    // someone in crisis, emergency help; then targeted programs and score.
+    const byOpen = OPEN_ORDER[a.open.state] - OPEN_ORDER[b.open.state];
+    if (byOpen) return byOpen;
+    if (inCrisis && a.urgent !== b.urgent) return Number(b.urgent) - Number(a.urgent);
     const byFit = b.match.fit.length - a.match.fit.length;
     if (byFit) return byFit;
     if (b.match.score !== a.match.score) return b.match.score - a.match.score;
+    const byBenefit = (b.benefit ?? -1) - (a.benefit ?? -1);
+    if (byBenefit) return byBenefit;
     return String(a.program.program_name).localeCompare(String(b.program.program_name));
   });
+
+  // Programs that come with another one in the list carry a note saying so.
+  const links = bundles(results.map((r) => r.program));
+  const byId = new Map(results.map((r) => [r.program.program_id, r]));
+  for (const [childId, link] of links) {
+    const child = byId.get(childId);
+    const parent = byId.get(link.parentId);
+    if (!child || !parent) continue;
+    child.bundledWith = link;
+    (parent.bundles ||= []).push(child.program.program_name);
+  }
 
   return results;
 }
@@ -147,7 +174,7 @@ export function matchProfileToPrograms(profile, programs, lookup, proportional, 
 const strip = (v) => String(v).toLowerCase().replace(/\s+county$/, '').trim();
 const sameCounty = (a, b) => strip(a) === strip(b);
 
-const STATE_NAMES = { oregon: 'OR', minnesota: 'MN' };
+const STATE_NAMES = { oregon: 'OR', minnesota: 'MN', california: 'CA' };
 function sameState(listingState, code) {
   const raw = String(listingState).trim();
   if (/^[A-Za-z]{2}$/.test(raw)) return raw.toUpperCase() === code;
@@ -170,7 +197,7 @@ export function matchUserToHousing(profile, listing, countiesForCity) {
   const missingCriteria = [];
   const failedCriteria = [];
 
-  const wanted = answers.counties || [];
+  const wanted = rentalCounties(answers.state, answers.counties || []);
   const budget = monthlyBudget(answers.income);
 
   // --- Location -------------------------------------------------------
@@ -183,7 +210,7 @@ export function matchUserToHousing(profile, listing, countiesForCity) {
         ? (countiesForCity(listing.city, listing.state || answers.state) || [])[0]
         : null);
     if (county && wanted.some((c) => sameCounty(county, c))) {
-      matchedCriteria.push(`It’s in ${strip(county).replace(/^./, (m) => m.toUpperCase())} County, one of your areas`);
+      matchedCriteria.push(`It’s in ${strip(county).replace(/^./, (m) => m.toUpperCase())} County, in your search area`);
     } else if (county) {
       failedCriteria.push('It’s outside the counties you chose');
     } else {
@@ -264,4 +291,22 @@ export function matchProfileToListings(profile, listings, countiesForCity, { inc
 
 function money(amount) {
   return `$${Math.round(amount).toLocaleString('en-US')}`;
+}
+
+/**
+ * "When you move in" on the dashboard: the utility programs a rental-seeker
+ * will be able to use once the account is in their name (matcher.moveInPrograms),
+ * formatted like the other dashboard matches.
+ */
+export function matchMoveIn(profile, programs, lookup, proportional, mainMatches, { today = new Date() } = {}) {
+  const answers = profileToAnswers(profile);
+  const main = mainMatches.map((m) => ({ program: m.program }));
+  const tenant = tenantAnswers(answers);
+  return moveInPrograms(programs || [], answers, lookup, proportional, main, { today }).map((r) => ({
+    program: r.program,
+    match: matchAnswersToProgram(tenant, r.program, lookup, proportional),
+    open: r.openness,
+    benefit: r.benefit,
+    urgent: r.urgent,
+  }));
 }

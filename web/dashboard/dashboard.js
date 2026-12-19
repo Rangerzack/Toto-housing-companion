@@ -7,20 +7,26 @@ import {
   saveOpportunity,
   unsaveOpportunity,
   recordView,
+  loadApplied,
+  markApplied,
+  unmarkApplied,
   profileToAnswers,
   profileSummary,
 } from '../profile.js?v=__BUILD__';
-import { matchProfileToPrograms, matchProfileToListings } from '../profile-match.js?v=__BUILD__';
+import { matchProfileToPrograms, matchProfileToListings, matchMoveIn } from '../profile-match.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
-import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
+import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
+import { documentsSection } from '../documents.js?v=__BUILD__';
+import { copyPanel, appliedLabel } from '../copy-answers.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
   throw new Error('redirecting to sign in');
 }
 
 const message = $('#page-message');
+$('#dash-ask').hidden = !ASSISTANT_ENABLED;
 const resultsHost = $('#results');
 
 renderAccountNav($('#account-nav'), {
@@ -36,6 +42,8 @@ let profile = null;
 let limits = new Map();
 let proportionalStandards = new Set();
 let savedKeys = new Set();
+// program_id -> applied_at for programs the person marked "I applied".
+let appliedMap = new Map();
 // Programs are stored by id alone (they live in this database and can change),
 // so their names are resolved from the catalogue at render time rather than
 // snapshotted at save time.
@@ -75,7 +83,9 @@ async function start() {
     el('p', { class: 'dash-sub', text: 'Working out what fits you…' }),
   );
 
+  appliedMap = await loadApplied();
   await Promise.all([renderMatches(), primeSaved()]);
+  if (ASSISTANT_ENABLED) await renderDocuments().catch(() => {});
   renderFooterActions();
 }
 
@@ -195,6 +205,19 @@ async function renderMatches() {
     }),
   );
 
+  // Looking for a rental: the utility help they can use once they move in.
+  const moveIn = matchMoveIn(profile, catalogue.programs, lookup, proportionalStandards, matches);
+  if (moveIn.length) {
+    resultsHost.append(
+      section({
+        title: 'When you move in',
+        hint: 'Once you find a place and put the gas or electric account in your name, these can help with the bills.',
+        items: moveIn,
+        empty: '',
+      }),
+    );
+  }
+
   // Placeholders appended in order now, filled in below — otherwise these
   // async sections land after the footer buttons.
   resultsHost.append(
@@ -254,8 +277,9 @@ function section({ title, hint, items, empty }) {
 // ---------------------------------------------------------------------------
 
 const BADGE = {
-  strong: { class: 'badge badge--likely', label: '✓ Strong match' },
-  possible: { class: 'badge badge--possible', label: 'Possible match' },
+  // The same words and marks as the results page: one product, one vocabulary.
+  strong: { class: 'badge badge--likely', label: '✓ Likely match' },
+  possible: { class: 'badge badge--possible', label: '◔ Worth checking' },
   none: { class: 'badge', label: 'Not a match' },
 };
 
@@ -280,7 +304,7 @@ function whyList(match, { limit = 3 } = {}) {
   return list;
 }
 
-function programCard({ program, match }) {
+function programCard({ program, match, open, bundledWith, bundles }) {
   const badge = BADGE[match.matchType];
   const key = `program:${program.program_id}`;
 
@@ -293,10 +317,17 @@ function programCard({ program, match }) {
           : null,
       ]),
       el('div', { class: 'result__headside' }, [
+        // No 0-100 score: results never show one, and "93/100" reads as a
+        // grade the program gave, not our estimate.
         el('span', { class: badge.class, text: badge.label }),
-        el('span', { class: 'match-score', text: `${match.score}/100` }),
       ]),
     ]),
+    appliedMap.has(program.program_id)
+      ? el('span', { class: 'tag tag--applied', 'data-applied': program.program_id, text: appliedLabel(appliedMap.get(program.program_id)) })
+      : el('span', { class: 'tag tag--applied', 'data-applied': program.program_id, hidden: true }),
+    open?.label ? el('span', { class: `tag tag--${open.state === 'closed' ? 'closed' : 'soon'}`, text: open.label }) : null,
+    bundledWith ? el('p', { class: 'bundle-note', text: `↳ ${bundledWith.note}` }) : null,
+    bundles?.length ? el('p', { class: 'bundle-note', text: `Applying here also opens: ${bundles.join(', ')}.` }) : null,
     program.benefit_summary || program.max_benefit
       ? el('p', { class: 'result__summary', text: program.benefit_summary || program.max_benefit })
       : null,
@@ -318,7 +349,7 @@ function saveButton(key, ref) {
   const button = el('button', {
     type: 'button',
     class: 'btn btn--ghost btn--sm',
-    text: savedKeys.has(key) ? 'Saved ✓' : '+ Save',
+    text: savedKeys.has(key) ? '♥ Saved' : '♡ Save',
     'aria-pressed': savedKeys.has(key) ? 'true' : 'false',
     onclick: async () => {
       const wasSaved = savedKeys.has(key);
@@ -337,7 +368,7 @@ function saveButton(key, ref) {
     },
   });
   function paint() {
-    button.textContent = savedKeys.has(key) ? 'Saved ✓' : '+ Save';
+    button.textContent = savedKeys.has(key) ? '♥ Saved' : '♡ Save';
     button.setAttribute('aria-pressed', savedKeys.has(key) ? 'true' : 'false');
   }
   return button;
@@ -484,6 +515,21 @@ function listingCard({ listing, match }) {
 // Program detail
 // ---------------------------------------------------------------------------
 
+async function toggleApplied(programId, on) {
+  const result = on ? await markApplied(programId) : await unmarkApplied(programId);
+  if (result) {
+    if (on) appliedMap.set(programId, result);
+    else appliedMap.delete(programId);
+    // Keep the card's tag in step with the dialog.
+    for (const tag of document.querySelectorAll('[data-applied]')) {
+      if (tag.getAttribute('data-applied') !== programId) continue;
+      tag.hidden = !on;
+      tag.textContent = on ? appliedLabel(result) : '';
+    }
+  }
+  return result;
+}
+
 function openProgram(program, match) {
   const dialog = $('#program-dialog');
   const contact = program.contacts || {};
@@ -517,6 +563,22 @@ function openProgram(program, match) {
                 text: 'Program website',
               })
             : null,
+        ])
+      : null,
+    // Applications on the agency's own website: the apply link plus the
+    // profile's answers, each one tap to copy (web/copy-answers.js).
+    program.apply_link
+      ? el('div', { class: 'pdialog__rail pdialog__rail--copy' }, [
+          el('h3', { class: 'pdialog__railtitle', text: 'Apply online' }),
+          copyPanel({
+            linkUrl: program.apply_link,
+            profile,
+            email: currentUser()?.email || null,
+            signedIn: true,
+            profileHref: '../profile/',
+            appliedAt: appliedMap.get(program.program_id) || null,
+            onApplied: (on) => toggleApplied(program.program_id, on),
+          }),
         ])
       : null,
   );
@@ -610,6 +672,12 @@ async function renderViewed() {
   ]);
   if (existing) existing.replaceWith(node);
   else resultsHost.append(node);
+}
+
+// Applications prepared in Ask Toto plus the release (shared with the profile).
+async function renderDocuments() {
+  const section = await documentsSection({ manageHref: '../profile/#release' });
+  if (section) resultsHost.append(section);
 }
 
 function renderFooterActions() {

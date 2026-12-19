@@ -442,6 +442,42 @@ export async function unsaveOpportunity({ kind, id }) {
   return response.ok;
 }
 
+// ---------------------------------------------------------------------------
+// "I applied" (0020_applied_programs.sql): self-reported, own rows only.
+// ---------------------------------------------------------------------------
+
+/** Map of program_id -> applied_at for the signed-in person. Empty on error. */
+export async function loadApplied() {
+  try {
+    const response = await authedFetch('applied_programs?select=program_id,applied_at&order=applied_at.desc&limit=200');
+    if (!response.ok) return new Map();
+    return new Map((await response.json()).map((r) => [r.program_id, r.applied_at]));
+  } catch {
+    return new Map();
+  }
+}
+
+/** Marks a program applied. Returns the applied_at timestamp, or null. */
+export async function markApplied(programId) {
+  const user = currentUser();
+  if (!user?.id) throw new Error('Please sign in again.');
+  const response = await authedFetch('applied_programs?on_conflict=user_id,program_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ user_id: user.id, program_id: programId, applied_at: new Date().toISOString() }),
+  });
+  if (!response.ok) return null;
+  return (await response.json())[0]?.applied_at || null;
+}
+
+export async function unmarkApplied(programId) {
+  const response = await authedFetch(`applied_programs?program_id=eq.${encodeURIComponent(programId)}`, {
+    method: 'DELETE',
+    headers: { Prefer: 'return=minimal' },
+  });
+  return response.ok;
+}
+
 /**
  * Records that something was opened. Best-effort by design: a failure here is
  * never allowed to interrupt someone reading a program's details, so it

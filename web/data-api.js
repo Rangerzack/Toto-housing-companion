@@ -39,7 +39,7 @@ export async function fetchProgramCatalogue() {
   // program_income_rules is fetched separately rather than embedded: it has no
   // foreign key to programs (see 0004_income_limits.sql), and PostgREST can
   // only embed across a declared relationship.
-  const [response, rulesResponse, standardsResponse] = await Promise.all([
+  const [response, rulesResponse, standardsResponse, deliveryResponse] = await Promise.all([
     // is_active filters out records that document something real but are not
     // assistance anyone can apply for — discontinued funds, referral desks,
     // "shutoff protection (NOT a payment program)".
@@ -48,6 +48,11 @@ export async function fetchProgramCatalogue() {
     fetch(`${SUPABASE_URL}/rest/v1/income_standards?select=standard_id,proportional`, {
       headers: PUBLIC_HEADERS,
     }),
+    // Programs whose application is on the agency's own website. A failure
+    // here only hides the copy panel; it never blocks results.
+    fetch(`${SUPABASE_URL}/rest/v1/program_delivery?route=eq.link&select=program_id,link_url`, {
+      headers: PUBLIC_HEADERS,
+    }).catch(() => null),
   ]);
 
   let proportionalStandards = new Set();
@@ -68,6 +73,13 @@ export async function fetchProgramCatalogue() {
     }
   }
 
+  const applyLinks = new Map();
+  if (deliveryResponse?.ok) {
+    for (const d of await deliveryResponse.json()) {
+      if (/^https:\/\//i.test(d.link_url || '')) applyLinks.set(d.program_id, d.link_url);
+    }
+  }
+
   const rows = await response.json();
   const programs = rows.map((row) => ({
     ...row,
@@ -77,9 +89,28 @@ export async function fetchProgramCatalogue() {
     forms: row.forms || [],
     program_counties: row.program_counties || [],
     income_rule: rulesByProgram.get(row.program_id) || null,
+    apply_link: applyLinks.get(row.program_id) || null,
   }));
 
   return { programs, proportionalStandards };
+}
+
+/**
+ * Income-restricted apartments in these counties (affordable_properties).
+ * A failure returns an empty list: this section never blocks results.
+ */
+export async function fetchAffordable(state, counties) {
+  const list = (counties || []).filter(Boolean);
+  if (!state || !list.length) return [];
+  const names = list.map((c) => `"${String(c).replace(/"/g, '')}"`).join(',');
+  const query = `affordable_properties?select=*&state_code=eq.${encodeURIComponent(state)}` +
+    `&county=in.(${encodeURIComponent(names)})`;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, { headers: PUBLIC_HEADERS });
+    return response.ok ? await response.json() : [];
+  } catch {
+    return [];
+  }
 }
 
 /**

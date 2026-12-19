@@ -1,6 +1,7 @@
 # Toto Housing Companion
 
-A housing-assistance screener for Southern Oregon and Central Minnesota (Annum
+A housing-assistance screener for Southern Oregon, Central Minnesota and Orange
+County, California (Annum
 Housing / annumhousing.com). Live at
 https://rangerzack.github.io/Toto-housing-companion/ (staging at `/staging/`).
 GitHub: `Rangerzack/Toto-housing-companion`. Backend: Supabase project
@@ -137,6 +138,18 @@ alone) normalizes and screens listings; the API has no county field, so
 cities are shown, never hidden, per the no-hard-exclusion rule. A broken
 listings feed degrades to an inline note; it never blocks program results.
 
+## Affordable properties (waitlists)
+
+`data/affordable_properties.csv` (built from Range Lab's affordable rental
+databases for OR and MN, Toto counties only) loads into
+`affordable_properties` (migration 0022, public read) via the load-affordable
+workflow. `web/affordable.js` screens them for renters against HUD-MFI at the
+property's income tier (max % in its unit mix, else 80% for HUD/USDA/public
+housing, 60% for tax credit): unknown tier or income = "possible", income
+above 110% of the limit is left out. Results show them in "Affordable
+apartments you could apply to" with the 2-3 year waitlist note, which also
+appears as a step on voucher/Section 8/public housing programs.
+
 ## Accounts (optional)
 
 Signing in is never required: the screener works anonymously and saves nothing
@@ -183,6 +196,18 @@ repo-side cell fixes must be re-applied after every fresh export until the
 user pastes them into the sheet. Directory rows are held inactive via
 INACTIVE_PATTERNS ("not an assistance programme", "organisation profile").
 
+The eligibility tracker (Google Sheet `1arI45RHS8IXVEObMLHELsgKVyHKaIUwX-mZN78HAMzw`,
+tabs Minnesota / Oregon / Orange County, headers on row 2) is merged in with
+`scripts/merge_tracker.py <tab.csv> <matrix.csv|-> <out.csv>`: rows already in
+a matrix keep the matrix's version (it carries the hand fixes), same-programme
+rows under another id are skipped (`SAME_AS`), and unresearched `RANGE-*`
+directory listings are left out unless `--include-leads` (then labelled NOT
+VERIFIED). Orange County (state `CA`, area `CA-ORANGE`, `CA-SMI` from CSD's
+LIHEAP table, migration 0021) loads from `data/Orange_County_Housing_Matrix.csv`;
+its "negative rows" (a search that found nothing) load inactive. Its voucher
+programs fall back to HUD-MFI until the OC housing authorities' own tables are
+loaded.
+
 ## Design canvas
 
 The editable design canvas is a Claude artifact:
@@ -191,8 +216,92 @@ Artboard sources are in `design/canvas/` — edit those, then re-seed and
 republish with the `/design` skill (keep contract 0.1.31 and the 🖌️ favicon;
 republish to the same artifact URL). Keep the canvas in sync with what ships.
 
+## V2: Ask Toto (assistant + intake), branch `v2`
+
+- **One matcher still.** `toto-assistant` screens by importing
+  `web/matcher.js` + `profileToAnswers` (see `toto-assistant/screen.ts`);
+  never add a second rules engine. Programs with no structured rule
+  (`hasUsableRules`) or `NOT VERIFIED` confidence are never "likely" and show
+  as "Other resources that may help".
+- **Provider switch** (`AI_PROVIDER` secret): Claude by default
+  (`claude-haiku-5-5` for testing, `ANTHROPIC_MODEL` overrides);
+  `openrouter` routes the same Anthropic-shaped loop through
+  `toto-assistant/openrouter.ts` (default `openrouter/free`). Free tiers may
+  train on prompts: test households only, never real applicants.
+- **Redaction first** (`toto-assistant/redact.ts`): before storage, logs,
+  tools and the Anthropic request. The model has no tool that approves or
+  sends; approval is a button bound to the preview hash and the account's
+  own email.
+- **Intake tables key on stable ids** (`0017_intake.sql`): load_data.py
+  deletes and reinserts programs and forms, so nothing there may cascade
+  from `programs`. Clients only READ applications/actions/chat; the
+  functions write with the service role after `requireUser`.
+- **Field maps** live in `data/form_field_maps/*.json`, checked against the
+  real PDF by `scripts/audit_forms.py`; SSN/account/DOB/signature fields are
+  never prefilled. A field the PDF reuses across rows (EAP's `Veteran 1`) or
+  that means something else than its name (`Rent home`) is left blank.
+- **E-signatures** (`0018_esign.sql`, `toto-intake/sign.ts`, `web/signature.js`,
+  zack 2026-12-18): each person signs one **"ROI and E-signature release"**
+  (drawn or typed) on their profile or in Toto the first time; then each
+  approved form is signed only by its own click ("Sign with my signature on
+  file"), stamped at `SIGNATURE_SPOTS` with an audit page, and saved beside
+  the unsigned copy. The wording lives in `web/release-text.js`; changing it
+  means bumping `RELEASE_VERSION` (everyone re-signs). Draft wording — needs
+  legal review before real applicants.
+- **Saved form answers** (`0019_form_answers.sql`, zack 2026-12-18: "every doc
+  filled out should be saved to the profile and any info inputted saved for the
+  next one"): a form's non-sensitive blanks that map to an `ANSWER_FIELDS` key
+  (`web/form-answers.js`: address, mailing, landlord, utility companies) are
+  asked on the review screen; `toto-intake/answers` saves them to
+  `profiles.form_answers` and re-prepares the draft. They never count toward
+  completion and the model sees only which keys are saved, not values. The
+  profile shows them (editable) plus "Your documents" (every approved form).
+- **Smarter results** (`web/insights.js`, zack 2026-12-18): `screenAll()` in
+  matcher.js returns results plus `questions` and `nearMisses`. Ranking: open
+  today first (status dates are read against today, since status text goes
+  stale; closed programs sort last with their reopen date, never hidden),
+  emergency help first for someone in crisis, then fit, verdict, tested, form,
+  open checks, benefit size. Bundles (EAP award unlocks Xcel/GAP; EAP
+  crisis/repair and NED vouchers share an application) sit after their
+  partner. `bestQuestions()` ranks follow-ups by how many programs one answer
+  settles; near misses are income-only exclusions within 35% of the limit.
+- **Copy panel** (`web/copy-answers.js`, zack 2026-12-18): programs whose
+  `program_delivery.route` is `link` (application on the agency's own site)
+  get "Apply online" plus the person's answers, each one tap to copy, in the
+  results dialog and the dashboard dialog. Toto never fills or submits another
+  site's form; the panel lists only stored, non-sensitive answers (never
+  disability/crisis flags, SSN, DOB, accounts). `fetchProgramCatalogue()` sets
+  `program.apply_link`. Step 4 "I applied" writes `applied_programs`
+  (`0020_applied_programs.sql`, own-row RLS, no FK to programs so data reloads
+  never erase it); the dashboard card shows an "Applied <date>" tag.
+- **Fewest questions** (zack 2026-12-18): `questionImpact()` in matcher.js
+  re-screens every program as if each unconfirmed circumstance were "yes" and
+  counts what it would settle, boost or touch for this person's area and needs.
+  The screener's circumstances step hides boxes that change nothing (crisis and
+  unhoused always stay, first) and orders the rest by impact; `screenAll()`'s
+  `questions` (Ask Toto's ask_next, the results "sharpen" notice) come from
+  `rankQuestions()`. Simulated over 270 MN/OR households: 7.2 boxes -> 5.0 (MN),
+  3.9 (OR). Orange County CA has no programs loaded yet.
+- **Ranking quality** (2026-12-19): programs only for existing voucher
+  holders (FSS, portability, voucher homeownership; `requiresExistingVoucher()`
+  reads the rule text) are never "likely", say so, and sort after everything
+  else open; advice/education/legal/listing programs (`isGuidanceOnly()`,
+  read from the category) sort after direct help with the same fit.
+- **When you move in** (zack 2026-12-18): someone finding a rental (without
+  utility or staying help) also gets a "When you move in" section of the
+  utility programs their area offers, screened as a new tenant with the account
+  in their name (`moveInPrograms()`/`tenantAnswers()` in matcher.js,
+  `matchMoveIn()` for the dashboard). No extra question; shutoff/crisis-only
+  programs appear there only for someone in a crisis.
+- **housing-search stays anonymous** (zack's decision, 2026-12-18): hardened
+  with publishable-key, state, origin and rate checks, not Verify JWT.
+- Tests: `deno test --allow-env --allow-read tests/ supabase/functions/`,
+  `pytest scripts/tests`, `scripts/test_migrations.sh` (local Postgres).
+
 ## Open items
 
 JHCDC call about its 2025 table (issue #2); paste the 13 MN cell fixes into
 the MASTER sheet; tenure research for 6 OR programs; agency intake-script
-outreach; MN rental programs to come later by design.
+outreach; MN rental programs to come later by design. OR-SMI (FFY2026) expired
+2026-09-30, so Oregon SMI programs show income as "check" until FFY2027
+figures are loaded.

@@ -6,22 +6,26 @@ import {
   HOUSING_API_HEADERS,
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
-import { screenPrograms } from './matcher.js?v=__BUILD__';
+import { screenAll, questionImpact, moveInPrograms } from './matcher.js?v=__BUILD__';
 // Shared with the signed-in dashboard so both read the catalogue identically.
 import {
   fetchProgramCatalogue,
   fetchLimitRows,
+  fetchAffordable,
   lookupLimit,
 } from './data-api.js?v=__BUILD__';
 import {
   fetchListings,
   screenListings,
+  rentalCounties,
   monthlyBudget,
   bedroomsLabel,
 } from './housing.js?v=__BUILD__';
 // Only to decide which header link to show. The wizard neither requires an
 // account nor reads one; answers still live in this tab alone.
-import { isSignedIn } from './auth.js?v=__BUILD__';
+import { isSignedIn, currentUser } from './auth.js?v=__BUILD__';
+import { copyPanel } from './copy-answers.js?v=__BUILD__';
+import { screenAffordable, waitlistLabel, isWaitlistProgram, WAITLIST_NOTE } from './affordable.js?v=__BUILD__';
 // The saved profile is the canonical copy of these answers. When someone is
 // signed in, the wizard reads it instead of asking again.
 import {
@@ -31,6 +35,9 @@ import {
   stepsSatisfiedBy,
   profileToAnswers,
   answersToProfile,
+  loadApplied,
+  markApplied,
+  unmarkApplied,
 } from './profile.js?v=__BUILD__';
 // The landing page. It renders into the intro step and hands answers back
 // through startWizard(), so it never touches the wizard's own state.
@@ -94,6 +101,10 @@ let programs = null; // cached after first fetch
 // questionSteps() then drops so they are not asked a second time.
 let profileRow = null;
 let profileSteps = new Set();
+
+// Programs the signed-in person marked "I applied" (program_id -> applied_at).
+let appliedMap = new Map();
+if (isSignedIn()) loadApplied().then((m) => { appliedMap = m; });
 
 // Opt-in tracing for diagnosing the profile handoff: add ?debug=1. Only field
 // NAMES, counts and booleans are ever logged — never the values, which are
@@ -265,6 +276,8 @@ function showStep(name, { fromHistory = false } = {}) {
     $('#progress-fill').style.width = `${pct}%`;
     $('#progress-bar').setAttribute('aria-valuenow', String(pct));
   }
+
+  if (name === 'circumstances') tailorCircumstances();
 
   const section = $(`.step[data-step="${name}"]`);
   section.focus({ preventScroll: true });
@@ -691,6 +704,39 @@ function syncCircumstanceVisibility() {
   $('#ftb-choice').hidden = !answers.help.includes('buying');
 }
 
+// Fewest questions: on the circumstances step, show only the boxes that would
+// change something for THIS person's area and needs, most useful first
+// (matcher.questionImpact re-screens each one as a yes). The two crisis boxes
+// always stay, first: someone in an emergency must always be able to say so.
+// A box already ticked stays visible so it can be unticked. If programs are
+// not loaded yet everything shows, and the list tightens once they arrive.
+const ALWAYS_ASKED = ['crisis', 'unhoused'];
+let tailorSeq = 0;
+async function tailorCircumstances() {
+  const seq = ++tailorSeq;
+  if (!programs && !fetchError) {
+    try {
+      programs = await fetchPrograms();
+    } catch (error) {
+      fetchError = error;
+    }
+  }
+  if (seq !== tailorSeq || !programs) return;
+  const ranked = questionImpact(programs, answers, limitLookup, proportionalStandards);
+  const host = $('#circumstance-choices');
+  const labelFor = (key) => host.querySelector(`input[value="${key}"]`)?.closest('label');
+  const order = [...ALWAYS_ASKED, ...ranked.map((q) => q.key).filter((k) => !ALWAYS_ASKED.includes(k))];
+  for (const key of order) {
+    const label = labelFor(key);
+    if (!label) continue;
+    const impact = ranked.find((q) => q.key === key);
+    const ticked = Boolean(answers.circumstances[key]);
+    label.hidden = !ALWAYS_ASKED.includes(key) && !ticked && impact && impact.touches === 0;
+    host.append(label);
+  }
+  debug('circumstance questions shown:', order.filter((k) => !labelFor(k)?.hidden));
+}
+
 // Selection is mirrored to a class the moment any choice input changes.
 // The stylesheet's :has(input:checked) rule SHOULD do this alone, but
 // browsers were observed caching the non-matching state for these cards and
@@ -1097,7 +1143,7 @@ const HOUSE_SVG =
 // Photo-forward listing card: an image (or placeholder) on top with the
 // affordability badge overlaid, the rent beside the name, one quiet facts
 // line, and a contact/action footer.
-function renderListingCard({ listing, affordable }) {
+function renderListingCard({ listing, affordable, placed, rentSuspect }) {
   const card = el('li', { class: 'result result--listing' });
   const budget = monthlyBudget(answers.income);
   const cap = answers.maxRent != null ? Number(answers.maxRent) : budget;
@@ -1117,8 +1163,10 @@ function renderListingCard({ listing, affordable }) {
   body.append(
     el('div', { class: 'result__headline' }, [
       el('span', {
-        class: `result__rent${listing.rent == null ? ' result__rent--unknown' : ''}`,
-        html: listing.rent != null ? `${money(listing.rent)}<small>/mo</small>` : 'Rent not listed',
+        class: `result__rent${listing.rent == null || rentSuspect ? ' result__rent--unknown' : ''}`,
+        html: rentSuspect
+          ? 'Rent to confirm'
+          : listing.rent != null ? `${money(listing.rent)}<small>/mo</small>` : 'Rent not listed',
       }),
       listing.availability
         ? el('span', { class: 'result__avail' }, [
@@ -1148,10 +1196,15 @@ function renderListingCard({ listing, affordable }) {
   if (named) body.append(el('p', { class: 'result__name', text: named }));
   const place = [street, listing.city].filter(Boolean).join(', ');
   if (place) body.append(el('p', { class: 'result__admin', text: place }));
+  if (placed === null && listing.city) {
+    body.append(el('p', { class: 'result__budget result__budget--over' }, [
+      el('small', { text: `We couldn't confirm ${listing.city} is in your area — check the location first.` }),
+    ]));
+  }
 
   // Saying HOW FAR under the cap is more use than saying it fits: it is the
   // difference between "this is possible" and "this leaves room for bills".
-  if (affordable === true && listing.rent != null && cap > 0) {
+  if (affordable === true && listing.rent != null && !rentSuspect && cap > 0) {
     const under = Math.round(cap - listing.rent);
     body.append(
       el('p', { class: 'result__budget result__budget--in' }, [
@@ -1458,6 +1511,98 @@ function renderResultCard(match, { lead = false } = {}) {
 // main column, everything actionable in an aside rail.
 const programDialog = document.getElementById('program-dialog');
 
+async function toggleApplied(programId, on) {
+  if (on) {
+    const at = await markApplied(programId);
+    if (at) appliedMap.set(programId, at);
+    return at;
+  }
+  const ok = await unmarkApplied(programId);
+  if (ok) appliedMap.delete(programId);
+  return ok;
+}
+
+function renderAffordableRow({ property, verdict, notes }) {
+  const phone = property.phone && PHONE_RE.test(property.phone) ? property.phone.split(/[;(]/)[0].trim() : null;
+  const link = property.application_url || (/^https:\/\//.test(property.webpage || '') ? property.webpage : null);
+  const where = [property.city, property.total_units ? `${property.total_units} units` : null].filter(Boolean).join(' · ');
+  return el('li', { class: 'crow' }, [
+    el('div', { class: 'crow__main' }, [
+      el('div', { class: 'crow__head' }, [
+        el('h3', { class: 'crow__name', text: property.property_name }),
+        el('span', {
+          class: `tag ${property.waitlist_status === 'open' ? 'tag--applied' : property.waitlist_status === 'closed' ? 'tag--closed' : ''}`.trim(),
+          text: waitlistLabel(property.waitlist_status),
+        }),
+      ]),
+      el('p', { class: 'crow__meta' }, [
+        el('span', { text: where }),
+        el('span', { class: 'crow__check', text: ` · ${verdict === 'likely' ? '✓ Your income fits' : `◔ ${notes[0] || 'Check with the property'}`}` }),
+      ]),
+      property.waitlist_estimate
+        ? el('p', { class: 'crow__meta', text: `Wait: ${property.waitlist_estimate}` })
+        : null,
+    ]),
+    el('div', { class: 'crow__actions' }, [
+      phone ? el('a', { class: 'btn btn--ghost btn--sm', href: `tel:${phone.replace(/[^\d+]/g, '')}`, text: `☎ ${phone}` }) : null,
+      link ? el('a', { class: 'btn btn--ghost btn--sm', href: link, target: '_blank', rel: 'noopener', text: 'Apply →' }) : null,
+    ]),
+  ]);
+}
+
+function buildAffordableSection(affordable) {
+  const list = el('ul', { class: 'crow-list' }, affordable.slice(0, 4).map(renderAffordableRow));
+  const section = el('section', { class: 'rsection', id: 'affordable' }, [
+    el('div', { class: 'rsection__head' }, [
+      el('h3', { class: 'rsection__title', text: 'Affordable apartments you could apply to' }),
+      el('span', { class: 'rsection__count', text: `${affordable.length} propert${affordable.length === 1 ? 'y' : 'ies'}` }),
+    ]),
+    el('p', { class: 'rsection__hint', text: `Income-restricted buildings your income fits. ${WAITLIST_NOTE}` }),
+    list,
+  ]);
+  if (affordable.length > 4) {
+    const btn = el('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--sm results__more',
+      text: `Show all ${affordable.length} properties`,
+      onclick: () => {
+        affordable.slice(4).forEach((m) => list.append(renderAffordableRow(m)));
+        btn.remove();
+      },
+    });
+    section.append(btn);
+  }
+  return section;
+}
+
+function buildMoveInSection(moveIn) {
+  const list = el('ul', { class: 'crow-list' }, moveIn.slice(0, 4).map(renderCompactRow));
+  const section = el('section', { class: 'rsection', id: 'move-in' }, [
+    el('div', { class: 'rsection__head' }, [
+      el('h3', { class: 'rsection__title', text: 'When you move in' }),
+      el('span', { class: 'rsection__count', text: `${moveIn.length} program${moveIn.length === 1 ? '' : 's'}` }),
+    ]),
+    el('p', {
+      class: 'rsection__hint',
+      text: 'Once you find a place and put the gas or electric account in your name, these can help with the bills.',
+    }),
+    list,
+  ]);
+  if (moveIn.length > 4) {
+    const btn = el('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--sm results__more',
+      text: `Show all ${moveIn.length} programs`,
+      onclick: () => {
+        moveIn.slice(4).forEach((m) => list.append(renderCompactRow(m)));
+        btn.remove();
+      },
+    });
+    section.append(btn);
+  }
+  return section;
+}
+
 function openProgramDialog(match) {
   const { program, verdict } = match;
   const eligibility = program.eligibility || {};
@@ -1488,24 +1633,50 @@ function openProgramDialog(match) {
   if (program.required_documents) {
     steps.push([`Bring what they ask for: ${program.required_documents}`, null]);
   }
+  if (isWaitlistProgram(program)) {
+    steps.push([WAITLIST_NOTE, null]);
+  }
   steps.push(['They will confirm whether you qualify and what they can offer.', null]);
 
+  // An application on the agency's own website gets the copy panel: the
+  // apply link plus the person's answers, each one tap to copy.
   const rail = el('div', { class: 'pdialog__rail' }, [
     el('h4', { class: 'pdialog__railtitle', text: 'What to do next' }),
-    el(
-      'ol',
-      { class: 'steps' },
-      steps.map(([text, node]) =>
-        el('li', { class: 'steps__item' }, [
-          el('span', { class: 'steps__body' }, [el('span', { text }), node]),
-        ]),
-      ),
-    ),
-    program.application_status || contacts.intake_hours
+    program.apply_link
+      ? copyPanel({
+          linkUrl: program.apply_link,
+          profile: profileRow || answersToProfile(answers),
+          email: currentUser()?.email || null,
+          signedIn: Boolean(profileRow),
+          hasAccount: isSignedIn(),
+          profileHref: 'profile/',
+          signInHref: 'login/',
+          appliedAt: appliedMap.get(program.program_id) || null,
+          onApplied: isSignedIn() ? (on) => toggleApplied(program.program_id, on) : null,
+        })
+      : el(
+          'ol',
+          { class: 'steps' },
+          steps.map(([text, node]) =>
+            el('li', { class: 'steps__item' }, [
+              el('span', { class: 'steps__body' }, [el('span', { text }), node]),
+            ]),
+          ),
+        ),
+    match.openness?.note
       ? el('p', { class: 'pdialog__open' }, [
-          el('span', { class: 'dot dot--open', 'aria-hidden': 'true' }),
-          [program.application_status, contacts.intake_hours].filter(Boolean).join(' · '),
+          el('span', { class: `dot dot--${match.openness.state === 'closed' ? 'closed' : 'open'}`, 'aria-hidden': 'true' }),
+          [match.openness.note, contacts.intake_hours].filter(Boolean).join(' · '),
         ])
+      : program.application_status || contacts.intake_hours
+        ? el('p', { class: 'pdialog__open' }, [
+            el('span', { class: 'dot dot--open', 'aria-hidden': 'true' }),
+            [program.application_status, contacts.intake_hours].filter(Boolean).join(' · '),
+          ])
+        : null,
+    match.bundledWith ? el('p', { class: 'pdialog__text', text: match.bundledWith.note }) : null,
+    match.bundles?.length
+      ? el('p', { class: 'pdialog__text', text: `Applying here also opens: ${match.bundles.map((b) => b.program_name).join(', ')}.` })
       : null,
   ]);
 
@@ -1743,6 +1914,24 @@ function crisisTag(match) {
     : null;
 }
 
+// Whether it is taking applications today (insights.openness): closed ones
+// sort last and say when they reopen; deadlines and season ends are flagged.
+function openTag(match) {
+  const o = match.openness;
+  if (!o?.label) return null;
+  return el('span', { class: `tag tag--${o.state === 'closed' ? 'closed' : 'soon'}`, text: o.label });
+}
+
+// One application, several programs: say so on both ends of the bundle.
+function bundleNote(match) {
+  if (match.bundledWith) return el('p', { class: 'bundle-note', text: `↳ ${match.bundledWith.note}` });
+  if (match.bundles?.length) {
+    return el('p', { class: 'bundle-note', text:
+      `One step, more help: applying here also opens ${match.bundles.map((b) => b.program_name).join(', ')}.` });
+  }
+  return null;
+}
+
 /** Category · county, the one line that says what a program is and where. */
 function programWhere(program) {
   const counties = (program.program_counties || [])
@@ -1882,8 +2071,9 @@ function renderBestCard(match) {
   const eligibility = program.eligibility || {};
 
   return el('li', { class: 'best' }, [
-    el('div', { class: 'best__flags' }, [matchBadge(match), crisisTag(match)]),
+    el('div', { class: 'best__flags' }, [matchBadge(match), crisisTag(match), openTag(match)]),
     el('p', { class: 'best__reason', text: matchReason(match) }),
+    bundleNote(match),
     el('h3', { class: 'best__name', text: program.program_name }),
     el('p', { class: 'best__where', text: programWhere(program) }),
     eligibility.summary
@@ -1958,7 +2148,9 @@ function renderCompactRow(match) {
         // Carried on rows as well as cards: a programme built for a crisis is
         // worth spotting wherever it appears in the list.
         crisisTag(match),
+        openTag(match),
       ]),
+      bundleNote(match),
       el('p', { class: 'crow__meta' }, [
         programWhere(program),
         el('span', { class: 'crow__check' }, [
@@ -1992,6 +2184,44 @@ function shortCheck(match) {
   if (/housing situation|tenure/i.test(first)) return 'Housing situation needs confirming';
   if (/service area|county/i.test(first)) return 'Service area needs confirming';
   return 'One detail needs confirming';
+}
+
+// Which question to ask next: the one answer that would confirm the most
+// "worth checking" programs (insights.bestQuestions). Only questions the
+// screener itself asks are offered, with a button back to that step.
+const QUESTION_STEP = {
+  income: 'income', crisis: 'circumstances', disability: 'circumstances', veteran: 'circumstances',
+  senior: 'circumstances', children: 'circumstances', firstTimeBuyer: 'circumstances', utilityAccount: 'circumstances',
+};
+
+function buildSharpenNotice(questions) {
+  const q = (questions || []).find((x) => x.settles > 0 && QUESTION_STEP[x.key]);
+  if (!q) return null;
+  return el('section', { class: 'sharpen', 'aria-label': 'Sharpen your results' }, [
+    el('p', { class: 'sharpen__lead', text:
+      `One more answer could confirm ${q.settles} program${q.settles === 1 ? '' : 's'}:` }),
+    el('p', { class: 'sharpen__q', text: q.question }),
+    el('button', { type: 'button', class: 'btn btn--ghost btn--sm', text: 'Answer it',
+      onclick: () => showStep(QUESTION_STEP[q.key]) }),
+  ]);
+}
+
+// Programs ruled out only by income, and only just: say how far over and
+// what would change it, instead of letting them silently disappear.
+function buildNearMisses(nearMisses) {
+  if (!nearMisses?.length) return null;
+  return el('section', { class: 'rsection rsection--missed' }, [
+    el('details', {}, [
+      el('summary', { class: 'rsection__title', text: `Just missed (${nearMisses.length})` }),
+      el('p', { class: 'rsection__hint', text: 'Your income estimate is a little over these programs’ limits. It may still be worth a call.' }),
+      el('ul', { class: 'crow-list' }, nearMisses.map((m) => el('li', { class: 'crow' }, [
+        el('div', { class: 'crow__main' }, [
+          el('h3', { class: 'crow__name', text: m.program.program_name }),
+          el('ul', { class: 'missed__ways' }, m.ways.map((w) => el('li', { text: w }))),
+        ]),
+      ]))),
+    ]),
+  ]);
 }
 
 async function renderResults() {
@@ -2058,7 +2288,8 @@ async function renderResults() {
     return;
   }
 
-  const matches = screenPrograms(programs, answers, limitLookup, proportionalStandards);
+  const screening = screenAll(programs, answers, limitLookup, proportionalStandards);
+  const matches = screening.results;
   const strong = matches.filter((m) => m.verdict === 'likely');
   const worthChecking = matches.filter((m) => m.verdict !== 'likely');
 
@@ -2134,9 +2365,12 @@ async function renderResults() {
     if (seq !== renderSeq) return;
     places = listingsError ? 0 : screenListings(listings || [], answers, countiesForCity).length;
     if (places) {
-      // The headline counts what is actually on the page: "2 programs" above
-      // sixty rentals undersells it for someone looking for a place.
-      headline.textContent = `We found ${places} housing option${places === 1 ? '' : 's'}`;
+      // The headline counts what is actually on the page, both kinds named:
+      // "81 housing options" read as 81 programs when 81 were rentals.
+      const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+      headline.textContent = matches.length
+        ? `We found ${plural(matches.length, 'program', 'programs')} and ${plural(places, 'rental', 'rentals')} that may fit`
+        : `We found ${plural(places, 'rental', 'rentals')} that may fit`;
       const cta = header.querySelector('.results__cta');
       const browse = el('button', {
         type: 'button',
@@ -2202,7 +2436,7 @@ async function renderResults() {
         ]),
         el('p', {
           class: 'rsection__hint',
-          text: 'Each of these needs a detail or two confirmed before we can say how well it fits.',
+          text: 'Worth a look after your best next steps. Open any one to see what it needs from you.',
         }),
         list,
       ]);
@@ -2221,6 +2455,28 @@ async function renderResults() {
       host.append(section);
     }
   }
+
+  // Someone finding a rental will have a utility bill once they move in:
+  // the utility programs their area offers get their own section, without
+  // asking them another question.
+  const moveIn = moveInPrograms(programs, answers, limitLookup, proportionalStandards, matches);
+  if (moveIn.length) host.append(buildMoveInSection(moveIn));
+
+  // Income-restricted apartments, for anyone looking for (or keeping) a
+  // rental. Only those the person would income-qualify for are listed.
+  const needs = Array.isArray(answers.help) ? answers.help : [];
+  if (needs.includes('rental') || (needs.includes('staying') && answers.situation === 'renting')) {
+    const area = rentalCounties(answers.state, answers.counties || []);
+    const properties = await fetchAffordable(answers.state, area);
+    if (seq !== renderSeq) return;
+    const affordable = screenAffordable(properties, answers, limitLookup, area);
+    if (affordable.length) host.append(buildAffordableSection(affordable));
+  }
+
+  const sharpen = buildSharpenNotice(screening.questions);
+  if (sharpen) host.append(sharpen);
+  const missed = buildNearMisses(screening.nearMisses);
+  if (missed) host.append(missed);
 
   host.append(
     el('div', { class: 'step__actions' }, [

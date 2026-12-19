@@ -1,6 +1,7 @@
 name: Deploy Supabase edge functions
 
-# Deploys the housing-search function, which proxies the private housing data
+# Deploys housing-search, toto-intake and toto-assistant. housing-search
+# proxies the private housing data
 # API so its key never ships to the browser (web/config.js points the
 # frontend here instead of at the API).
 #
@@ -40,4 +41,27 @@ jobs:
       - name: Deploy housing-search
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: supabase functions deploy housing-search --project-ref vhhcicawkhokncnhzboe --no-verify-jwt
+        run: supabase functions deploy housing-search --project-ref vhhcicawkhokncnhzboe --no-verify-jwt --yes
+
+      # The signed-in functions keep JWT verification ON: callers send the
+      # person's session token, and each function also checks it itself.
+      # Secrets (set in the dashboard, never here): ANTHROPIC_API_KEY,
+      # optional ANTHROPIC_MODEL / ANTHROPIC_EFFORT, or AI_PROVIDER=openrouter
+      # with OPENROUTER_API_KEY (+ optional OPENROUTER_MODEL), RESEND_API_KEY,
+      # EMAIL_FROM. SUPABASE_URL, SUPABASE_ANON_KEY and
+      # SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+      - name: Deploy toto-intake
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy toto-intake --project-ref vhhcicawkhokncnhzboe --yes
+
+      # toto-assistant imports web/*.js, whose imports carry the ?v=__BUILD__
+      # cache-buster that deploy-pages rewrites. The function bundler reads it
+      # as part of the file name, so strip it in this runner's checkout only.
+      - name: Strip cache-buster from shared web modules
+        run: sed -i 's/?v=__BUILD__//g' web/*.js
+
+      - name: Deploy toto-assistant
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: supabase functions deploy toto-assistant --project-ref vhhcicawkhokncnhzboe --yes

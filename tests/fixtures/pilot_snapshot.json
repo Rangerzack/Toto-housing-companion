@@ -1,0 +1,19 @@
+{
+  "note": "St. Cloud energy pilot programs and MN-SMI 50% limits as stored in Toto on 2026-12-18 (v_current_income_limits, effective 2026-10-01). Lets the pilot check run offline; pass no --snapshot to check against the live catalogue.",
+  "programs": [
+    {"program_id": "EAP-PH-01", "program_name": "Energy Assistance Program (EAP) - Primary Heat Grant", "category": "Utility bill payment - heating",
+     "program_counties": [{"county": "Stearns", "state_code": "MN"}, {"county": "Benton", "state_code": "MN"}, {"county": "Sherburne", "state_code": "MN"}, {"county": "Morrison", "state_code": "MN"}],
+     "eligibility": {"eligible_tenure": "Renter or Homeowner", "utility_required": "Yes - or heat included in rent (renters with heat-in-rent may still apply)", "crisis_required": "No", "age_rule": "None", "veteran_rule": "None", "disability_rule": "None", "children_rule": "None"},
+     "income_rule": {"standard_id": "MN-SMI", "tier_max_pct": 50}, "verification": {"confidence": "High"}, "forms": [{"has_real_form": true}]},
+    {"program_id": "EAP-CRISIS-02", "program_name": "Energy Crisis Assistance (EAP Crisis Component)", "category": "Utility crisis fund",
+     "program_counties": [{"county": "Stearns", "state_code": "MN"}, {"county": "Benton", "state_code": "MN"}, {"county": "Sherburne", "state_code": "MN"}, {"county": "Morrison", "state_code": "MN"}],
+     "eligibility": {"eligible_tenure": "Renter or Homeowner", "utility_required": "Yes", "crisis_required": "YES - disconnect notice, no heat, or fuel non-delivery required", "age_rule": "None", "veteran_rule": "None", "disability_rule": "None", "children_rule": "None"},
+     "income_rule": {"standard_id": "MN-SMI", "tier_max_pct": 50}, "verification": {"confidence": "High"}, "forms": [{"has_real_form": true}]},
+    {"program_id": "EAP-ERR-03", "program_name": "Energy Related Repair (ERR) - Furnace Repair/Replacement", "category": "Utility crisis fund - heating system",
+     "program_counties": [{"county": "Stearns", "state_code": "MN"}, {"county": "Benton", "state_code": "MN"}, {"county": "Sherburne", "state_code": "MN"}, {"county": "Morrison", "state_code": "MN"}],
+     "eligibility": {"eligible_tenure": "HOMEOWNER ONLY - owner-occupied dwellings", "utility_required": "Yes", "crisis_required": "Yes - malfunctioning, unsafe, or non-functioning heating system", "age_rule": "None", "veteran_rule": "None", "disability_rule": "None", "children_rule": "None"},
+     "income_rule": {"standard_id": "MN-SMI", "tier_max_pct": 50}, "verification": {"confidence": "High"}, "forms": [{"has_real_form": true}]}
+  ],
+  "proportional": ["MN-SMI"],
+  "limits": {"MN-SMI|50|1": 38464, "MN-SMI|50|2": 50299, "MN-SMI|50|3": 62134, "MN-SMI|50|4": 73969, "MN-SMI|50|5": 85804, "MN-SMI|50|6": 97639, "MN-SMI|50|7": 99858, "MN-SMI|50|8": 102077, "MN-SMI|50|9": 104296, "MN-SMI|50|10": 106515, "MN-SMI|50|11": 108734, "MN-SMI|50|12": 110954}
+}

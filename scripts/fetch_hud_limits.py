@@ -59,6 +59,8 @@ COUNTY_FIPS_TO_AREA = {
     '27145': 'MN-STEARNS',
     '27153': 'MN-TODD',
     '27171': 'MN-WRIGHT',
+    # California — Orange County (the Anaheim-Santa Ana-Irvine HUD area).
+    '06059': 'CA-ORANGE',
 }
 
 STANDARD_BY_DATASET = {'il': 'HUD-MFI', 'mtsp': 'HUD-MTSP'}

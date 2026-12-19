@@ -1,3 +1,4 @@
+import { openness, benefitValue, isUrgentHelp, bundles, bestQuestions, QUESTIONS } from './insights.js?v=__BUILD__';
 // ---------------------------------------------------------------------------
 // Matching engine
 // ---------------------------------------------------------------------------
@@ -169,7 +170,11 @@ function matchesTenure(eligibleTenure, situations) {
 
   const isRenter = /renter/.test(raw);
   const isOwner = /homeowner/.test(withoutProspective);
-  const isBuyer = /prospective homeowner|first-time/.test(raw);
+  // The eligibility tracker words buyers several ways ("Homebuyer",
+  // "Prospective homebuyers", "Renter becoming owner", "Must not currently own
+  // a home"); reading only "prospective homeowner" excluded every one of them.
+  const isBuyer =
+    /prospective home(?:owner|buyer)|first-time|homebuyer|becoming (?:an? )?(?:home)?owner|moving to (?:home)?ownership|not currently own/.test(raw);
   const isUnhoused = /homeless|unstably housed|transitional|unhoused/.test(raw);
 
   // A program matching ANY of the person's situations stays in.
@@ -200,6 +205,59 @@ function matchesTenure(eligibleTenure, situations) {
   return best;
 }
 
+// Whether a program has eligibility rules the matcher can actually test.
+//
+// A program reaches "likely" only by passing real tests. A row whose
+// structured columns are all empty — eligibility researched only as a prose
+// summary, or not at all — has nothing to test, so "nothing rules this out"
+// would be a hollow verdict. Such programs still show (they are resources
+// worth a call, and missing information never excludes) but say plainly that
+// their eligibility details are not on file. "None" counts as a rule: it is a
+// researched answer that there is no requirement.
+const STRUCTURED_RULE_FIELDS = [
+  'ami_min', 'ami_max', 'eligible_tenure', 'veteran_rule', 'age_rule',
+  'disability_rule', 'children_rule', 'crisis_required', 'first_time_buyer',
+  'utility_required',
+];
+
+export function hasUsableRules(program) {
+  if (program.income_rule) return true;
+  const eligibility = program.eligibility || {};
+  return STRUCTURED_RULE_FIELDS.some((field) => {
+    const value = eligibility[field];
+    return value != null && String(value).trim() !== '';
+  });
+}
+
+// Range leads and other rows nobody has checked against a primary source are
+// loaded with verification.confidence 'NOT VERIFIED…'. Their rules, if any,
+// are unchecked, so they never count as tested.
+export function isVerified(program) {
+  return !/^\s*not verified/i.test(program.verification?.confidence || '');
+}
+
+// Programs only open to people already in another program (Family
+// Self-Sufficiency, voucher portability, voucher homeownership): a person
+// without a voucher can't use them, so they stay visible but say so and sort
+// after everything they could apply for today. Read from the rule text, since
+// every market words it differently.
+const VOUCHER_PREREQ = /must already (?:be|hold|have)|already hold|current (?:hcv|voucher|section 8)|existing voucher|current voucher holders/i;
+export function requiresExistingVoucher(program) {
+  const e = program.eligibility || {};
+  return VOUCHER_PREREQ.test([e.income_standard, e.eligible_tenure, e.summary].filter(Boolean).join(' '));
+}
+export const VOUCHER_PREREQ_NOTE = 'Only for people who already have a housing voucher (Section 8) or live in public housing — skip it if you don\'t.';
+
+// Advice, education, legal help and listings rather than money, a subsidy or
+// a unit. Worth knowing about, but direct help ranks ahead of them.
+const GUIDANCE_CATEGORY = /counsel|education|fair housing|legal (?:aid|services)|locator|not a subsidy|\(not a|budget billing|installment|payment arrangement/i;
+export function isGuidanceOnly(program) {
+  return GUIDANCE_CATEGORY.test(program.category || '');
+}
+
+export const NO_RULES_NOTE = 'Eligibility details not on file — contact them to check.';
+export const UNVERIFIED_NOTE = 'Not yet verified — confirm the details with them.';
+
 // Circumstances the person can tell us about, paired with the prose column
 // that would gate on them.
 const CIRCUMSTANCE_RULES = [
@@ -223,6 +281,12 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   // someone why it is there rather than only what is missing. The screener
   // ignores this field; the profile dashboard shows it.
   const matched = [];
+  // Which answer would settle each check (an insights.js QUESTIONS key), or
+  // null when no answer can (unpublished limits, unverified records). Kept in
+  // step with `checks`, so bestQuestions() can tell which questions settle
+  // the most programs.
+  const open = [];
+  const note = (text, key = null) => { checks.push(text); open.push(key); };
   const eligibility = program.eligibility || {};
 
   // --- County (hard) ---------------------------------------------------
@@ -252,7 +316,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     return { verdict: 'excluded', checks, matched, reason: `Does not serve ${areaLabel}` };
   }
   if (!servesCounty && countyUnspecified) {
-    checks.push(`Service area isn't clearly documented — confirm they cover ${areaLabel}.`);
+    note(`Service area isn't clearly documented — confirm they cover ${areaLabel}.`);
   } else if (wantedCounties.length) {
     matched.push(
       inState.includes('Statewide')
@@ -308,8 +372,18 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   if (tenure === 'no-match') {
     return { verdict: 'excluded', checks, matched, reason: 'Serves a different housing situation' };
   }
+  // A utility-only visit implies no situation, so tenure normally filters
+  // nothing. But when the person HAS told us whether they rent or own (a saved
+  // profile always carries it), a program documented for the other tenure is
+  // a real conflict, not missing information: a renter should not be offered
+  // a homeowners-only furnace repair. Only a documented conflict excludes;
+  // undocumented tenure still keeps the program, with no extra caveat.
+  if (!situations.length && answers.situation &&
+      matchesTenure(eligibility.eligible_tenure, [answers.situation]) === 'no-match') {
+    return { verdict: 'excluded', checks, matched, reason: 'Serves a different housing situation' };
+  }
   if (tenure === 'unknown') {
-    checks.push('Confirm the program serves your housing situation.');
+    note('Confirm the program serves your housing situation.');
   } else if (tenure === 'match' && situations.length) {
     matched.push('Serves people in your housing situation');
   }
@@ -335,25 +409,33 @@ export function evaluateProgram(program, answers, lookup, proportional) {
 
   if (amiMax && answers.income != null) {
     if (!limit) {
-      checks.push(`Has an income limit (${amiMax}% of median) that isn't published for your area yet — ask the program directly.`);
+      note(`Has an income limit (${amiMax}% of median) that isn't published for your area yet — ask the program directly.`);
     } else if (limit.approximate) {
       // Never exclude on a scaled figure; it isn't a published limit.
       if (answers.income > limit.amount) {
-        checks.push(`Your income may be above this program's ${amiMax}% limit — the exact figure isn't published for your area, so it's worth asking.`);
+        note(`Your income may be above this program's ${amiMax}% limit — the exact figure isn't published for your area, so it's worth asking.`);
       }
     } else if (answers.income > limit.amount * OVER_LIMIT_MARGIN) {
+      // Kept for "near misses": how far over, and whether one more person in
+      // the household would bring them under (limits rise with size).
+      const bigger = resolveLimit(lookup, standardId, amiMax, answers.householdSize + 1, proportional);
       return {
         verdict: 'excluded',
         checks,
         matched,
         reason: `Household income is above the program limit of ${money(limit.amount)} for a household of ${answers.householdSize}`,
+        income: {
+          limit: limit.amount,
+          over: answers.income - limit.amount,
+          biggerHouseholdLimit: bigger && !bigger.approximate ? bigger.amount : null,
+        },
       };
     } else if (answers.income > limit.amount) {
       // The annual figure typed here is an estimate, and programs measure
       // income their own way — different windows, different members counted.
       // Being modestly over on that basis is not a decision, so it is a
       // prompt, not a cut.
-      checks.push(`Your income is a little above the published limit of ${money(limit.amount)}, but programs measure income their own way — some count only your most recent month — so it's still worth applying.`);
+      note(`Your income is a little above the published limit of ${money(limit.amount)}, but programs measure income their own way — some count only your most recent month — so it's still worth applying.`);
     } else {
       matched.push(
         `Your income is within the published limit of ${money(limit.amount)} for a household of ${answers.householdSize}`,
@@ -371,15 +453,16 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   if (amiMin && answers.income != null) {
     const floor = resolveLimit(lookup, standardId, amiMin, answers.householdSize, proportional);
     if (floor && answers.income < floor.amount) {
-      checks.push(`This program also has a minimum income of about ${money(floor.amount)} — confirm you qualify.`);
+      note(`This program also has a minimum income of about ${money(floor.amount)} — confirm you qualify.`);
     }
   }
 
   if (amiMax && answers.income == null) {
-    checks.push(
+    note(
       limit && !limit.approximate
         ? `Income must be under about ${money(limit.amount)} for a household of ${answers.householdSize}.`
         : `Has an income limit (${amiMax}% of median) — check where your household falls.`,
+      'income',
     );
   }
 
@@ -402,6 +485,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   // matching ANY one path satisfies the whole group, and only when none
   // matches does the program get a single combined note.
   const qualifyingUnmet = [];
+  const qualifyingKeys = [];
   let qualifyingMet = false;
 
   for (const { key, field, label } of CIRCUMSTANCE_RULES) {
@@ -419,7 +503,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
 
     if (state === 'qualifying') {
       if (personHasIt) qualifyingMet = true;
-      else qualifyingUnmet.push(label);
+      else { qualifyingUnmet.push(label); qualifyingKeys.push(key); }
       continue;
     }
 
@@ -440,26 +524,41 @@ export function evaluateProgram(program, answers, lookup, proportional) {
     // someone who skipped the checkboxes with a single result.
     if (!personHasIt) {
       if (state === 'required') {
-        checks.push(`Only for households with ${label} — confirm this applies to you.`);
+        note(`Only for households with ${label} — confirm this applies to you.`, key);
       } else if (state === 'unknown') {
-        checks.push(`May have requirements around ${label}.`);
+        note(`May have requirements around ${label}.`, key);
       }
     }
   }
 
   if (!qualifyingMet && qualifyingUnmet.length) {
-    checks.push(
+    note(
       qualifyingUnmet.length === 1
         ? `Qualifies through ${qualifyingUnmet[0]} — confirm this applies to your household.`
         : `Qualifies through any one of: ${qualifyingUnmet.join('; ')} — matching a single one is enough.`,
+      // Any one route settles it; the first is the one asked about.
+      qualifyingKeys[0],
     );
   }
+
+  // Untested programs are never "likely": the notes go first so they lead the
+  // card, and rulesOnFile/verified let callers group them as other resources.
+  const rulesOnFile = hasUsableRules(program);
+  const verified = isVerified(program);
+  if (!verified) { checks.unshift(UNVERIFIED_NOTE); open.unshift(null); }
+  if (!rulesOnFile) { checks.unshift(NO_RULES_NOTE); open.unshift(null); }
+  const forVoucherHolders = requiresExistingVoucher(program);
+  if (forVoucherHolders) { checks.unshift(VOUCHER_PREREQ_NOTE); open.unshift(null); }
 
   return {
     verdict: checks.length ? 'possible' : 'likely',
     checks,
+    open,
     matched,
     fit,
+    rulesOnFile,
+    verified,
+    forVoucherHolders,
     reason: null,
   };
 }
@@ -477,26 +576,92 @@ function confidenceRank(program) {
 /**
  * Evaluates every program and returns the matches, best first.
  * `lookup(standardId, tierPct, householdSize)` resolves published dollar limits.
+ * Same as screenAll(...).results.
  */
-export function screenPrograms(programs, answers, lookup, proportional) {
+export function screenPrograms(programs, answers, lookup, proportional, options) {
+  return screenAll(programs, answers, lookup, proportional, options).results;
+}
+
+// How far over an income limit still counts as a near miss worth showing.
+const NEAR_MISS_RATIO = 1.35;
+
+/**
+ * Everything a results page needs from one screening:
+ *   results     — matches, best first. Each carries `openness`, `benefit`,
+ *                 `urgent`, and when it comes with another result
+ *                 `bundledWith` ({parentId, how, note}) — such results sit
+ *                 right after their partner, whose `bundles` lists them.
+ *   nearMisses  — programs ruled out only by income, by a modest amount,
+ *                 with what would change that (smallest gap first).
+ *   questions   — the few questions that would settle the most "possible"
+ *                 results (insights.bestQuestions).
+ * `options.today` fixes the date for openness (tests).
+ */
+export function screenAll(programs, answers, lookup, proportional, { today = new Date() } = {}) {
   const results = [];
+  const nearMisses = [];
   for (const program of programs) {
     const result = evaluateProgram(program, answers, lookup, proportional);
     if (result.verdict !== 'excluded') {
-      results.push({ program, ...result });
+      results.push({
+        program,
+        ...result,
+        openness: openness(program, today),
+        benefit: benefitValue(program),
+        urgent: isUrgentHelp(program),
+        guidance: isGuidanceOnly(program),
+      });
+    } else if (result.income && answers.income <= result.income.limit * NEAR_MISS_RATIO) {
+      const { limit, over, biggerHouseholdLimit } = result.income;
+      const ways = [
+        `Your income is about ${money(over)} a year over this program's limit of ${money(limit)}.`,
+        biggerHouseholdLimit && answers.income <= biggerHouseholdLimit
+          ? `If someone else lives with you (a household of ${answers.householdSize + 1}), the limit rises to ${money(biggerHouseholdLimit)} and you would be under it.`
+          : null,
+        'Programs measure income their own way, and some count only your most recent month. If your income has dropped lately, ask them.',
+      ].filter(Boolean);
+      nearMisses.push({ program, reason: result.reason, ratio: answers.income / limit, ways });
     }
   }
 
+  // People facing a shutoff or eviction (or without a home) need what can
+  // help now; their emergency programs lead.
+  const inCrisis = Boolean(answers.circumstances?.crisis || answers.circumstances?.unhoused);
+  const OPEN_ORDER = { open: 0, unknown: 1, closed: 2 };
   const verdictOrder = { likely: 0, possible: 1 };
   results.sort((a, b) => {
+    // A program that can't take an application today can't help today: it
+    // goes after every open one, with the date it reopens on its card.
+    const byOpen = OPEN_ORDER[a.openness.state] - OPEN_ORDER[b.openness.state];
+    if (byOpen) return byOpen;
+
+    if (inCrisis) {
+      const byUrgent = Number(b.urgent) - Number(a.urgent);
+      if (byUrgent) return byUrgent;
+    }
+
     // Programs built for who this household is come first — a veteran sees
     // veteran services at the top, even ahead of generic programs with
     // fewer open questions. The card's tag says why it ranked there.
+    // Programs only for existing voucher holders can't help most people
+    // who are asking; they go last among the open ones.
+    const byPrereq = Number(Boolean(a.forVoucherHolders)) - Number(Boolean(b.forVoucherHolders));
+    if (byPrereq) return byPrereq;
+
     const byFit = (b.fit?.length || 0) - (a.fit?.length || 0);
     if (byFit) return byFit;
 
+    // Money, a subsidy or a home before advice and listings.
+    const byDirect = Number(Boolean(a.guidance)) - Number(Boolean(b.guidance));
+    if (byDirect) return byDirect;
+
     const byVerdict = verdictOrder[a.verdict] - verdictOrder[b.verdict];
     if (byVerdict) return byVerdict;
+
+    // Programs with tested rules before ones we know little about.
+    const untested = (m) => (m.rulesOnFile && m.verified ? 0 : 1);
+    const byTested = untested(a) - untested(b);
+    if (byTested) return byTested;
 
     // A program you can actually get a form for beats one you can't.
     const aForm = a.program.forms?.some((f) => f.has_real_form) ? 0 : 1;
@@ -506,8 +671,144 @@ export function screenPrograms(programs, answers, lookup, proportional) {
     const byChecks = a.checks.length - b.checks.length;
     if (byChecks) return byChecks;
 
+    // Bigger help first among equals; no dollar figure on file sorts after
+    // any figure, since it can't be compared.
+    const byBenefit = (b.benefit ?? -1) - (a.benefit ?? -1);
+    if (byBenefit) return byBenefit;
+
     return confidenceRank(a.program) - confidenceRank(b.program);
   });
 
-  return results;
+  // Bundles: a program that comes with another one in these results moves
+  // to sit right after it, so one application reads as one step.
+  const links = bundles(results.map((r) => r.program));
+  const byId = new Map(results.map((r) => [r.program.program_id, r]));
+  for (const [childId, link] of links) {
+    const child = byId.get(childId);
+    const parent = byId.get(link.parentId);
+    if (!child || !parent) continue;
+    child.bundledWith = link;
+    (parent.bundles ||= []).push({ program_id: childId, program_name: child.program.program_name, how: link.how });
+  }
+  const ordered = [];
+  for (const r of results) {
+    if (r.bundledWith) continue;
+    ordered.push(r);
+    for (const c of r.bundles || []) ordered.push(byId.get(c.program_id));
+  }
+
+  nearMisses.sort((a, b) => a.ratio - b.ratio);
+  return {
+    results: ordered,
+    nearMisses: nearMisses.slice(0, 5),
+    questions: rankQuestions(programs, answers, lookup, proportional, ordered),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Fewest questions: what each yes/no question would actually change
+// ---------------------------------------------------------------------------
+
+/** The circumstance questions, in the screener's order. */
+export const CIRCUMSTANCE_KEYS = CIRCUMSTANCE_RULES.map((r) => r.key);
+
+/**
+ * For each circumstance not yet confirmed, re-screens every program as if the
+ * answer were yes and counts what that answer would change for THIS person in
+ * THIS market: programs it would SETTLE (possible -> likely), programs it
+ * would BOOST (a program built for that group, which then ranks higher), and
+ * every program it TOUCHES at all. A question with no effect anywhere in the
+ * person's area and needs is not worth their time: touches is 0.
+ *
+ * Counterfactual rather than counted from the notes, so qualifying any-of
+ * groups, implied answers (a utility visit implies the account) and the
+ * unhoused-implies-crisis rule are all honoured exactly as the matcher reads
+ * them. Unconfirmed stays "unknown", never "no", per the house rule.
+ *
+ * @returns {{key: string, settles: number, boosts: number, touches: number, score: number}[]}
+ *   best first; keys already confirmed are left out.
+ */
+export function questionImpact(programs, answers, lookup, proportional, { keys = CIRCUMSTANCE_KEYS } = {}) {
+  const base = new Map();
+  for (const program of programs) {
+    base.set(program.program_id, evaluateProgram(program, answers, lookup, proportional));
+  }
+  const out = [];
+  for (const key of keys) {
+    if (answers.circumstances?.[key]) continue;
+    const yes = { ...answers, circumstances: { ...(answers.circumstances || {}), [key]: true } };
+    let settles = 0;
+    let boosts = 0;
+    let touches = 0;
+    for (const program of programs) {
+      const before = base.get(program.program_id);
+      if (before.verdict === 'excluded') continue;
+      const after = evaluateProgram(program, yes, lookup, proportional);
+      const settled = before.verdict === 'possible' && after.verdict === 'likely';
+      const boosted = (after.fit?.length || 0) > (before.fit?.length || 0);
+      const changed = settled || boosted || after.verdict !== before.verdict ||
+        (after.checks?.length || 0) !== (before.checks?.length || 0);
+      if (settled) settles += 1;
+      if (boosted) boosts += 1;
+      if (changed) touches += 1;
+    }
+    out.push({ key, settles, boosts, touches, score: settles * 3 + boosts * 2 + touches });
+  }
+  return out.sort((a, b) => b.score - a.score || keys.indexOf(a.key) - keys.indexOf(b.key));
+}
+
+/**
+ * The follow-up questions worth asking, best first, in the shape
+ * insights.bestQuestions returns. Income leads when it is missing (it decides
+ * more programs than any yes/no question); then the circumstance questions by
+ * what they would change. Questions that change nothing are dropped.
+ */
+export function rankQuestions(programs, answers, lookup, proportional, results, limit = 5) {
+  const out = [];
+  if (answers.income == null) {
+    const income = bestQuestions(results, 10).find((q) => q.key === 'income');
+    if (income) out.push(income);
+  }
+  for (const q of questionImpact(programs, answers, lookup, proportional)) {
+    if (!q.touches || !QUESTIONS[q.key]) continue;
+    out.push({ key: q.key, ...QUESTIONS[q.key], settles: q.settles, touches: q.touches, boosts: q.boosts });
+  }
+  return out.slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------
+// "When you move in": utility help for someone finding a rental
+// ---------------------------------------------------------------------------
+
+/**
+ * Someone looking for a rental didn't ask about utility bills, but once they
+ * move in they will have one. This screens the utility programs as if they had
+ * asked (renting, account in their name), and returns the ones not already in
+ * their results. Shutoff/crisis-only programs are left out unless the person
+ * said they are in a crisis: a new tenant has no shutoff to stop.
+ * Returns [] when the person already asked for utility help (or "staying",
+ * which includes it), so nothing is listed twice.
+ */
+// Help for bills already overdue: nothing a new tenant needs yet.
+const BEHIND_ON_BILLS = /shut-?off|disconnect|delinquen|arrear|payment arrangement|past[- ]due|crisis/i;
+
+export function moveInPrograms(programs, answers, lookup, proportional, mainResults = [], options = {}) {
+  const help = answers.help || [];
+  if (!help.includes('rental') || help.includes('utility') || help.includes('staying')) return [];
+  const shown = new Set(mainResults.map((r) => r.program.program_id));
+  const inCrisis = Boolean(answers.circumstances?.crisis || answers.circumstances?.unhoused);
+  return screenAll(programs, tenantAnswers(answers), lookup, proportional, options).results.filter((r) =>
+    !shown.has(r.program.program_id) &&
+    HELP_PATTERNS.utility.test(r.program.category || '') &&
+    (inCrisis || (!(r.open || []).includes('crisis') && !BEHIND_ON_BILLS.test(r.program.program_name || ''))));
+}
+
+/** The same person, asked as a new tenant who needs help with a utility bill. */
+export function tenantAnswers(answers) {
+  return {
+    ...answers,
+    help: ['utility'],
+    situation: 'renting',
+    circumstances: { ...(answers.circumstances || {}), utilityAccount: true },
+  };
 }

@@ -71,6 +71,15 @@ STATES = {
         'smi_standard': 'MN-SMI',
         'smi_area': 'MN',
     },
+    # Orange County is the only California county Toto serves. Its rows name
+    # the county as "Orange (CA)", "Orange (SCE service territory)" and so on;
+    # a California-wide program attaches to Orange as well.
+    'CA': {
+        'counties': ['orange'],
+        'statewide': ['Orange'],
+        'smi_standard': 'CA-SMI',
+        'smi_area': 'CA',
+    },
 }
 
 
@@ -92,7 +101,7 @@ def parse_counties(txt, state):
                 if c not in found:
                     found.append(c)
 
-    if 'statewide' in t:
+    if 'statewide' in t or re.search(r'\ball (?:\w+ )?counties\b', t):
         for c in config['statewide']:
             if c not in found:
                 found.append(c)
@@ -272,6 +281,20 @@ INACTIVE_PATTERNS = [
     (re.compile(r'referral and navigation|navigation and counselling', re.I),
      'Referral or navigation only'),
     (re.compile(r'system access point', re.I), 'Access point, not a program'),
+    # The eligibility tracker (2026-12) adds its own reference rows.
+    (re.compile(r'\bterminated\b', re.I), 'Program ended'),
+    (re.compile(r'^\s*duplicate\b', re.I), 'Duplicate of another row'),
+    (re.compile(r'cross-reference', re.I), 'Cross-reference to another row'),
+    (re.compile(r'\(reference\)|reference row|not serving market', re.I),
+     'Reference entry, not an assistance program'),
+    # Orange County's "negative rows" record a search that found nothing, or a
+    # program outside the county, so nobody is sent to it by mistake.
+    (re.compile(r'negative row|not offered|no program (?:found|identified)|'
+                r'out of area|documented to prevent misdirected|closed program', re.I),
+     'Recorded as not available here'),
+    # A rule about how another program works (voucher portability), not
+    # something anyone applies to.
+    (re.compile(r'not a separate program', re.I), 'Rule of another program, not a program'),
 ]
 
 

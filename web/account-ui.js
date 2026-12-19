@@ -100,7 +100,8 @@ export function renderAccountNav(host, { user, onSignOut, base = '../' } = {}) {
   host.replaceChildren();
   if (user) {
     host.append(
-      el('a', { class: 'btn btn--ghost btn--sm', href: `${base}dashboard/`, text: 'Dashboard' }),
+      // "Your matches", as the screener's header says: one name for one page.
+      el('a', { class: 'btn btn--ghost btn--sm', href: `${base}dashboard/`, text: 'Your matches' }),
       el('button', {
         type: 'button',
         class: 'btn btn--ghost btn--sm',
