@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototype: Toto action cards</title>
+<link rel="stylesheet" href="../../../web/fonts/fonts.css" />
+<link rel="stylesheet" href="../../../web/hub/hub.css" />
+<style>
+  body { background: var(--bg); }
+  .frame { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .note { font-size: .8125rem; color: var(--muted); margin: 0 0 12px; }
+  .act { border: 1px solid var(--line-strong); border-radius: 14px; background: var(--pane); padding: 14px 16px; display: grid; gap: 10px; }
+  .act__h { margin: 0; font-size: .9375rem; font-weight: 700; }
+  .act__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .act__list li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 6px; font-size: .9375rem; }
+  .act__list li:first-child { border-top: 0; padding-top: 0; }
+  .act__list span:first-child { color: var(--muted); }
+  .act__list b { text-align: right; }
+  .act__why { margin: 0; font-size: .8125rem; color: var(--muted); }
+  .act__done { color: var(--ok); font-weight: 700; font-size: .875rem; }
+  .act--private { border-color: var(--rose); }
+  .act select { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 10px; padding: 8px 10px; font: inherit; background: var(--pane); color: var(--ink); }
+  .link { color: var(--rose); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <p class="note">Prototype only. Sample household, not real data. Tap the buttons.</p>
+  <section class="thread" aria-label="Conversation" style="padding:0">
+    <div class="you"><span>It's me and my 2 kids now, and my son has a disability. We just moved to Medford.</span></div>
+    <div class="toto"><span class="toto__av" aria-hidden="true">T</span><div class="toto__body">
+      <p>Thanks for telling me. With 3 people in Jackson County, two more programs may fit, including one for households with a disability. Want me to keep this in your profile so I don't ask again?</p>
+      <div class="act act--private" data-card>
+        <p class="act__h">Update your profile?</p>
+        <ul class="act__list">
+          <li><span>Household</span><b>2 → 3 people</b></li>
+          <li><span>Children at home</span><b>Yes</b></li>
+          <li><span>Area</span><b>Jackson County, OR</b></li>
+          <li><span>Someone has a disability</span><b>Yes</b></li>
+        </ul>
+        <p class="act__why">Private. Only used to find programs. Disability is never shared without your OK.</p>
+        <div class="row"><button class="primary" data-yes>Save these</button><button class="ghost" data-edit>Change one</button><button class="ghost" data-no>Not now</button></div>
+      </div>
+    </div></div>
+
+    <div class="you"><span>Which one should I do first?</span></div>
+    <div class="toto"><span class="toto__av" aria-hidden="true">T</span><div class="toto__body">
+      <p>ACCESS Rental Assistance fits best. It's open now and covers rent help for your county. The program decides who gets help.</p>
+      <div class="act" data-card>
+        <p class="act__h">ACCESS Rental Assistance Program</p>
+        <p class="act__why">Likely fits · Open now · Call (541) 414-0317</p>
+        <div class="row"><button class="primary" data-yes data-done="Added to your plan">Add to my plan</button><a class="ghost" href="#">Call</a><a class="link" href="#">See in Matches</a></div>
+      </div>
+    </div></div>
+
+    <div class="you"><span>I called them today, they said call back Monday</span></div>
+    <div class="toto"><span class="toto__av" aria-hidden="true">T</span><div class="toto__body">
+      <p>Good step. I can mark it as contacted and remind you on My plan to call back Monday.</p>
+      <div class="act" data-card>
+        <p class="act__h">Update ACCESS in your plan?</p>
+        <ul class="act__list">
+          <li><span>Status</span><b>Contacted provider</b></li>
+          <li><span>Follow up</span><b>Mon, Dec 22</b></li>
+          <li><span>Note</span><b>Said call back Monday</b></li>
+        </ul>
+        <div class="row"><button class="primary" data-yes data-done="Saved to your plan">Save</button><button class="ghost" data-no>Not now</button></div>
+      </div>
+    </div></div>
+  </section>
+</div>
+<script>
+  for (const card of document.querySelectorAll('[data-card]')) {
+    const row = card.querySelector('.row');
+    card.querySelector('[data-yes]')?.addEventListener('click', (e) => { row.replaceWith(Object.assign(document.createElement('p'), { className: 'act__done', textContent: (e.target.dataset.done || 'Saved to your profile') + ' ✓' })); });
+    card.querySelector('[data-no]')?.addEventListener('click', () => { row.replaceWith(Object.assign(document.createElement('p'), { className: 'act__why', textContent: 'Nothing was saved.' })); });
+  }
+</script>
+</body>
+</html>
