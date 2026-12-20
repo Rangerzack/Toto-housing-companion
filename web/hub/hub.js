@@ -17,7 +17,8 @@ import { screenAll, questionImpact } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, screenListings } from '../housing.js?v=__BUILD__';
 import { requireAuth, currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
-import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy } from '../profile.js?v=__BUILD__';
+import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy, loadSaved, saveOpportunity } from '../profile.js?v=__BUILD__';
+import { planLines, currentLine, lineCount } from './plan.js?v=__BUILD__';
 import { CIRCUMSTANCE_FIELDS, knownCircumstances, inferFromProfile } from './flow.js?v=__BUILD__';
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, PHONE_RE } from '../crisis.js?v=__BUILD__';
@@ -191,6 +192,7 @@ function askAgain(stepId) {
 }
 
 function finishStep(stepId, value) {
+  rentalRows = undefined;
   // Circumstances said earlier ("my 2 kids") stay ticked.
   const earlier = stepId === 'circumstances' ? Object.keys(answers.circumstances).filter((k) => answers.circumstances[k]) : [];
   const offered = stepId === 'circumstances' ? circumstanceOptions(answers, ctx.impact, ctx.skip).map(([k]) => k) : [];
@@ -345,7 +347,8 @@ function composerMode(complete) {
 }
 
 let renderSeq = 0;
-function render({ focusQuestion = false } = {}) {
+function render({ focusQuestion = false, focusNeed = false } = {}) {
+  if (focusNeed) focusNeedNext = true;
   const seq = ++renderSeq;
   const thread = $('#thread');
   const nodes = [intro()];
@@ -456,6 +459,69 @@ function programItem(match, index = 0) {
 
 const FOLLOW_UP = { crisis: 1, disability: 1, veteran: 1, senior: 1, children: 1, firstTimeBuyer: 1, utilityAccount: 1 };
 
+// --- The plan ------------------------------------------------------------------------
+// Results are a plan built one need at a time (zack, 2026-12-20): a short
+// list with one line per need, and below it only the need being worked on,
+// with its best three options. Adding one to the plan (saved to the account's
+// saved list) or skipping moves Toto to the next need.
+const PLAN_KEY = 'toto-hub-plan';
+let plan = { chosen: {}, skipped: new Set(), focus: null };
+let planSynced = false;
+let rentalRows; // undefined: not loaded; null: feed failed; []: none fit
+
+function loadPlan() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(PLAN_KEY) || 'null');
+    if (raw) plan = { chosen: raw.chosen || {}, skipped: new Set(raw.skipped || []), focus: null };
+  } catch { /* a fresh plan */ }
+}
+function savePlan() {
+  try { sessionStorage.setItem(PLAN_KEY, JSON.stringify({ chosen: plan.chosen, skipped: [...plan.skipped] })); } catch { /* private mode */ }
+}
+
+// What the person saved before (this visit or another) fills the plan.
+async function syncPlanFromSaved(lines) {
+  if (planSynced || !user) return;
+  planSynced = true;
+  try {
+    const saved = await loadSaved();
+    const ids = new Set(saved.filter((r) => r.kind === 'program').map((r) => r.program_id));
+    for (const line of lines) {
+      if (plan.chosen[line.id] || line.id === 'rentals') continue;
+      const hit = line.items.find((m) => ids.has(m.program.program_id));
+      if (hit) plan.chosen[line.id] = { kind: 'program', id: hit.program.program_id, name: hit.program.program_name };
+    }
+    const listing = saved.find((r) => r.kind === 'listing' && r.snapshot);
+    if (listing && !plan.chosen.rentals && lines.some((l) => l.id === 'rentals')) plan.chosen.rentals = { kind: 'listing', id: listing.listing_id, name: rentalName(listing.snapshot) };
+    savePlan();
+  } catch { /* the plan just starts empty */ }
+}
+
+const rentalName = (l) => [l.rent != null ? money(l.rent) : null, l.bedrooms != null ? (l.bedrooms === 0 ? 'studio' : `${l.bedrooms} bd`) : null, l.city].filter(Boolean).join(', ');
+
+function choose(line, ref) {
+  plan.chosen[line.id] = ref;
+  plan.skipped.delete(line.id);
+  plan.focus = null;
+  savePlan();
+  if (user) saveOpportunity({ kind: ref.kind, id: ref.id, snapshot: ref.snapshot }).catch(() => {});
+  announce(`Added to your plan: ${ref.name}.`);
+  render({ focusNeed: true });
+}
+function skip(line) {
+  plan.skipped.add(line.id);
+  delete plan.chosen[line.id];
+  plan.focus = null;
+  savePlan();
+  render({ focusNeed: true });
+}
+function openLine(id) {
+  plan.focus = id;
+  render({ focusNeed: true });
+}
+
+let lastLines = [];
+let focusNeedNext = false;
 async function showResults(host, seq) {
   let screening;
   try {
@@ -469,13 +535,22 @@ async function showResults(host, seq) {
     return;
   }
   const matches = screening.results;
-  const likely = matches.filter((m) => m.verdict === 'likely').length;
+  const lines = planLines(matches, answers);
+  lastLines = lines;
+  await syncPlanFromSaved(lines);
+  if (answers.help.includes('rental') && rentalRows === undefined && !rentalsLoading) loadRentals();
+  if (seq !== renderSeq) return;
+
+  const focus = plan.focus && lines.find((l) => l.id === plan.focus);
+  const current = focus || currentLine(lines, plan.chosen, plan.skipped);
   const body = [];
-  if (!matches.length) {
+  if (!lines.length) {
     body.push(p('I did not find a clear program match in your area. Call 211 to talk to a person who knows local help, or change an answer above.'));
   } else {
-    body.push(el('h2', { class: 'q', text: `${matches.length} program${matches.length === 1 ? '' : 's'} may help${likely ? `, ${likely} look${likely === 1 ? 's' : ''} like a strong match` : ''}` }));
-    body.push(p('Start with these. Call before you visit, since openings change fast.', 'hint'));
+    body.push(el('h2', { class: 'q', text: current ? 'Your housing plan' : 'Your plan is ready' }));
+    body.push(p(current
+      ? `We'll go one need at a time. Add the option you want to work on, or skip it for now.`
+      : 'Start with the first step. Tap any line to change it.', 'hint'));
   }
   const crisis = pickCrisisLine(matches);
   if (crisis) {
@@ -490,33 +565,88 @@ async function showResults(host, seq) {
       el('a', { href: `tel:${(phone.match(PHONE_RE) || [phone])[0].replace(/[^\d+]/g, '')}`, text: `Call ${(phone.match(PHONE_RE) || [phone])[0]}` }),
     ]));
   }
-  if (matches.length) {
-    // Same pick as the results page's Best next steps: strong matches first.
-    const strong = matches.filter((m) => m.verdict === 'likely');
-    body.push(el('ul', { class: 'group' }, (strong.length ? strong : matches).slice(0, 3).map((m, i) => programItem(m, i))));
-    body.push(el('p', { class: 'more' }, [
-      matches.length > 3 ? el('a', { href: resultsLink(), text: `See all ${matches.length} programs` }) : null,
-      matches.length > 3 ? ' with details and what to do next.' : null,
-    ]));
+  if (lines.length) body.push(planList(lines, current));
+  if (lines.length && !current) {
+    // The finished plan's programs, each with its action, in plan order.
+    const picked = lines.map((l) => plan.chosen[l.id] && l.items.find((m) => m.program.program_id === plan.chosen[l.id].id)).filter(Boolean);
+    if (picked.length) body.push(el('ul', { class: 'group' }, picked.map((m, i) => programItem(m, i))));
   }
-  if (seq !== renderSeq) return;
   host.replaceWith(toto(body));
-  announce(matches.length ? `${matches.length} programs may help.` : 'No clear program match found.');
+  if (current) $('#thread').append(needBlock(current, lines));
+  if (focusNeedNext) {
+    focusNeedNext = false;
+    ($('#need-heading') || $('#thread .plan'))?.focus?.();
+    ($('#need-heading') || $('#thread .plan'))?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  announce(current ? `Your plan: ${current.label}.` : 'Your plan is ready.');
 
   // The one answer that would confirm the most programs, asked in place.
   const q = (screening.questions || []).find((x) => x.settles > 0 && !known.has(x.key) && (FOLLOW_UP[x.key] || (x.key === 'income' && !done.has('income'))));
   pendingFollowUp = q && q.key !== 'income' ? q.key : null;
   if (q && q.key === 'income') { done.delete('income'); }
   if (q) {
-    const card = toto([
+    $('#thread').append(toto([
       p(`One more answer could confirm ${q.settles} program${q.settles === 1 ? '' : 's'}.`, 'hint'),
       el('p', { class: 'q', text: q.question }),
       p(q.key === 'income' ? 'Tell me roughly what your household makes, or say "not sure".' : 'Just type yes or no.', 'hint'),
-    ]);
-    $('#thread').insertBefore(card, $('#thread').children[[...$('#thread').children].findIndex((n) => n.querySelector?.('.group')) + 1] || null);
+    ]));
   }
+}
 
-  if (answers.help.includes('rental')) showRentals(seq);
+function planList(lines, current) {
+  return el('ol', { class: 'plan' }, lines.map((line, i) => {
+    const chosen = plan.chosen[line.id];
+    const skipped = plan.skipped.has(line.id);
+    const now = current && current.id === line.id;
+    const state = chosen ? 'done' : now ? 'now' : skipped ? 'skipped' : 'todo';
+    const sub = chosen ? chosen.name : now ? 'Working on this now' : skipped ? 'Skipped for now' : lineCount(line, line.id === 'rentals' ? rentalRows?.length ?? null : null);
+    return el('li', { class: `plan__line plan__line--${state}` }, [
+      el('button', { type: 'button', 'aria-current': now ? 'step' : null, onclick: () => openLine(line.id) }, [
+        el('span', { class: 'plan__mark', 'aria-hidden': 'true', text: chosen ? '✓' : String(i + 1) }),
+        el('span', { class: 'plan__text' }, [el('strong', { text: line.label }), sub ? el('small', { text: sub }) : null]),
+        el('span', { class: 'plan__go', 'aria-hidden': 'true', text: '›' }),
+      ]),
+    ]);
+  }));
+}
+
+function needBlock(line, lines) {
+  const first = lines.findIndex((l) => l.id === line.id) === 0 && !Object.keys(plan.chosen).length && !plan.skipped.size;
+  const heading = el('h3', { class: 'q need', id: 'need-heading', tabindex: '-1', text: `${first ? "Let's start with" : 'Next:'} ${line.label.charAt(0).toLowerCase()}${line.label.slice(1)}` });
+  if (line.id === 'rentals') return toto([heading, ...rentalsBody(line)]);
+  const items = line.items.slice(0, 3);
+  return toto([
+    heading,
+    p(line.strong ? `${line.strong === 1 ? 'This one looks' : 'These look'} like a strong match.` : 'These may help. Each one checks your details when you call or apply.', 'hint'),
+    el('ul', { class: 'group' }, items.map((m, i) => planItem(m, i, line))),
+    el('div', { class: 'need__foot' }, [
+      el('button', { type: 'button', class: 'go', text: plan.chosen[line.id] ? 'Keep my choice' : 'Skip for now', onclick: () => (plan.chosen[line.id] ? (plan.focus = null, render({ focusNeed: true })) : skip(line)) }),
+      line.items.length > 3 ? el('a', { href: resultsLink(), text: `See all ${line.items.length}` }) : null,
+    ]),
+  ]);
+}
+
+function planItem(match, index, line) {
+  const { program } = match;
+  const raw = program.benefit_summary || program.max_benefit;
+  const benefit = raw && /^\s*CONFLICT\b|research agent/i.test(raw) ? 'Amount varies. Confirm with the program.' : plainProgramText(raw);
+  const inPlan = plan.chosen[line.id]?.id === program.program_id;
+  return el('li', { class: 'item' }, [
+    el('span', { class: 'ico', 'aria-hidden': 'true' }, [icon(iconFor(program))]),
+    el('div', {}, [
+      el('h3', { text: program.program_name }),
+      benefit ? el('p', { class: 'ben', text: benefit }) : null,
+      el('span', { class: `tag tag--${match.verdict === 'likely' ? 'ok' : 'maybe'}`, text: match.verdict === 'likely' ? 'Likely match' : 'Worth checking' }),
+    ]),
+    el('button', {
+      type: 'button',
+      class: `go${index === 0 || inPlan ? ' go--primary' : ''}`,
+      'aria-pressed': inPlan ? 'true' : 'false',
+      text: inPlan ? 'In your plan' : 'Add to plan',
+      'aria-label': inPlan ? `${program.program_name} is in your plan` : `Add ${program.program_name} to your plan`,
+      onclick: () => choose(line, { kind: 'program', id: program.program_id, name: program.program_name }),
+    }),
+  ]);
 }
 
 // A follow-up answer is saved straight to its own profile field, "no" as
@@ -580,8 +710,11 @@ async function askAiToRead(step, text, fallbackSay) {
   announce(retry.say);
 }
 
-async function showRentals(seq) {
-  let rows;
+let rentalsLoading = false;
+async function loadRentals() {
+  rentalsLoading = true;
+  const seq = renderSeq;
+  let rows = null;
   try {
     const listings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county });
     const forCity = (city, st) => CITY_COUNTIES[String(st || '').toUpperCase()]?.[String(city).trim().toLowerCase()] || null;
@@ -589,27 +722,42 @@ async function showRentals(seq) {
   } catch {
     rows = null;
   }
-  if (seq !== renderSeq) return;
-  const thread = $('#thread');
-  if (!rows) { thread.append(toto([p("Rental listings didn't load just now. Your programs above are unaffected.", 'hint')])); return; }
-  if (!rows.length) { thread.append(toto([p('No rentals in the listings match your budget and size right now.')])); return; }
-  const placed = rows.filter((r) => r.placed && r.listing.rent != null && !r.rentSuspect);
-  const top = (placed.length ? placed : rows).slice(0, 4);
+  rentalRows = rows;
+  rentalsLoading = false;
+  // Only redraw if nothing else has redrawn in the meantime and the
+  // listings change what is on screen.
+  if (seq === renderSeq) render();
+}
+
+function rentalsBody(line) {
+  if (rentalRows === undefined || rentalsLoading) return [p('Looking up rentals…', 'hint')];
+  if (!rentalRows) return [p("Rental listings didn't load just now. Your programs are unaffected.", 'hint'), el('div', { class: 'need__foot' }, [el('button', { type: 'button', class: 'go', text: 'Skip for now', onclick: () => skip(line) })])];
+  if (!rentalRows.length) return [p('No rentals in the listings match your budget and size right now.'), el('div', { class: 'need__foot' }, [el('button', { type: 'button', class: 'go', text: 'Skip for now', onclick: () => skip(line) })])];
+  const placed = rentalRows.filter((r) => r.placed && r.listing.rent != null && !r.rentSuspect);
+  const top = (placed.length ? placed : rentalRows).slice(0, 4);
   const cap = answers.maxRent;
-  thread.append(toto([
-    p(`${rows.length} rental${rows.length === 1 ? '' : 's'} ${cap ? `are under your ${money(cap)} cap` : 'may fit'}. The closest fits:`),
+  return [
+    p(`${rentalRows.length} rental${rentalRows.length === 1 ? '' : 's'} ${cap ? `are under your ${money(cap)} cap` : 'may fit'}. Save the one you want to call about first. Listings change fast.`, 'hint'),
     el('div', { class: 'rentals' }, top.map(({ listing }) => {
-      const inner = [
+      const inPlan = plan.chosen.rentals?.id === String(listing.id);
+      return el('div', { class: 'rent' }, [
         el('b', { text: listing.rent != null ? money(listing.rent) : 'Rent not listed' }),
         el('small', { text: [listing.bedrooms != null ? (listing.bedrooms === 0 ? 'Studio' : `${listing.bedrooms} bd`) : null, listing.city].filter(Boolean).join(', ') }),
         cap && listing.rent != null ? el('span', { class: 'under', text: `${money(cap - listing.rent)} under your cap` }) : null,
-      ];
-      return /^https:\/\//.test(listing.url || '')
-        ? el('a', { class: 'rent', href: listing.url, target: '_blank', rel: 'noopener' }, inner)
-        : el('div', { class: 'rent' }, inner);
+        el('span', { class: 'rent__acts' }, [
+          el('button', {
+            type: 'button', class: `go${inPlan ? ' go--primary' : ''}`, 'aria-pressed': inPlan ? 'true' : 'false', text: inPlan ? 'In your plan' : 'Add to plan',
+            onclick: () => choose(line, { kind: 'listing', id: String(listing.id), name: rentalName(listing), snapshot: listing }),
+          }),
+          /^https:\/\//.test(listing.url || '') ? el('a', { href: listing.url, target: '_blank', rel: 'noopener', text: 'View listing' }) : null,
+        ]),
+      ]);
     })),
-    rows.length > top.length ? el('p', { class: 'more' }, [el('a', { href: resultsLink(), text: `See all ${rows.length} rentals` })]) : null,
-  ]));
+    el('div', { class: 'need__foot' }, [
+      el('button', { type: 'button', class: 'go', text: plan.chosen.rentals ? 'Keep my choice' : 'Skip for now', onclick: () => (plan.chosen.rentals ? (plan.focus = null, render({ focusNeed: true })) : skip(line)) }),
+      rentalRows.length > top.length ? el('a', { href: resultsLink(), text: `See all ${rentalRows.length} rentals` }) : null,
+    ]),
+  ];
 }
 
 // --- Free-text chat ------------------------------------------------------------------
@@ -846,6 +994,7 @@ function takeExtras(text, currentId) {
 
 // --- Boot ---------------------------------------------------------------------------
 async function boot() {
+  loadPlan();
   renderAccount();
   wireComposer();
   $('#strip').addEventListener('click', () => $('#pass-dialog').showModal());
