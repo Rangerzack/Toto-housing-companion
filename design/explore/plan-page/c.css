@@ -1,0 +1,45 @@
+/* Direction C: the plan as next steps, sorted by when */
+.cwrap{max-width:76rem;margin:0 auto;padding:var(--space-4) var(--space-4) var(--space-7)}
+.cgrid{display:grid;gap:var(--space-6)}
+@media (min-width:64rem){.cgrid{grid-template-columns:minmax(0,1fr) 27rem;align-items:start}.detail-pane{position:sticky;top:var(--space-4)}}
+@media (max-width:63.99rem){.detail-pane{display:none}}
+h1{font-size:clamp(1.6rem,1.3rem + 1.2vw,2.1rem);line-height:1.15;letter-spacing:-.02em}
+.needstrip{list-style:none;margin:var(--space-3) 0 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.needstrip a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 var(--space-3);border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--border);color:var(--ink);text-decoration:none;font-size:.875rem;font-weight:600}
+.needstrip .ok{color:var(--likely)}
+.needstrip .sk{color:var(--ink-faint)}
+.needstrip svg.i{width:16px;height:16px}
+.when{margin-top:var(--space-5)}
+.when h2{font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin-bottom:var(--space-2);display:flex;gap:var(--space-2);align-items:center}
+.when h2 .n{font-variant-numeric:tabular-nums;letter-spacing:0}
+.steps{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.step{display:grid;grid-template-columns:44px 1fr auto;gap:var(--space-1) var(--space-3);align-items:center;padding:var(--space-3) var(--space-4) var(--space-3) var(--space-2);border-top:1px solid var(--border)}
+.step:first-child{border-top:0}
+.step.sel{box-shadow:inset 3px 0 0 var(--primary);background:var(--primary-tint)}
+.step:first-child.sel{border-radius:var(--radius) var(--radius) 0 0}
+.done{width:44px;height:44px;border-radius:50%;border:0;background:none;display:grid;place-items:center;color:var(--border-strong);padding:0}
+.done span{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink-faint)}
+.step .t{min-width:0}
+.step .t a{color:var(--ink);text-decoration:none;font-weight:600;font-size:1.0625rem;line-height:1.3}
+.step .t a:hover{text-decoration:underline}
+.step .t small{display:block;font-size:.875rem;color:var(--ink-faint);margin-top:2px}
+.step .btn{min-width:44px}
+.waitempty{padding:var(--space-4);border:1px dashed var(--border-strong);border-radius:var(--radius);color:var(--ink-faint);font-size:.9375rem}
+.detail{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--space-5)}
+.crumb{font-size:.875rem;color:var(--ink-faint);font-weight:600}
+.detail h2{font-size:1.375rem;line-height:1.25;margin:var(--space-1) 0 var(--space-3)}
+.facts{margin:0 0 var(--space-4);display:grid;grid-template-columns:auto 1fr;gap:var(--space-1) var(--space-4);font-size:.9375rem}
+.facts dt{color:var(--ink-faint)}.facts dd{margin:0}
+.script{background:var(--surface-sunken);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);margin:var(--space-4) 0}
+.script h3{font-size:.875rem;font-weight:700;margin-bottom:var(--space-1);display:flex;gap:6px;align-items:center}
+.script svg.i{width:16px;height:16px;color:var(--primary)}
+.script p{font-size:.9375rem;color:var(--ink-soft)}
+.outcome h3{font-size:1rem;margin:var(--space-4) 0 var(--space-2)}
+.outs{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.ask{display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-5);min-height:52px;padding:4px 4px 4px var(--space-4);border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:var(--surface)}
+.ask span{flex:1;color:var(--ink-faint)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+.top .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600}
+@media (max-width:63.99rem){.mobile-detail .detail{border:0;background:none;padding:0}}
+@media (max-width:39.99rem){.needstrip{flex-wrap:nowrap;overflow-x:auto;margin-right:calc(-1 * var(--space-4));padding-right:var(--space-4);scrollbar-width:none}.needstrip a{white-space:nowrap}}
+.cgrid>*{min-width:0}

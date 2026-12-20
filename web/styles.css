@@ -11,23 +11,26 @@
      clears WCAG AA:
        ink on card 17.3:1 · ink on paper 15.1:1 · faint on card 7.4:1
        accent on card 5.4:1 · white on accent 5.4:1
-     The accent moved from #E0004D to #C8294F, which is slightly deeper and
-     raises white-on-accent from 4.91:1 to 5.40:1. */
-  --paper: #f3efe8;
+     Phase 2 (zack, 2026-12-20) adopted the overhaul palette everywhere:
+     accent #BF2450, ground #F3EEE7, ink #262626, success #2A6F51. Measured:
+       ink on card 15.1:1 · ink on paper 13.1:1 · faint on paper 6.4:1
+       accent on card 5.9:1 · accent on paper 5.1:1 · white on accent 5.9:1
+       success on card 6.0:1 · success on its tint 5.2:1 */
+  --paper: #f3eee7;
   --surface: #ffffff;
   --surface-sunken: #ebe6df;
   --border: #e9e3da;
   --border-strong: #d9d3cb;
 
-  --ink: #1c1a19;
+  --ink: #262626;
   --ink-soft: #3a3633;
   --ink-faint: #5a5551;
 
-  --brand: #c8294f;
-  --primary: #c8294f;
-  --primary-hover: #a31f40;
-  --primary-tint: #fdecf1;
-  --primary-ring: rgba(200, 41, 79, 0.32);
+  --brand: #bf2450;
+  --primary: #bf2450;
+  --primary-hover: #9e1c41;
+  --primary-tint: #fbeaef;
+  --primary-ring: rgba(191, 36, 80, 0.32);
   /* Text sitting ON the accent. It flips by theme: white works on the deeper
      light accent (5.4:1) but only reaches 3.25:1 on the lifted dark one, so
      dark mode puts near-black on it instead. */
@@ -35,8 +38,8 @@
 
   /* Kept deliberately off-brand: a match verdict has to read as good/caution
      at a glance, which it cannot do in the accent hue. */
-  --likely: #1e6b3a;
-  --likely-tint: #e7f4ec;
+  --likely: #2a6f51;
+  --likely-tint: #e6f2eb;
   --possible: #7a4f00;
   --possible-tint: #fbf0d9;
   /* Crisis programmes carry the accent hue at a darker weight, so the tag
@@ -45,8 +48,18 @@
   --crisis-tint: #fdecf1;
   /* Neutral high-contrast action (the housing-plan buttons), which the
      redesign uses to separate "save for later" from "act now". */
-  --solid: #1c1a19;
+  --solid: #262626;
   --on-solid: #ffffff;
+
+  /* 4 px spacing scale (design system target). New CSS uses these. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
 
   --radius-sm: 6px;
   --radius: 14px;
@@ -62,12 +75,11 @@
   /* Wide enough for four result cards plus gutters. */
   --wrap-results: 88rem;
 
-  --font: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+  /* DM Sans, self-hosted (web/fonts/fonts.css): one family for text and
+     figures. Figures use tabular digits so dollar amounts line up. */
+  --font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
-  /* Their secondary face. Used for dollar figures and counts, where a
-     monospace with real tabular digits is easier to compare down a column. */
-  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  --font-data: var(--font);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -292,6 +304,7 @@ body {
   display: flex;
   justify-content: space-between;
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
   color: var(--ink-faint);
   margin-bottom: 0.5rem;
@@ -641,6 +654,7 @@ main:has(.step--results.is-active) {
   color: var(--ink);
   font: inherit;
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 1.6rem;
   font-weight: 500;
   text-align: center;
@@ -693,6 +707,7 @@ main:has(.step--results.is-active) {
   color: var(--ink);
   font: inherit;
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 1.4rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1183,6 +1198,7 @@ main:has(.step--results.is-active) {
 }
 .result__next dt {
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 0.64rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -1258,6 +1274,7 @@ main:has(.step--results.is-active) {
 .plan-item__steps { margin: 1rem 0 0; }
 .plan-item__steps dt {
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 0.64rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -1570,6 +1587,7 @@ dialog.pdialog::backdrop { background: rgba(15, 12, 10, 0.55); }
 /* Rent in the data face, like every dollar figure on the site. */
 .result__rent {
   font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
   font-size: 1.1875rem;
   font-weight: 500;
   letter-spacing: -0.01em;

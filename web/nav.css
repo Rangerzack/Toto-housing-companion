@@ -1,0 +1,113 @@
+/* App navigation (web/nav.js). Works on pages that load web/styles.css
+   (--surface, --ink, --primary...) and on the hub (--pane, --ink, --rose...),
+   so every colour falls back from one name to the other.
+   Phone: a bottom bar of five places; the 211 link lives in each page's own
+   header/footer there. 40rem and up: a left rail with 211 at its foot.
+   Measured: ink-soft on surface 7.4:1 (light) / 6.2:1 (dark); the current
+   item uses the accent (5.9:1 light, 4.8:1 dark) plus a bar, never colour alone. */
+:root {
+  --appnav-h: 64px;
+  --appnav-w: 88px;
+}
+.appnav {
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0 0;
+  height: calc(var(--appnav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--surface, var(--pane, #fff));
+  border-top: 1px solid var(--border, var(--line, #e9e3da));
+  font-family: var(--font, system-ui, sans-serif);
+}
+.appnav__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--appnav-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.appnav__link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  min-height: 44px;
+  color: var(--ink-soft, var(--muted, #5a5551));
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.appnav__icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.appnav__link:hover { color: var(--ink, #262626); }
+.appnav__link[aria-current="page"] { color: var(--primary, var(--rose, #bf2450)); }
+.appnav__link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 25%;
+  right: 25%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: currentColor;
+}
+.appnav__link:focus-visible,
+.appnav__help:focus-visible {
+  outline: 3px solid var(--primary, var(--rose, #bf2450));
+  outline-offset: -3px;
+}
+.appnav__help { display: none; }
+
+/* Room for the bar so it never covers the last thing on the page. */
+.has-appnav body { padding-bottom: calc(var(--appnav-h) + env(safe-area-inset-bottom, 0px)); }
+/* The hub's composer floats just above the bar. */
+.has-appnav .composer { bottom: calc(var(--appnav-h) + env(safe-area-inset-bottom, 0px)); }
+
+@media (min-width: 40rem) {
+  .appnav {
+    inset: 0 auto 0 0;
+    width: var(--appnav-w);
+    height: auto;
+    padding: 12px 0 16px;
+    display: flex;
+    flex-direction: column;
+    border-top: 0;
+    border-right: 1px solid var(--border, var(--line, #e9e3da));
+  }
+  .appnav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: auto;
+  }
+  .appnav__link { height: 68px; padding: 0 4px; text-align: center; }
+  .appnav__link[aria-current="page"]::before { top: 14px; bottom: 14px; left: 0; right: auto; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+  .appnav__help {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    margin-top: auto;
+    min-height: 56px;
+    justify-content: center;
+    color: var(--primary, var(--rose, #bf2450));
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .has-appnav body { padding-bottom: 0; padding-left: var(--appnav-w); }
+  .has-appnav .composer { bottom: 0; }
+}
+
+@media print { .appnav { display: none; } .has-appnav body { padding: 0; } }

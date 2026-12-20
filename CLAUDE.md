@@ -63,10 +63,24 @@ who said crisis or unhoused (`pickCrisisLine(matches, answers)` in
 programme (`servesCrisis()`). Phone links go through `phoneLink()`, which takes
 the first real number from a free-text contact cell.
 
-The palette moved to a warm ground (`--paper #f3efe8`) with white cards and a
-slightly deeper accent (`#c8294f`, which raises white-on-accent from 4.91:1 to
-5.40:1); dark mode is warm near-black with the accent lifted to `#ee5c7b` and
-`--on-primary` flipped to near-black, since white on it reaches only 3.25:1.
+Palette and type (overhaul phase 2, zack 2026-12-20): one warm look on every
+page, hub included: `--paper #f3eee7`, white cards, ink `#262626`, accent
+`#bf2450` (white on it 5.9:1), success `#2a6f51`; dark mode is warm near-black
+with the accent lifted to `#ee5c7b` and `--on-primary` flipped to near-black.
+DM Sans is self-hosted (`web/fonts/`), so no page calls Google Fonts.
+`web/nav.js` + `web/nav.css` give every main page the same five places (Home,
+Matches, Talk to Toto, My plan, Profile) as a bottom bar on phones and a left
+rail from 40rem, with 211 in the rail.
+
+My plan (zack, 2026-12-20, chose "A. Plan page of its own"): the plan Toto
+builds need by need lives on its own page, `/plan/` (`web/plan/plan-page.js`),
+not only in the chat. Each need can hold more than one choice (plan state in
+sessionStorage `toto-hub-plan` as `{chosen: {lineId: ref[]}, skipped}`,
+helpers in `web/hub/plan.js`; signed in, choices are also saved items). The
+hub shows a plan tray ("Your plan X of Y needs done" + See plan) and, once
+every need is decided, "See my plan" or "Keep working with Toto". Each need on
+the plan page links back to the hub on that need (`/hub/?need=<id>`, the
+param is stripped once read). The page reads, never writes: no new tables.
 
 ## Screener flow (as shipped)
 
@@ -123,9 +137,12 @@ appears as a step on voucher/Section 8/public housing programs.
 
 Signing in is never required: the screener works anonymously and saves nothing
 without an account, and the intro's privacy line must keep saying so.
-Exception (zack, 2026-12-19, "users need a profile now"): the Toto hub
-(`/hub/`, the profile-first redesign) requires an account and sends signed-out
-visitors to `/signup/?next=`. There Toto never asks anything the profile holds,
+The Toto hub (`/hub/`, the profile-first redesign, now Home) works for guests
+too (zack, 2026-12-20, replacing the 19 Dec "requires an account"): a guest
+gets real matches and a plan kept only in this tab's sessionStorage, no profile
+writes and no assistant calls (`saveToProfile()` is a no-op signed out); an
+account is asked for only to keep the plan, chat with the assistant, sign or
+apply. Signed in, Toto never asks anything the profile holds,
 including a saved "no" (`knownCircumstances()` in `web/hub/flow.js`); follow-up
 answers are written straight to their profile field. Setup is typed and read on the device
 (`web/hub/understand.js`; the AI only gets a sentence it can't read). Every

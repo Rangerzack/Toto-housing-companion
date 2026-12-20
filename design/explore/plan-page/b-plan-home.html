@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Plan is Home, Toto beside it — Toto (prototype)</title>
+<link rel="stylesheet" href="proto.css">
+<link rel="stylesheet" href="b.css">
+</head>
+<body data-nav="home" data-navhide="plan" data-labelhome="My plan" data-default="plan">
+
+<div class="split">
+  <main class="planpane" id="plan">
+    <div class="ph">
+      <a class="logo" href="#"><b data-ic="home"></b>Toto</a>
+      <a class="btn btn--sm btn--ghost" href="#">Sign in</a>
+    </div>
+    <h1>Your housing plan</h1>
+    <p class="sub">Jackson County · 3 people · rent up to $1,200</p>
+    <div class="progress" role="img" aria-label="2 of 3 needs have a choice"><i class="on"></i><i class="on"></i><i></i></div>
+    <p class="meta">2 of 3 needs have a choice. Kept in this tab until you create an account.</p>
+
+    <section class="today" aria-labelledby="today-h">
+      <small id="today-h">Today</small>
+      <strong>Call ACCESS about rent help</strong>
+      <div class="row"><a class="btn btn--primary" href="tel:5414140317" data-ic="phone">Call (541) 414-0317</a><button class="btn btn--ondark">I called</button></div>
+    </section>
+
+    <section class="sec" aria-labelledby="n1">
+      <div class="sec__h"><h2 id="n1">Rent and housing help</h2><a class="link" href="#" data-ic="toto">With Toto</a></div>
+      <ul class="rows">
+        <li><span class="nm">ACCESS Rental Assistance Program</span>
+          <span class="nx">Next: call the Rent Relief team</span>
+          <span class="tags"><span class="tag tag--todo">Not started</span></span>
+          <span class="act"><a class="iconbtn iconbtn--primary" href="tel:5414140317" aria-label="Call ACCESS, (541) 414-0317" data-ic="phone"></a></span></li>
+        <li><span class="nm">Housing Choice Voucher (Section 8)</span>
+          <span class="nx">Next: join the waitlist, often 2 to 3 years</span>
+          <span class="tags"><span class="tag tag--plain">Saved</span></span>
+          <span class="act"><a class="iconbtn" href="tel:5417795785" aria-label="Call the Housing Authority of Jackson County, (541) 779-5785" data-ic="phone"></a></span></li>
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="n2">
+      <div class="sec__h"><h2 id="n2">Rentals under $1,200</h2><a class="link" href="#" data-ic="toto">With Toto</a></div>
+      <ul class="rows">
+        <li><span class="nm data">$1,050 · 2 bd, Medford</span>
+          <span class="nx">Next: call to ask about a viewing</span>
+          <span class="tags"><span class="tag tag--plain">Saved</span><span class="meta">$150 under your cap</span></span>
+          <span class="act"><a class="iconbtn" href="#" aria-label="View listing: 1 Oak St, Medford" data-ic="ext"></a></span></li>
+      </ul>
+    </section>
+
+    <section class="sec" aria-labelledby="n3">
+      <div class="sec__h"><h2 id="n3">Other help</h2><a class="link" href="#" data-ic="toto">With Toto</a></div>
+      <ul class="rows"><li class="focus"><span class="nm">Nothing chosen yet</span><span class="nx">2 free tax-help options to look at</span><span class="tags"><span class="tag tag--plain">Skipped</span></span><span class="act"><a class="btn btn--sm" href="?view=sheet">Choose</a></span></li></ul>
+    </section>
+
+    <p style="margin-top:var(--space-5)"><span class="dnote">Home = plan once one exists; first visit stays the Toto conversation. "My plan" nav item folds into Home.</span></p>
+  </main>
+
+  <!-- desktop: Toto always beside the plan, scoped to the line in focus -->
+  <aside class="totopanel" aria-label="Toto">
+    <div class="tp__h"><span class="logo"><b data-ic="toto"></b></span><span class="who"><strong>Toto</strong><span class="ctx">Working on: Other help</span></span><button class="iconbtn" aria-label="Close Toto" data-ic="close"></button></div>
+    <div class="tp__body">
+      <p class="you">Can we look at other help?</p>
+      <p>Sure. These two are free and may put money back in your pocket at tax time. Add one to your plan, or skip.</p>
+      <div class="opt"><strong>VITA Free Tax Preparation</strong><span class="meta">Teresa McCormick Center / United Way · Worth checking</span><div class="acts"><button class="btn btn--primary btn--sm">Add to plan</button><button class="btn btn--sm">Details</button></div></div>
+      <div class="opt"><strong>AARP Foundation Tax-Aide</strong><span class="meta">Jackson County sites · Worth checking</span><div class="acts"><button class="btn btn--sm">Add to plan</button><button class="btn btn--sm">Details</button></div></div>
+      <button class="btn btn--sm">Skip for now</button>
+    </div>
+    <div class="tp__foot">
+      <div class="chips"><button class="chip">What do I say when I call?</button><button class="chip">How do waitlists work?</button></div>
+      <div class="askbar"><span>Ask Toto about your plan</span><button class="send" aria-label="Send" data-ic="up"></button></div>
+    </div>
+  </aside>
+</div>
+
+<!-- phone: one bar to open Toto over the plan -->
+<div class="askdock"><button class="askbar"><span>Ask Toto about your plan</span><span class="send" aria-hidden="true" data-ic="up"></span></button></div>
+
+<div data-view="sheet" hidden>
+  <div class="scrim"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="Toto, working on Other help">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="tp__h"><span class="who"><strong>Toto</strong><span class="ctx">Working on: Other help</span></span><button class="iconbtn" aria-label="Open full screen" data-ic="expand"></button><button class="iconbtn" aria-label="Close, back to plan" data-ic="close"></button></div>
+    <div class="tp__body">
+      <p>These two are free and may put money back in your pocket at tax time. Add one to your plan, or skip.</p>
+      <div class="opt"><strong>VITA Free Tax Preparation</strong><span class="meta">Teresa McCormick Center / United Way · Worth checking</span><div class="acts"><button class="btn btn--primary btn--sm">Add to plan</button><button class="btn btn--sm">Details</button></div></div>
+      <div class="opt"><strong>AARP Foundation Tax-Aide</strong><span class="meta">Jackson County sites · Worth checking</span><div class="acts"><button class="btn btn--sm">Add to plan</button><button class="btn btn--sm">Details</button></div></div>
+      <button class="btn btn--sm">Skip for now</button>
+    </div>
+    <div class="tp__foot"><div class="askbar"><span>Ask Toto…</span><button class="send" aria-label="Send" data-ic="up"></button></div></div>
+  </section>
+</div>
+<div data-view="plan"></div>
+
+<script src="proto.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+/* My plan page (web/plan/). Builds on hub.css tokens and components (.go,
+   .primary, .ghost, .top, .tag, .skel). One column on phones; from 64rem the
+   needs sit beside a sticky column with "Do this next" and "What to bring".
+   Measured (light): ink/pane 15.1:1, muted/pane 7.4:1, ok/ok-soft 5.2:1,
+   pass-ink/pass 13.8:1. Dark: ink/pane 13.9:1, muted/pane 6.2:1. */
+
+.planpage { max-width: 1120px; margin: 0 auto; padding: 8px clamp(16px, 4vw, 40px) 48px; }
+.planpage:focus { outline: none; }
+.planpage h1 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); line-height: 1.15; letter-spacing: -0.02em; margin: 8px 0 6px; }
+.planpage__meta { color: var(--muted); margin: 0 0 14px; max-width: 60ch; }
+.planpage__intro .row { margin-bottom: 8px; }
+.planpage .sos { display: block; margin: 12px 0 0; padding: 12px 16px; border-radius: var(--r); background: var(--rose-soft); color: var(--ink); }
+.planpage .sos a { color: var(--rose); font-weight: 700; }
+.planpage__grid { display: grid; gap: 20px; margin-top: 20px; }
+.planpage__needs { display: grid; gap: 16px; min-width: 0; }
+.planpage__side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.planpage__foot { margin-top: 28px; }
+@media (min-width: 64rem) {
+  .planpage__grid { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .planpage__side { position: sticky; top: 76px; }
+}
+
+/* One need */
+.need-sec { background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px clamp(14px, 3vw, 22px); }
+.need-sec__head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.need-sec__head h2 { font-size: 1.125rem; margin: 0; flex: 1 1 auto; min-width: 0; }
+.need-sec__n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); font-weight: 700; font-size: 0.875rem; flex: none; }
+.need-sec__status { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.need-sec__empty { color: var(--muted); margin: 12px 0 0; }
+.need-sec__foot { margin-top: 12px; }
+.plink { display: inline-flex; align-items: center; min-height: 44px; color: var(--rose); font-weight: 700; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; }
+
+/* A chosen option */
+.plist { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 0; }
+.pitem { padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.pitem:first-child { border-top: 0; padding-top: 4px; }
+.pitem__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pitem__head h3 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+.pstate { flex: none; font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: var(--r-pill); background: var(--sunk); color: var(--ink); white-space: nowrap; }
+.pstate--done { background: color-mix(in srgb, var(--ok) 14%, var(--pane)); color: var(--ok); }
+.pitem__who { color: var(--muted); font-size: 0.875rem; margin: 2px 0 0; }
+.pitem__ben { margin: 8px 0 0; overflow-wrap: anywhere; }
+.pitem__open { margin: 6px 0 0; font-size: 0.875rem; color: var(--warn); font-weight: 600; }
+.pitem__open--closed { color: var(--muted); }
+.pitem__next { margin: 8px 0 0; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.pitem__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pitem__acts .go { min-height: 44px; }
+
+/* Do this next: the one bold element on the page */
+.nextup { background: var(--pass); color: var(--pass-ink); border-radius: var(--r-lg); padding: 18px; }
+.nextup__label { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--pass-muted); }
+.nextup__name { margin: 6px 0 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.nextup__hint { margin: 6px 0 0; color: var(--pass-muted); font-size: 0.875rem; }
+.go--light { background: var(--pass-ink); color: var(--pass); }
+.go--outline { background: none; color: var(--pass-ink); box-shadow: inset 0 0 0 1px var(--pass-line); }
+.nextup .go:focus-visible { outline: 3px solid var(--pass-accent); outline-offset: 2px; }
+
+/* What to bring */
+.docs, .keep { background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
+.docs h2, .keep h2 { font-size: 1.0625rem; margin: 0 0 4px; }
+.docs .hint { margin: 0 0 8px; }
+.docs__list { list-style: none; margin: 0; padding: 0; }
+.docs__list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.docs__list li:first-child { border-top: 0; }
+.docs__list input { inline-size: 20px; block-size: 20px; margin: 2px 0 0; flex: none; accent-color: var(--rose); }
+.docs__list label { cursor: pointer; overflow-wrap: anywhere; }
+.keep p { color: var(--muted); margin: 4px 0 12px; }

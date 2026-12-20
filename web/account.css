@@ -469,7 +469,7 @@
 .release-section { margin-top: 1.5rem; padding: 1rem 1.25rem; }
 .sigtabs { display: flex; gap: .25rem; margin-bottom: .5rem; }
 .sigtab { border: 1px solid var(--line, #ccc); background: transparent; color: inherit; padding: .3rem .9rem; border-radius: 999px; cursor: pointer; }
-.sigtab--on { background: var(--primary, #c8294f); border-color: var(--primary, #c8294f); color: var(--on-primary, #fff); }
+.sigtab--on { background: var(--primary, #bf2450); border-color: var(--primary, #bf2450); color: var(--on-primary, #fff); }
 .sigpad { display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
 .sigpad__canvas { width: 100%; max-width: 600px; aspect-ratio: 600 / 160; background: #fff; border: 1px dashed #999; border-radius: 8px; touch-action: none; cursor: crosshair; }
 .sigpad__typed { font-family: "Times New Roman", serif; font-style: italic; font-size: 1.6rem; max-width: 600px; width: 100%; }

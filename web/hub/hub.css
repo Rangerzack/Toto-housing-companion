@@ -1,31 +1,32 @@
 /* ==========================================================================
    Toto hub: profile first, Toto as the hub (zack, 2026-12-19, "Go").
-   The modern pass approved over the warm 2026 look: cool neutral ground,
    Toto's words as plain text (no bubbles), pill quick replies, a floating
-   composer, and ONE bold element - the profile as a dark "housing pass" that
-   fills in as you answer. Brand accent and Manrope are unchanged.
-   Contrast (measured): ink/pane 17.6:1 - muted/pane 6.1:1 - rose/pane 5.4:1 -
-   white/rose 5.4:1 - pass-ink/pass 15.2:1 - pass-muted/pass 8.3:1.
-   Dark: ink/pane 15.8:1 - muted/pane 7.4:1 - rose/pane 5.9:1 - on-rose/rose 6.3:1.
+   composer, and ONE bold element: the profile as a dark "housing pass" that
+   fills in as you answer.
+   Phase 2 (zack, 2026-12-20): one look with the rest of Toto - the warm
+   palette and DM Sans from web/styles.css, mirrored here under the hub's
+   names. Measured: ink/pane 15.1:1 - ink/bg 13.1:1 - muted/bg 6.4:1 -
+   rose/pane 5.9:1 - white/rose 5.9:1 - pass-ink/pass 13.8:1 - pass-muted/pass 9.0:1 - pass-accent/pass 4.6:1.
+   Dark: ink/pane 13.9:1 - muted/pane 6.2:1 - rose/pane 4.8:1 - on-rose/rose 5.4:1.
    ========================================================================== */
 :root {
-  --bg: #f6f6f8; --pane: #ffffff; --sunk: #f1f0f4; --line: #e6e5ea; --line-strong: #cfcdd6;
-  --ink: #18161b; --muted: #625f69;
-  --rose: #c8294f; --rose-hover: #a31f40; --rose-soft: #fbe9ee; --on-rose: #ffffff;
-  --pass: #2a1a2b; --pass-ink: #fbf4f7; --pass-muted: #c9b6c4; --pass-line: rgba(255, 255, 255, 0.14); --pass-accent: #ef6a89;
-  --ok: #1d7a45; --warn: #8a5a00;
-  --r-lg: 20px; --r: 12px; --r-pill: 999px;
-  --shadow: 0 6px 24px rgba(20, 16, 24, 0.08);
-  --font: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #f3eee7; --pane: #ffffff; --sunk: #ebe6df; --line: #e9e3da; --line-strong: #d9d3cb;
+  --ink: #262626; --muted: #5a5551;
+  --rose: #bf2450; --rose-hover: #9e1c41; --rose-soft: #fbeaef; --on-rose: #ffffff;
+  --pass: #2b2523; --pass-ink: #f8f4ee; --pass-muted: #cfc6bc; --pass-line: rgba(255, 255, 255, 0.14); --pass-accent: #ee5c7b;
+  --ok: #2a6f51; --warn: #7a4f00;
+  --r-lg: 14px; --r: 10px; --r-pill: 999px;
+  --shadow: 0 2px 4px rgba(31, 28, 25, 0.05), 0 8px 24px rgba(31, 28, 25, 0.06);
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141317; --pane: #1c1b20; --sunk: #25232a; --line: #2e2c33; --line-strong: #4a4752;
-    --ink: #f3f1f5; --muted: #a9a5b0;
-    --rose: #ef6a89; --rose-hover: #f38aa2; --rose-soft: #3a1f29; --on-rose: #1a1216;
-    --pass: #3a2236; --ok: #7fd6a0; --warn: #f0c064;
-    --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    --bg: #1b1918; --pane: #262321; --sunk: #2f2b28; --line: #3a3633; --line-strong: #5a544e;
+    --ink: #f4f1ec; --muted: #a8a29a;
+    --rose: #ee5c7b; --rose-hover: #f27a94; --rose-soft: #3f2029; --on-rose: #1b1918;
+    --pass: #120f0e; --ok: #8fd9a8; --warn: #f0c064;
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -239,3 +240,19 @@ h2.q { margin: 0; }
 .skel--rent .skel__row { height: 96px; }
 @keyframes skel { to { background-position: -220% 0; } }
 @media (prefers-reduced-motion: reduce) { .skel__row { animation: none; } }
+
+/* Home quick actions: what do you need help with, in one tap. */
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.quick__btn { min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--pane); color: var(--ink); font: 600 0.9375rem/1.25 var(--font); text-align: left; cursor: pointer; }
+.quick__btn:hover { border-color: var(--rose); background: var(--rose-soft); }
+@media (min-width: 40rem) { .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.plan { scroll-margin-top: 80px; }
+
+/* Plan tray above the composer, and the "plan is ready" choice. */
+.tray:empty { display: none; }
+.tray { max-width: 720px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: var(--r); background: var(--pass); color: var(--pass-ink); font-size: 0.875rem; }
+.tray__text strong { font-weight: 700; }
+.tray__go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: var(--pass-ink); color: var(--pass); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.tray__go:focus-visible { outline: 3px solid var(--pass-accent); outline-offset: 2px; }
+.ready { margin-top: 14px; }
+.composer[data-mode="setup"] .tray { display: none; }
