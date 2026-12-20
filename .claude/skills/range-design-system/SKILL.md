@@ -22,13 +22,13 @@ Lab public product.
 ## Colour (semantic tokens - use these names, never raw hex)
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--paper` | #f3efe8 | #1b1918 | page ground |
+| `--paper` | #f3eee7 | #1b1918 | page ground |
 | `--surface` | #ffffff | #262321 | raised content |
 | `--surface-sunken` | #ebe6df | #2f2b28 | insets, wells |
 | `--border` / `--border-strong` | #e9e3da / #d9d3cb | #3a3633 / #5a544e | dividers, inputs |
-| `--ink` / `--ink-soft` / `--ink-faint` | #1c1a19 / #3a3633 / #5a5551 | #f4f1ec / #d6d0c8 / #a8a29a | text |
-| `--primary` (= `--brand`) | #c8294f | #ee5c7b | actions, selection, links |
-| `--on-primary` | #ffffff (5.40:1) | #1b1918 | text on primary |
+| `--ink` / `--ink-soft` / `--ink-faint` | #262626 / #3a3633 / #5a5551 | #f4f1ec / #d6d0c8 / #a8a29a | text |
+| `--primary` (= `--brand`) | #bf2450 | #ee5c7b | actions, selection, links |
+| `--on-primary` | #ffffff (5.86:1) | #1b1918 | text on primary |
 | `--likely` / `--possible` / `--crisis` (+ `-tint`) | green / amber / deep rose | lifted | match status only, always with a text label |
 
 Accent is for action and selection only - not decoration, not headings. Every
@@ -36,16 +36,18 @@ new text/background pair needs a measured contrast ratio in a comment
 (AA: 4.5:1 body, 3:1 large text and UI parts).
 
 ## Type
-- `--font`: Manrope (Annum brand face), system fallback. `--font-data`: IBM
-  Plex Mono for money, counts and figures that are compared in columns.
+- `--font`: DM Sans, self-hosted in `web/fonts/` (zack, 2026-12-20). `--font-data`
+  is the same family with `font-variant-numeric: tabular-nums` for money and counts.
 - Body 16 px minimum; weights 400 / 600 / 700 only.
 - **Target scale** (rem): 0.75 tag - 0.875 meta - 1 body - 1.125 lead/card
   title - 1.375 h3 - clamp(1.5, ..., 1.9) h2 - clamp(1.9, ..., 2.75) h1.
 
 ## Space, radius, elevation
-- **Target spacing scale** (4 px base): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem
-  as `--space-1` ... `--space-8`. New CSS uses the scale; migrate old values
-  when you touch them.
+- **Spacing scale** (4 px base): 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4 rem as
+  `--space-1` ... `--space-8` (defined in `web/styles.css`). New CSS uses the
+  scale; migrate old values when you touch them.
+- The hub (`web/hub/hub.css`) mirrors these values under its own names
+  (`--bg`, `--pane`, `--rose`...); change both together.
 - Radius: `--radius-sm` 6 px (inputs, tags, buttons), `--radius` 14 px is the
   ceiling for large containers - do not add new radii. `--radius-pill` only
   for chips/tags.
@@ -60,7 +62,7 @@ new text/background pair needs a measured contrast ratio in a comment
   questions in order (see CLAUDE.md "Results page").
 
 ## Components (reuse; extend with a variant before adding a new one)
-`.btn` (`--primary`, `--ghost`, `--lg`, `--sm`), `.choice` (question
+`.appnav` (web/nav.js: bottom bar / left rail), `.btn` (`--primary`, `--ghost`, `--lg`, `--sm`), `.choice` (question
 options), `.chip`, `.badge` (`--likely`, `--possible`), `.tag` (`--fit`),
 result cards and compact rows, the crisis strip, native `<dialog>` for
 details (facts left, action rail right), `.skip-link`, `.testing-banner`.
@@ -84,7 +86,8 @@ and eight different breakpoints. Consolidating these is a design-system task
 for `design-system-architect`, done as its own approved change.
 
 ## Non-negotiables from CLAUDE.md that design work must respect
-Crisis help is read from the programme, not from what the person ticked;
+211 for everyone, a specialised crisis line only for someone who said crisis
+or unhoused;
 never hard-exclude for missing information; never truncate cards and always
 show the benefit; signing in is never required and the privacy line stays;
 no `innerHTML` with user or server text on account pages.
