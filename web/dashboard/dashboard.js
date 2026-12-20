@@ -19,6 +19,7 @@ import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
+import { plainProgramText } from '../plain-text.js?v=__BUILD__';
 import { copyPanel, appliedLabel } from '../copy-answers.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
@@ -329,7 +330,7 @@ function programCard({ program, match, open, bundledWith, bundles }) {
     bundledWith ? el('p', { class: 'bundle-note', text: `↳ ${bundledWith.note}` }) : null,
     bundles?.length ? el('p', { class: 'bundle-note', text: `Applying here also opens: ${bundles.join(', ')}.` }) : null,
     program.benefit_summary || program.max_benefit
-      ? el('p', { class: 'result__summary', text: program.benefit_summary || program.max_benefit })
+      ? el('p', { class: 'result__summary', text: plainProgramText(program.benefit_summary || program.max_benefit) })
       : null,
     whyList(match),
     el('div', { class: 'result__cardactions' }, [
@@ -549,7 +550,7 @@ function openProgram(program, match) {
     el('h3', { class: 'checks__title', text: 'Why this is here' }),
     whyList(match, { limit: 0 }),
     program.benefit_summary
-      ? el('p', { class: 'result__summary', text: program.benefit_summary })
+      ? el('p', { class: 'result__summary', text: plainProgramText(program.benefit_summary) })
       : null,
     contact.phone || contact.website || program.source_url
       ? el('p', { class: 'result__contact' }, [

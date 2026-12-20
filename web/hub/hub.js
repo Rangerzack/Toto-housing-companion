@@ -22,6 +22,7 @@ import { CIRCUMSTANCE_FIELDS, knownCircumstances, inferFromProfile } from './flo
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, PHONE_RE } from '../crisis.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
+import { plainProgramText } from '../plain-text.js?v=__BUILD__';
 import { understand, placeFromProfile, readEverything, YES, NO } from './understand.js?v=__BUILD__';
 import { STEPS, blankAnswers, nextStep, applyAnswer, progress, stepsFor, circumstanceOptions, parseMoney } from './flow.js?v=__BUILD__';
 
@@ -433,7 +434,7 @@ function programItem(match, index = 0) {
   const raw = program.benefit_summary || program.max_benefit;
   // Research notes that reached the data ("CONFLICT ... read by research
   // agent") are not a benefit anyone can act on; the data fix is separate.
-  const benefit = raw && /^\s*CONFLICT\b|research agent/i.test(raw) ? 'Amount varies. Confirm with the program.' : raw;
+  const benefit = raw && /^\s*CONFLICT\b|research agent/i.test(raw) ? 'Amount varies. Confirm with the program.' : plainProgramText(raw);
   let action;
   if (user) {
     action = el('button', { type: 'button', class: 'go go--primary', text: 'Help me apply', onclick: () => sendChat(`Help me apply for ${program.program_name}`) });
