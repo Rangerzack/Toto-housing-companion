@@ -55,9 +55,13 @@ help** as compact rows rather than a wall of cards. The detail dialog leads
 with the match reason and puts a numbered *What to do next* rail beside the
 facts, with the call button as step one.
 
-Crisis is read from the PROGRAMME (`servesCrisis()`), never from what the
-person ticked — someone fleeing violence at 2am has not necessarily checked a
-box, and a 24/7 line they qualify for must not be hidden because of it.
+Crisis lines (zack, 2026-12-20, replacing the earlier "read from the
+programme" rule): 211 is shown to everyone on every page; a programme's
+specialised line (DV hotline, shelter line) leads the results only for someone
+who said crisis or unhoused (`pickCrisisLine(matches, answers)` in
+`web/crisis.js`). Whether a programme serves a crisis is still read from the
+programme (`servesCrisis()`). Phone links go through `phoneLink()`, which takes
+the first real number from a free-text contact cell.
 
 The palette moved to a warm ground (`--paper #f3efe8`) with white cards and a
 slightly deeper accent (`#c8294f`, which raises white-on-accent from 4.91:1 to
@@ -73,7 +77,11 @@ matching and implies the crisis box. Results: compact uniform cards (never
 truncate, benefit always visible), 4 per category section behind Show-more,
 details in a native `<dialog>` (facts left, action rail right) — cards never
 expand in place. Share links encode answers in the `#a=` hash (7 or 8
-parts; the 8th is bedrooms, absent on legacy links).
+parts; the 8th is bedrooms, absent on legacy links), but only when the person
+taps "Copy link to these results" (with a note that the link holds their
+answers): the address bar and history never carry answers, a shared hash is
+stripped after it is read, and the hub hands answers to the screener through
+sessionStorage.
 
 ## Rental listings (Range Lab API)
 
@@ -87,7 +95,10 @@ pagination to 500 rows; the deploy-functions workflow ships it (needs the
 `SUPABASE_ACCESS_TOKEN` repo secret). `web/housing.js` (no DOM, testable
 alone) normalizes and screens listings; the API has no county field, so
 `CITY_COUNTIES` in `web/config.js` maps cities to counties — unmapped
-cities are shown, never hidden, per the no-hard-exclusion rule. The feed also
+cities are shown, never hidden, per the no-hard-exclusion rule. Rentals
+search the person's own county by default; "Include nearby counties"
+(`nearbyCounties()`, `answers.nearby`) widens to `RENTAL_REGIONS` (zack,
+2026-12-20). The feed also
 carries office, retail and warehouse space: `isNonResidential()` drops a
 listing that says it is commercial (in its category, name, or description,
 e.g. "commercial", "office space", a 3-5 year lease), so the screener, the

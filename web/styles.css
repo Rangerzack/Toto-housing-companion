@@ -1470,6 +1470,7 @@ dialog.pdialog::backdrop { background: rgba(15, 12, 10, 0.55); }
    its spacing from that row's gap — no margin of its own, or it drops out of
    line with the buttons beside it. */
 .results__share { margin: 0; }
+.results__share-note { margin: 0.5rem 0 0; color: var(--ink-soft); font-size: 0.9375rem; overflow-wrap: anywhere; }
 @media print { .results__share { display: none !important; } }
 
 /* The pin button lives in the collapsed card header. */
@@ -1905,6 +1906,24 @@ dialog.pdialog::backdrop { background: rgba(15, 12, 10, 0.55); }
   margin: 0;
 }
 .rsection__count { color: var(--ink-faint); font-size: 0.9375rem; }
+.nearby {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.5rem 0 0.25rem;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+.nearby input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0.1rem 0 0;
+  flex: none;
+  accent-color: var(--primary);
+}
+
 .rsection__hint {
   margin: 0.35rem 0 1.25rem;
   color: var(--ink-soft);

@@ -20,6 +20,7 @@ import {
   fetchListings,
   screenListings,
   rentalCounties,
+  nearbyCounties,
   monthlyBudget,
   bedroomsLabel,
 } from './housing.js?v=__BUILD__';
@@ -28,7 +29,7 @@ import {
 import { isSignedIn, currentUser } from './auth.js?v=__BUILD__';
 import { copyPanel } from './copy-answers.js?v=__BUILD__';
 import { encodeShareHash, decodeShareHash } from './share-hash.js?v=__BUILD__';
-import { PHONE_RE, servesCrisis, pickCrisisLine } from './crisis.js?v=__BUILD__';
+import { PHONE_RE, servesCrisis, pickCrisisLine, phoneLink } from './crisis.js?v=__BUILD__';
 import { screenAffordable, waitlistLabel, isWaitlistProgram, WAITLIST_NOTE } from './affordable.js?v=__BUILD__';
 // The saved profile is the canonical copy of these answers. When someone is
 // signed in, the wizard reads it instead of asking again.
@@ -262,12 +263,11 @@ function showStep(name, { fromHistory = false } = {}) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   // Each step is a history entry, so the browser's Back button walks the
-  // wizard; the results entry carries the shareable answers hash.
+  // wizard. The URL never carries answers: income and circumstances in a URL
+  // land in browser history, sync and logs. A share link is made only when
+  // the person asks for one (results__share).
   if (!fromHistory) {
-    const url =
-      name === 'results' && answers.county
-        ? location.pathname + location.search + encodeShareHash(answers)
-        : location.pathname + location.search;
+    const url = location.pathname + location.search;
     if (historyReady) history.pushState({ step: name }, '', url);
     else {
       history.replaceState({ step: name }, '', url);
@@ -1139,6 +1139,25 @@ function renderListingCard({ listing, affordable, placed, rentSuspect }) {
 // The Available-rentals block at the top of the results. Its failures stay
 // inline and small — a broken listings feed must never take the program
 // results down with it.
+// Own county by default; the wider region (e.g. southern Oregon and the
+// south coast) only when the person asks for it (zack, 2026-12-20).
+function buildNearbySwitch(section) {
+  const nearby = nearbyCounties(answers.state, answers.counties || []);
+  if (!nearby.length) return null;
+  const input = el('input', { type: 'checkbox', id: 'rentals-nearby' });
+  input.checked = answers.nearby === true;
+  input.addEventListener('change', () => {
+    answers.nearby = input.checked;
+    const fresh = buildListingsSection();
+    section.replaceWith(fresh);
+    fresh.querySelector('#rentals-nearby')?.focus();
+  });
+  return el('label', { class: 'nearby', for: 'rentals-nearby' }, [
+    input,
+    el('span', { text: `Include nearby counties (${nearby.join(', ')})` }),
+  ]);
+}
+
 function buildListingsSection() {
   const frag = el('section', { class: 'rsection', id: 'rentals' });
 
@@ -1170,18 +1189,17 @@ function buildListingsSection() {
   }
 
   const matches = screenListings(listings || [], answers, countiesForCity);
-  const total = (listings || []).length;
   frag.append(
     el('div', { class: 'rsection__head' }, [
       el('h3', { class: 'rsection__title', text: 'Rentals within your budget' }),
       el('span', {
         class: 'rsection__count',
-        text: total > matches.length
-          ? `${matches.length} of ${total} rentals · lowest rent first`
-          : `${matches.length} rental${matches.length === 1 ? '' : 's'} · lowest rent first`,
+        text: `${matches.length} rental${matches.length === 1 ? '' : 's'}, lowest rent first`,
       }),
     ]),
   );
+  const nearbySwitch = buildNearbySwitch(frag);
+  if (nearbySwitch) frag.append(nearbySwitch);
 
   if (!matches.length) {
     const areaLabel =
@@ -1391,7 +1409,7 @@ async function toggleApplied(programId, on) {
 }
 
 function renderAffordableRow({ property, verdict, notes }) {
-  const phone = property.phone && PHONE_RE.test(property.phone) ? property.phone.split(/[;(]/)[0].trim() : null;
+  const phone = phoneLink(property.phone);
   const link = property.application_url || (/^https:\/\//.test(property.webpage || '') ? property.webpage : null);
   const where = [property.city, property.total_units ? `${property.total_units} units` : null].filter(Boolean).join(' · ');
   return el('li', { class: 'crow' }, [
@@ -1405,14 +1423,14 @@ function renderAffordableRow({ property, verdict, notes }) {
       ]),
       el('p', { class: 'crow__meta' }, [
         el('span', { text: where }),
-        el('span', { class: 'crow__check', text: ` · ${verdict === 'likely' ? '✓ Your income fits' : `◔ ${notes[0] || 'Check with the property'}`}` }),
+        el('span', { class: 'crow__check', text: ` · ${verdict === 'likely' ? '✓ Your income appears to fit' : `◔ ${notes[0] || 'Check with the property'}`}` }),
       ]),
       property.waitlist_estimate
         ? el('p', { class: 'crow__meta', text: `Wait: ${property.waitlist_estimate}` })
         : null,
     ]),
     el('div', { class: 'crow__actions' }, [
-      phone ? el('a', { class: 'btn btn--ghost btn--sm', href: `tel:${phone.replace(/[^\d+]/g, '')}`, text: `☎ ${phone}` }) : null,
+      phone ? el('a', { class: 'btn btn--ghost btn--sm', href: phone.href, text: `☎ ${phone.display}` }) : null,
       link ? el('a', { class: 'btn btn--ghost btn--sm', href: link, target: '_blank', rel: 'noopener', text: 'Apply →' }) : null,
     ]),
   ]);
@@ -1425,7 +1443,15 @@ function buildAffordableSection(affordable) {
       el('h3', { class: 'rsection__title', text: 'Affordable apartments you could apply to' }),
       el('span', { class: 'rsection__count', text: `${affordable.length} propert${affordable.length === 1 ? 'y' : 'ies'}` }),
     ]),
-    el('p', { class: 'rsection__hint', text: `Income-restricted buildings your income fits. ${WAITLIST_NOTE}` }),
+    el('p', {
+      class: 'rsection__hint',
+      // Never claim an income fit we could not check (income unknown).
+      text: answers.income == null
+        ? `Income-restricted buildings in your area. Add your income to see which ones fit. ${WAITLIST_NOTE}`
+        : affordable.some((a) => a.verdict === 'likely')
+          ? `Income-restricted buildings your income appears to fit. ${WAITLIST_NOTE}`
+          : `Income-restricted buildings to check with. ${WAITLIST_NOTE}`,
+    }),
     list,
   ]);
   if (affordable.length > 4) {
@@ -1476,7 +1502,7 @@ function openProgramDialog(match) {
   const eligibility = program.eligibility || {};
   const contacts = program.contacts || {};
   const phone = contacts.phone && PHONE_RE.test(contacts.phone) ? contacts.phone : null;
-  const firstNumber = phone ? phone.split(';')[0].trim() : null;
+  const firstNumber = phoneLink(phone);
 
   // --- What to do next -------------------------------------------------
   // The rail is a numbered sequence, not a fold: someone who has decided to
@@ -1488,8 +1514,8 @@ function openProgramDialog(match) {
       contacts.intake_hours ? `Call ${contacts.intake_hours.toLowerCase().includes('helpline') ? 'the HelpLine' : 'them'}` : 'Call them',
       el('a', {
         class: 'btn btn--primary pdialog__call',
-        href: `tel:${firstNumber.replace(/[^\d+]/g, '')}`,
-        text: `☎ Call ${firstNumber}`,
+        href: firstNumber.href,
+        text: `☎ Call ${firstNumber.display}`,
       }),
     ]);
   }
@@ -1894,11 +1920,10 @@ function buildNeedsCard() {
  * reasons.
  */
 function buildCrisisStrip(matches) {
-  const best = pickCrisisLine(matches);
+  const best = pickCrisisLine(matches, answers);
   if (!best) return null;
 
-  const phone = best.program.contacts.phone;
-  const digits = String(phone).replace(/[^\d+]/g, '');
+  const phone = phoneLink(best.program.contacts.phone);
   const hours = best.program.contacts.intake_hours;
 
   return el('div', { class: 'crisis' }, [
@@ -1910,7 +1935,7 @@ function buildCrisisStrip(matches) {
           .join(' · '),
       }),
     ]),
-    el('a', { class: 'btn btn--primary crisis__call', href: `tel:${digits}`, text: `☎ Call ${phone.split(';')[0].trim()}` }),
+    el('a', { class: 'btn btn--primary crisis__call', href: phone.href, text: `☎ Call ${phone.display}` }),
   ]);
 }
 
@@ -2177,18 +2202,29 @@ async function renderResults() {
           class: 'btn btn--ghost results__share',
           text: 'Copy link to these results',
           onclick: async (event) => {
+            const button = event.currentTarget;
+            const link = `${location.origin}${location.pathname}${location.search}${encodeShareHash(answers)}`;
+            const note = button.parentElement?.parentElement?.querySelector('.results__share-note');
             try {
-              await navigator.clipboard.writeText(location.href);
-              event.target.textContent = 'Link copied ✓';
+              await navigator.clipboard.writeText(link);
+              button.textContent = 'Link copied';
               setTimeout(() => {
-                event.target.textContent = 'Copy link to these results';
+                button.textContent = 'Copy link to these results';
               }, 2000);
             } catch {
-              /* clipboard denied: the URL in the address bar is the same link */
+              /* clipboard denied: the note below shows the link to copy by hand */
+              if (note) note.textContent = `Copy this link: ${link}`;
             }
+            if (note) note.hidden = false;
           },
         }),
       ]),
+      el('p', {
+        class: 'results__share-note',
+        hidden: true,
+        role: 'status',
+        text: 'This link includes your answers, such as income and household size. Share it only with people you trust.',
+      }),
     ]),
     buildNeedsCard(),
   ]);
@@ -2310,7 +2346,7 @@ async function renderResults() {
   // rental. Only those the person would income-qualify for are listed.
   const needs = Array.isArray(answers.help) ? answers.help : [];
   if (needs.includes('rental') || (needs.includes('staying') && answers.situation === 'renting')) {
-    const area = rentalCounties(answers.state, answers.counties || []);
+    const area = rentalCounties(answers.state, answers.counties || [], { nearby: answers.nearby === true });
     const properties = await fetchAffordable(answers.state, area);
     if (seq !== renderSeq) return;
     const affordable = screenAffordable(properties, answers, limitLookup, area);
@@ -2411,6 +2447,8 @@ function init() {
     Object.assign(answers, shared);
     hydrateUi();
     resumeStep = 'results';
+    // Read once, then drop it from the address bar and this history entry.
+    history.replaceState(null, '', location.pathname + location.search);
   } else {
     try {
       const saved = JSON.parse(sessionStorage.getItem(ANSWERS_KEY) || 'null');
