@@ -72,6 +72,16 @@ DM Sans is self-hosted (`web/fonts/`), so no page calls Google Fonts.
 Matches, Talk to Toto, My plan, Profile) as a bottom bar on phones and a left
 rail from 40rem, with 211 in the rail.
 
+My plan (zack, 2026-12-20, chose "A. Plan page of its own"): the plan Toto
+builds need by need lives on its own page, `/plan/` (`web/plan/plan-page.js`),
+not only in the chat. Each need can hold more than one choice (plan state in
+sessionStorage `toto-hub-plan` as `{chosen: {lineId: ref[]}, skipped}`,
+helpers in `web/hub/plan.js`; signed in, choices are also saved items). The
+hub shows a plan tray ("Your plan X of Y needs done" + See plan) and, once
+every need is decided, "See my plan" or "Keep working with Toto". Each need on
+the plan page links back to the hub on that need (`/hub/?need=<id>`, the
+param is stripped once read). The page reads, never writes: no new tables.
+
 ## Screener flow (as shipped)
 
 Q3 is multi-select (`answers.help` array: rental | staying | buying |

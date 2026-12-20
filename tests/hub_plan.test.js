@@ -26,3 +26,18 @@ Deno.test('the walk moves to the next need once one is chosen or skipped', () =>
   if (currentLine(lines, { housing: { id: 1 } }, new Set(['utility'])).id !== 'other') throw new Error('2');
   if (currentLine(lines, { housing: 1, utility: 1 }, new Set(['other'])) !== null) throw new Error('3');
 });
+
+import { normalizePlan, toggleChoice, isChosen, planProgress } from '../web/hub/plan.js';
+
+Deno.test('a need holds several choices; old one-choice plans still read', () => {
+  const plan = normalizePlan({ chosen: { housing: { kind: 'program', id: 'A' } }, skipped: ['other'] });
+  if (!isChosen(plan, 'housing', 'A')) throw new Error('old shape');
+  if (!toggleChoice(plan, 'housing', { kind: 'program', id: 'B' })) throw new Error('add');
+  if (plan.chosen.housing.length !== 2) throw new Error('two');
+  if (toggleChoice(plan, 'housing', { id: 'A' })) throw new Error('remove');
+  if (plan.chosen.housing.map((r) => r.id).join() !== 'B') throw new Error('left B');
+  toggleChoice(plan, 'other', { id: 'C' });
+  if (plan.skipped.has('other')) throw new Error('choosing unskips');
+  const [d, t] = planProgress([{ id: 'housing' }, { id: 'utility' }, { id: 'other' }], plan);
+  if (d !== 2 || t !== 3) throw new Error(`${d}/${t}`);
+});

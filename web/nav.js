@@ -41,7 +41,7 @@ export function navItems(root, signedIn) {
     // Matches: the saved-profile view when signed in, the screener otherwise.
     { id: 'matches', label: 'Matches', href: signedIn ? `${root}dashboard/` : root },
     { id: 'toto', label: 'Talk to Toto', short: 'Toto', href: gated('assistant/') },
-    { id: 'plan', label: 'My plan', href: `${root}hub/#plan` },
+    { id: 'plan', label: 'My plan', href: `${root}plan/` },
     { id: 'profile', label: 'Profile', href: gated('profile/') },
   ];
 }
