@@ -442,6 +442,32 @@ export async function unsaveOpportunity({ kind, id }) {
   return response.ok;
 }
 
+/**
+ * Status, note, contact and follow-up date on a saved item (0024_plan_status).
+ * Saves the item first if it is not saved yet. Returns false when the write
+ * failed (signed out, offline, or the columns are not there yet); the plan
+ * keeps the change in this tab either way.
+ */
+export async function updateSavedTracking({ kind, id, snapshot }, t) {
+  await saveOpportunity({ kind, id, snapshot }).catch(() => false);
+  const column = kind === 'program' ? 'program_id' : 'listing_id';
+  const response = await authedFetch(
+    `saved_opportunities?kind=eq.${encodeURIComponent(kind)}&${column}=eq.${encodeURIComponent(id)}`,
+    {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        status: t.status || null,
+        note: t.note || null,
+        contact: t.contact || null,
+        follow_up_on: t.followUp || null,
+        updated_at: new Date().toISOString(),
+      }),
+    },
+  );
+  return response.ok;
+}
+
 // ---------------------------------------------------------------------------
 // "I applied" (0020_applied_programs.sql): self-reported, own rows only.
 // ---------------------------------------------------------------------------

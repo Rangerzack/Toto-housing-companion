@@ -10,20 +10,20 @@
 // localStorage, so every node is built with el().
 
 import { currentUser, signOut } from '../auth.js?v=__BUILD__';
-import { loadProfile, profileToAnswers, loadSaved, loadApplied } from '../profile.js?v=__BUILD__';
+import { loadApplied } from '../profile.js?v=__BUILD__';
 import { screenAll } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
-import { planLines, readPlan, writePlan, choicesFor, isChosen, toggleChoice, planProgress, splitDocuments } from '../hub/plan.js?v=__BUILD__';
-import { blankAnswers } from '../hub/flow.js?v=__BUILD__';
+import { planLines, readPlan, writePlan, choicesFor, planProgress, splitDocuments, STATUSES, trackingFor, statusInfo, followUpLabel } from '../hub/plan.js?v=__BUILD__';
+import { readAnswers, mergeSaved, persistTracking } from './plan-state.js?v=__BUILD__';
 import { phoneLink, pickCrisisLine } from '../crisis.js?v=__BUILD__';
 import { plainProgramText } from '../plain-text.js?v=__BUILD__';
 import { openness } from '../insights.js?v=__BUILD__';
 import { appliedLabel } from '../copy-answers.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
 
-const HUB_SESSION = 'toto-hub';
 const DOCS_KEY = 'toto-plan-docs';
 const user = currentUser();
+let plan = null;
 const main = $('#plan-main');
 const money = (n) => `$${new Intl.NumberFormat('en-US').format(Math.round(n))}`;
 const p = (text, cls) => el('p', { class: cls || null, text });
@@ -42,19 +42,6 @@ function renderAccount() {
     : el('a', { class: 'ghost', href: `../login/?next=${encodeURIComponent(location.pathname)}`, text: 'Sign in' }));
 }
 
-// The answers the plan was built from: this tab's chat first (freshest), then
-// the saved profile. A guest with neither has no plan yet.
-async function readAnswers() {
-  try {
-    const raw = JSON.parse(sessionStorage.getItem(HUB_SESSION) || 'null');
-    if (raw?.answers?.state) return { ...blankAnswers(), ...raw.answers };
-  } catch { /* fall through */ }
-  if (!user) return null;
-  const profile = await loadProfile().catch(() => null);
-  if (!profile?.state) return null;
-  return { ...blankAnswers(), ...profileToAnswers(profile) };
-}
-
 function readDocs() {
   try { return new Set(JSON.parse(sessionStorage.getItem(DOCS_KEY) || '[]')); } catch { return new Set(); }
 }
@@ -65,6 +52,60 @@ function writeDocs(set) {
 const workLink = (lineId, label = 'Work on this with Toto') =>
   el('a', { class: 'plink', href: `../hub/?need=${encodeURIComponent(lineId)}` }, [label]);
 
+// Status, note, who you talked to and a follow-up date for one thing in the
+// plan. A native select and a disclosure: no custom widgets to learn.
+let uid = 0;
+function tracker(ref, appliedAt, name) {
+  const t = trackingFor(plan, ref, { applied: Boolean(appliedAt) });
+  const n = ++uid;
+  const sel = el('select', { id: `st-${n}`, class: 'tsel' }, STATUSES.map((s) => {
+    const o = el('option', { value: s.id, text: s.label });
+    if (s.id === t.status) o.selected = true;
+    return o;
+  }));
+  const pill = el('span', { class: `pstate pstate--${statusInfo(t.status).tone}`, text: statusInfo(t.status).label });
+  const fu = followUpLabel(t.followUp);
+  const due = fu ? el('p', { class: `tfu${fu.due ? ' tfu--due' : ''}`, text: fu.text }) : null;
+  const saved = el('span', { class: 'tsaved', role: 'status' });
+  const keep = async (patch, msg) => {
+    saved.textContent = 'Saving…';
+    const where = await persistTracking(user, plan, ref, patch);
+    writePlan(plan);
+    saved.textContent = where === 'account' ? 'Saved' : user ? 'Saved on this device' : 'Saved in this tab';
+    say(msg);
+  };
+  sel.addEventListener('change', () => {
+    const info = statusInfo(sel.value);
+    pill.textContent = info.label;
+    pill.className = `pstate pstate--${info.tone}`;
+    keep({ status: sel.value }, `${name}: ${info.label}.`);
+  });
+  const note = el('textarea', { id: `nt-${n}`, rows: '2', maxlength: '2000' }); note.value = t.note;
+  const contact = el('input', { id: `ct-${n}`, type: 'text', maxlength: '200', autocomplete: 'off' }); contact.value = t.contact;
+  const date = el('input', { id: `fu-${n}`, type: 'date' }); date.value = t.followUp;
+  const details = el('details', { class: 'tmore' }, [
+    el('summary', { text: t.note || t.contact || t.followUp ? 'Notes and follow-up' : 'Add a note or follow-up date' }),
+    el('div', { class: 'tform' }, [
+      el('div', { class: 'tf' }, [el('label', { for: `ct-${n}`, text: 'Who you talked to' }), contact]),
+      el('div', { class: 'tf' }, [el('label', { for: `fu-${n}`, text: 'Follow up on' }), date]),
+      el('div', { class: 'tf tf--wide' }, [el('label', { for: `nt-${n}`, text: 'Note' }), note]),
+      el('div', { class: 'row' }, [
+        el('button', { type: 'button', class: 'go go--primary', text: 'Save note', onclick: async () => {
+          await keep({ note: note.value, contact: contact.value, followUp: date.value }, `Saved your note for ${name}.`);
+          const label = followUpLabel(date.value);
+          if (due) due.remove();
+          if (label) details.before(el('p', { class: `tfu${label.due ? ' tfu--due' : ''}`, text: label.text }));
+        } }),
+      ]),
+    ]),
+  ]);
+  return { pill, block: el('div', { class: 'track' }, [
+    el('div', { class: 'tline' }, [el('label', { for: `st-${n}`, text: 'Status' }), sel, saved]),
+    due,
+    details,
+  ]) };
+}
+
 function programRow(match, applied) {
   const { program } = match;
   const phone = phoneLink(program.contacts?.phone);
@@ -72,10 +113,11 @@ function programRow(match, applied) {
   const open = openness(program);
   const step = program.application_method ? plainProgramText(program.application_method) : phone ? 'Call to ask how to apply.' : null;
   const benefit = plainProgramText(program.benefit_summary || program.max_benefit);
+  const track = tracker({ kind: 'program', id: program.program_id }, appliedAt, program.program_name);
   return el('li', { class: 'pitem' }, [
     el('div', { class: 'pitem__head' }, [
       el('h3', { text: program.program_name }),
-      el('span', { class: `pstate${appliedAt ? ' pstate--done' : ''}`, text: appliedAt ? appliedLabel(appliedAt).replace(' ✓', '') : 'Not started' }),
+      track.pill,
     ]),
     program.administrator ? p(program.administrator, 'pitem__who') : null,
     benefit ? el('p', { class: 'pitem__ben' }, [el('strong', { text: 'May get: ' }), benefit]) : null,
@@ -88,34 +130,40 @@ function programRow(match, applied) {
         ? el('a', { class: 'go', href: program.contacts?.website || program.source_url, target: '_blank', rel: 'noopener', text: 'Program website' })
         : null,
     ]),
+    track.block,
   ]);
 }
 
 function rentalRow(ref) {
   const l = ref.snapshot || {};
   const where = l.address && l.city && String(l.address).toLowerCase().includes(String(l.city).toLowerCase()) ? l.address : [l.address, l.city].filter(Boolean).join(', ');
+  const affordable = l.kind === 'affordable';
+  const title = affordable ? l.name : l.rent != null ? `${money(l.rent)} a month` : ref.name || 'Rental';
+  const track = tracker({ kind: 'listing', id: ref.id, snapshot: l }, null, title);
   return el('li', { class: 'pitem' }, [
     el('div', { class: 'pitem__head' }, [
-      el('h3', { text: l.rent != null ? `${money(l.rent)} a month` : ref.name || 'Rental' }),
-      el('span', { class: 'pstate', text: 'Saved' }),
+      el('h3', { text: title }),
+      track.pill,
     ]),
     where ? p(where, 'pitem__who') : null,
-    el('p', { class: 'pitem__next' }, [el('strong', { text: 'Next step: ' }), 'Call or message to ask about a viewing. Listings change fast.']),
+    affordable && l.estimate ? el('p', { class: 'pitem__next' }, [el('strong', { text: 'Wait: ' }), l.estimate]) : null,
+    el('p', { class: 'pitem__next' }, [el('strong', { text: 'Next step: ' }), affordable ? 'Call to get on the waitlist, and keep your contact details current with them.' : 'Call or message to ask about a viewing. Listings change fast.']),
     el('div', { class: 'pitem__acts' }, [
       phoneLink(l.phone) ? el('a', { class: 'go go--primary', href: phoneLink(l.phone).href, text: `Call ${phoneLink(l.phone).display}` }) : null,
-      /^https:\/\//.test(l.url || '') ? el('a', { class: 'go', href: l.url, target: '_blank', rel: 'noopener', text: 'View listing' }) : null,
+      /^https:\/\//.test(l.url || '') ? el('a', { class: 'go', href: l.url, target: '_blank', rel: 'noopener', text: affordable ? 'How to apply' : 'View listing' }) : null,
     ]),
+    track.block,
   ]);
 }
 
-function needSection(line, index, plan, applied) {
+function needSection(line, index, applied) {
   const picks = choicesFor(plan, line.id);
   const skipped = plan.skipped.has(line.id);
-  const items = line.id === 'rentals'
+  const items = line.id === 'rentals' || line.id === 'waitlists'
     ? picks.map(rentalRow)
     : picks.map((ref) => line.items.find((m) => m.program.program_id === ref.id)).filter(Boolean).map((m) => programRow(m, applied));
   const status = items.length ? `${items.length} in your plan` : skipped ? 'Skipped for now' : 'Not chosen yet';
-  const options = line.id === 'rentals' ? null : line.items.length;
+  const options = line.id === 'rentals' || line.id === 'waitlists' ? null : line.items.length;
   return el('section', { class: 'need-sec', 'aria-labelledby': `need-${line.id}` }, [
     el('div', { class: 'need-sec__head' }, [
       el('span', { class: 'need-sec__n', 'aria-hidden': 'true', text: String(index + 1) }),
@@ -127,16 +175,28 @@ function needSection(line, index, plan, applied) {
       : p(skipped
         ? `You skipped this for now.${options ? ` ${options} option${options === 1 ? '' : 's'} may still help.` : ''}`
         : `Nothing chosen yet.${options ? ` Toto found ${options} option${options === 1 ? '' : 's'}.` : ''}`, 'need-sec__empty'),
-    el('div', { class: 'need-sec__foot' }, [workLink(line.id, items.length ? 'Change this with Toto' : 'Work on this with Toto')]),
+    el('div', { class: 'need-sec__foot' }, [line.id === 'waitlists'
+      ? el('a', { class: 'plink', href: '../matches/' }, ['Find more in Matches'])
+      : workLink(line.id, items.length ? 'Change this with Toto' : 'Work on this with Toto')]),
   ]);
 }
 
-function nextUp(lines, plan, applied) {
+const DONE = new Set(['submitted', 'waitlist', 'approved', 'not_approved']);
+function nextUp(lines, applied) {
+  // A follow-up that is due comes first; then the first program not yet acted on.
+  for (const line of lines) {
+    for (const ref of choicesFor(plan, line.id)) {
+      const m = line.items.find((x) => x.program.program_id === ref.id);
+      const t = trackingFor(plan, { kind: 'program', id: ref.id }, { applied: applied.has(ref.id) });
+      if (m && followUpLabel(t.followUp)?.due) return m;
+    }
+  }
   for (const line of lines) {
     if (line.id === 'rentals') continue;
     for (const ref of choicesFor(plan, line.id)) {
       const m = line.items.find((x) => x.program.program_id === ref.id);
-      if (m && !applied.has(m.program.program_id)) return m;
+      const t = trackingFor(plan, { kind: 'program', id: ref.id }, { applied: applied.has(ref.id) });
+      if (m && !DONE.has(t.status)) return m;
     }
   }
   return null;
@@ -144,11 +204,12 @@ function nextUp(lines, plan, applied) {
 
 function nextCard(match) {
   const { program } = match;
+  const fu = followUpLabel(trackingFor(plan, { kind: 'program', id: program.program_id }).followUp);
   const phone = phoneLink(program.contacts?.phone);
   return el('section', { class: 'nextup', 'aria-labelledby': 'nextup-h' }, [
     el('h2', { id: 'nextup-h', class: 'nextup__label', text: 'Do this next' }),
     el('p', { class: 'nextup__name', text: phone ? `Call ${program.program_name}` : program.program_name }),
-    program.contacts?.intake_hours ? p(program.contacts.intake_hours, 'nextup__hint') : null,
+    fu?.due ? p(fu.text, 'nextup__hint') : program.contacts?.intake_hours ? p(program.contacts.intake_hours, 'nextup__hint') : null,
     el('div', { class: 'pitem__acts' }, [
       phone ? el('a', { class: 'go go--light', href: phone.href, text: `Call ${phone.display}` }) : null,
       program.apply_link ? el('a', { class: 'go go--outline', href: program.apply_link, target: '_blank', rel: 'noopener', text: 'Apply online' }) : null,
@@ -156,7 +217,7 @@ function nextCard(match) {
   ]);
 }
 
-function documentsCard(lines, plan) {
+function documentsCard(lines) {
   const docs = new Map();
   for (const line of lines) {
     for (const ref of choicesFor(plan, line.id)) {
@@ -203,7 +264,7 @@ function emptyState(text) {
 
 async function boot() {
   renderAccount();
-  const answers = await readAnswers();
+  const answers = await readAnswers(user);
   if (!answers) return emptyState('You have not started a plan yet. Toto asks a few questions, then helps you pick what to work on, one need at a time.');
 
   let screening;
@@ -215,35 +276,24 @@ async function boot() {
     return emptyState("Your plan didn't load just now. Check your connection and try again.");
   }
   const lines = planLines(screening.results, answers);
-  const plan = readPlan();
+  plan = readPlan();
   let applied = new Map();
   if (user) {
-    // What is saved to the account fills the plan, on any device.
-    const [saved, appliedMap] = await Promise.all([loadSaved().catch(() => []), loadApplied().catch(() => new Map())]);
-    applied = appliedMap;
-    const ids = new Set(saved.filter((r) => r.kind === 'program').map((r) => r.program_id));
-    for (const line of lines) {
-      if (line.id === 'rentals') continue;
-      for (const m of line.items.filter((x) => ids.has(x.program.program_id))) {
-        if (!isChosen(plan, line.id, m.program.program_id)) toggleChoice(plan, line.id, { kind: 'program', id: m.program.program_id, name: m.program.program_name });
-      }
-    }
-    if (lines.some((l) => l.id === 'rentals')) {
-      for (const r of saved.filter((x) => x.kind === 'listing' && x.snapshot)) {
-        if (!isChosen(plan, 'rentals', r.listing_id)) toggleChoice(plan, 'rentals', { kind: 'listing', id: r.listing_id, name: r.snapshot.address || 'Rental', snapshot: r.snapshot });
-      }
-    }
+    // What is saved to the account fills the plan (and its statuses), on any device.
+    [applied] = await Promise.all([loadApplied().catch(() => new Map()), mergeSaved(plan, lines)]);
     writePlan(plan);
   }
+  // Waitlist buildings added from Matches get a section of their own.
+  if (choicesFor(plan, 'waitlists').length) lines.push({ id: 'waitlists', label: 'Waitlist buildings', items: [], strong: 0 });
   if (!lines.length) return emptyState('Toto did not find a clear program match for your answers. Call 211 to talk to a person who knows local help, or change an answer with Toto.');
 
-  const [decided, total] = planProgress(lines, plan);
+  const [decided, total] = planProgress(lines.filter((l) => l.id !== 'waitlists'), plan);
   const area = [answers.counties?.length ? `${answers.counties.join(' and ')} County` : null, answers.householdSize ? `${answers.householdSize} ${answers.householdSize === 1 ? 'person' : 'people'}` : null, answers.maxRent ? `rent up to ${money(answers.maxRent)}` : null].filter(Boolean).join(', ');
   const crisis = pickCrisisLine(screening.results, answers);
   const crisisPhone = crisis && phoneLink(crisis.program.contacts.phone);
-  const next = nextUp(lines, plan, applied);
+  const next = nextUp(lines, applied);
 
-  const side = [next ? nextCard(next) : null, documentsCard(lines, plan), keepCard()].filter(Boolean);
+  const side = [next ? nextCard(next) : null, documentsCard(lines), keepCard()].filter(Boolean);
   // A null child would print as "null": filter first.
   main.replaceChildren(...[
     el('div', { class: 'planpage__intro' }, [
@@ -255,7 +305,7 @@ async function boot() {
       ? el('p', { class: 'sos' }, [el('strong', { text: 'Need help right now? ' }), `${crisis.program.program_name}: `, el('a', { href: crisisPhone.href, text: `Call ${crisisPhone.display}` })])
       : null,
     el('div', { class: 'planpage__grid' }, [
-      el('div', { class: 'planpage__needs' }, lines.map((line, i) => needSection(line, i, plan, applied))),
+      el('div', { class: 'planpage__needs' }, lines.map((line, i) => needSection(line, i, applied))),
       side.length ? el('aside', { class: 'planpage__side', 'aria-label': 'Next step and what to bring' }, side) : null,
     ]),
     el('p', { class: 'hint planpage__foot' }, ['Program details are estimates. Each program makes its own decision. Want a person? Call ', el('a', { href: 'tel:211', text: '211' }), '.']),

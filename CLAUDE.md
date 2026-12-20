@@ -80,7 +80,22 @@ helpers in `web/hub/plan.js`; signed in, choices are also saved items). The
 hub shows a plan tray ("Your plan X of Y needs done" + See plan) and, once
 every need is decided, "See my plan" or "Keep working with Toto". Each need on
 the plan page links back to the hub on that need (`/hub/?need=<id>`, the
-param is stripped once read). The page reads, never writes: no new tables.
+param is stripped once read).
+
+Matches and plan statuses (overhaul phase 3, zack 2026-12-20): `/matches/`
+(`web/matches/matches.js`) is the nav's Matches for everyone: Recommended /
+Rentals / Waitlists / Programs with view-only filters (need, open now, likely
+fits, rent, bedrooms, type, waitlist open, nearby counties); filters hide,
+they never exclude in the matcher. Each card answers what, why, what you may
+get, known / still to check, availability, checked date and next step, with
+eligibility, availability and plan status as separate pills. My plan gives
+every item one of the nine statuses (`STATUSES` in `web/hub/plan.js`), a note,
+who was contacted and a follow-up date; a due follow-up becomes "Do this
+next". Guests keep them in the tab; signed in they live on the saved item
+(`saved_opportunities.status/contact/follow_up_on`, migration 0024, applied
+with zack's OK) via `web/plan/plan-state.js`. Waitlist buildings saved from
+Matches are `listing` rows whose snapshot has `kind: 'affordable'`. The old
+`/dashboard/` and screener results still exist; they are not redirected yet.
 
 ## Screener flow (as shipped)
 
