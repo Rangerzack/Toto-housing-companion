@@ -39,3 +39,24 @@
 .chip-btn:hover { border-color: var(--primary); color: var(--primary); }
 .chip-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--primary-ring); }
 .chat__help a { color: var(--primary); font-weight: 600; }
+
+/* Action cards (phase 4): Toto suggests, the person taps. Same look as the
+   hub's, built on styles.css tokens. */
+.chat__card { align-self: flex-start; max-width: min(85%, 30rem); list-style: none; }
+.act { border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); padding: 14px 16px; display: grid; gap: 10px; }
+.act--private { border-color: var(--primary); }
+.act__h { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.act__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.act__list li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 6px; }
+.act__list li:first-child { border-top: 0; padding-top: 0; }
+.act__list span { color: var(--ink-soft); }
+.act__list span { flex: 1 1 55%; min-width: 0; }
+.act__list b { flex: 0 1 auto; max-width: 60%; text-align: right; overflow-wrap: break-word; }
+.act__why, .act__status { margin: 0; font-size: .875rem; color: var(--ink-soft); }
+.act__status:empty { display: none; }
+.act__status--done { color: var(--likely); font-weight: 700; }
+.act .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.act .primary, .act .ghost { min-height: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+.act .primary { background: var(--primary); color: var(--on-primary); border: 0; }
+.act .ghost { background: none; color: var(--ink); border: 1px solid var(--border-strong); }
+.act button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }

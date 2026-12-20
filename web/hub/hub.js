@@ -16,6 +16,7 @@ import { STATES, SUPABASE_URL, SUPABASE_ANON_KEY, HOUSING_API_URL, HOUSING_API_H
 import { screenAll, questionImpact } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, screenListings, nearbyCounties } from '../housing.js?v=__BUILD__';
+import { actionCard } from '../action-cards.js?v=__BUILD__';
 import { currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy, loadSaved, saveOpportunity, unsaveOpportunity } from '../profile.js?v=__BUILD__';
 import { planLines, currentLine, lineCount, readPlan, writePlan, choicesFor, isChosen, toggleChoice, planProgress } from './plan.js?v=__BUILD__';
@@ -745,6 +746,9 @@ async function askAiToRead(step, text, fallbackSay) {
   try {
     const knownNow = stepsFor(answers).filter((x) => done.has(x.id) && x.id !== step.id).map((x) => `${x.field}: ${x.label(answers, ctx)}`);
     const out = await callAssistant(`I'm setting up my profile. Toto asked: "${step.prompt(answers, ctx)}" My answer: "${text}". Save everything this answer tells you to my profile, then briefly confirm what you saved. My profile already has ${knownNow.length ? knownNow.join('; ') : 'nothing yet'}: never ask me about any of that. Only if this answer can't be saved at all, ask me one short question about "${step.field}".`);
+    // Private answers come back as cards to tap, never saved by the AI.
+    const cards = (out.actions || []).map((a) => actionCard(a, { onDone: afterAction })).filter(Boolean);
+    if (cards.length) setTimeout(() => appendTurn(toto([p('If you want, I can keep this too:'), ...cards])), 0);
     const profile = await loadProfile();
     const after = profile ? AI_FIELDS[step.id](profile) : null;
     if (profile && after != null && (after !== before || step.id === 'circumstances')) {
@@ -878,17 +882,45 @@ function appendTurn(node) {
   node.scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
 
+// A card the person tapped in the chat: the write is done (web/action-cards.js);
+// keep the page in step with it.
+const FIELD_TO_CIRCUMSTANCE = { ...Object.fromEntries(Object.entries(CIRCUMSTANCE_FIELDS).map(([k, f]) => [f, k])), at_risk_of_homelessness: 'crisis' };
+function afterAction(action) {
+  if (action.type === 'profile') {
+    for (const [field, value] of Object.entries(action.fields || {})) {
+      const key = FIELD_TO_CIRCUMSTANCE[field];
+      if (key) { answers.circumstances[key] = value === true; known.add(key); }
+    }
+    persist();
+    render();
+  } else if (action.type === 'plan_add') {
+    const line = lastLines.find((l) => l.items.some((m) => m.program.program_id === action.program_id));
+    if (line && !isChosen(plan, line.id, action.program_id)) {
+      toggleChoice(plan, line.id, { kind: 'program', id: action.program_id, name: action.program_name });
+      savePlan();
+      render();
+    }
+  } else {
+    plan = readPlan(); // the status was written to the tab's plan by the card
+  }
+}
+
 async function callAssistant(message) {
   const token = await getAccessToken();
   if (!token) throw new Error('Please sign in again.');
   const res = await fetch(`${SUPABASE_URL}/functions/v1/toto-assistant`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, local_date: localDay() }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
   return data;
+}
+
+function localDay() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function consentCard(retry) {
@@ -931,6 +963,7 @@ async function sendChat(text, { retry = false } = {}) {
     await persist(true);
     const out = await callAssistant(message);
     const body = [p(out.reply || '')];
+    for (const action of out.actions || []) body.push(actionCard(action, { onDone: afterAction }));
     if (out.needs_consent) body.push(consentCard(() => sendChat(message, { retry: true })));
     if (out.application) {
       body.push(el('div', { class: 'row' }, [el('a', { class: 'primary', href: '../assistant/', text: 'Review the form' })]));

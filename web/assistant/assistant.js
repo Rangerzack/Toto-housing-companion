@@ -4,6 +4,7 @@
 // No innerHTML anywhere on this page: the session lives in localStorage, so
 // every piece of user or server text goes in through textContent (el()).
 import { requireAuth, signOut, currentUser, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
+import { actionCard } from '../action-cards.js?v=__BUILD__';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { intake, loadRelease, localDate, renderReleaseForm, RELEASE_TITLE } from '../signature.js?v=__BUILD__';
@@ -321,14 +322,24 @@ form.addEventListener('submit', async (event) => {
   await send(text);
 });
 
+// The person's own date, so "call back Monday" lands on the right day.
+function isoToday(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 async function send(text) {
   lastAsked = text;
   const pending = addMessage('assistant', 'Toto is thinking…', true);
   $('#chat-send').disabled = true;
   try {
-    const out = await callFunction('toto-assistant', { message: text });
+    const out = await callFunction('toto-assistant', { message: text, local_date: isoToday() });
     pending.remove();
     addMessage('assistant', out.reply);
+    // Suggestions Toto can't act on alone: one card each, saved only on a tap.
+    for (const action of out.actions || []) {
+      const card = actionCard(action);
+      if (card) { log.append(el('li', { class: 'chat__card' }, [card])); log.scrollTop = log.scrollHeight; }
+    }
     if (out.results) renderResults(out.results, out.insights);
     if (out.application) renderReview(out.application);
     if (out.needs_consent) showConsentCard();

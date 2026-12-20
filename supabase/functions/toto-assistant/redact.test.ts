@@ -24,6 +24,18 @@ Deno.test('removes passwords and PINs', () => {
 });
 
 Deno.test('keeps ordinary numbers people need to share', () => {
-  const text = 'We are 3 people, income $2,400 a month, rent 950, zip 56301, call 320-555-0100';
+  const text = 'We are 3 people, income $2,400 a month, rent 950, zip 56301, born in 1980, 2 kids';
   assertEquals(redact(text), text);
+});
+
+Deno.test('removes phone numbers people type', () => {
+  for (const ph of ['320-555-0100', '(541) 555-0100', '541.555.0100', '+1 541 555 0100']) {
+    assertEquals(redact(`call me at ${ph} ok`), 'call me at [removed] ok');
+  }
+});
+
+Deno.test('removes birth dates after a word that says so', () => {
+  assertEquals(redact('I was born 3/4/1980.'), 'I was born [removed].');
+  assertEquals(redact('DOB: 1980-03-04'), 'DOB [removed]');
+  assertEquals(redact('my birthday is March 4, 1980'), 'my birthday is [removed]');
 });

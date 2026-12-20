@@ -6,7 +6,7 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.22.0';
 import { redact } from './redact.ts';
 import { SYSTEM_PROMPT } from './system_prompt.ts';
-import { TOOLS, runTool, type ToolDeps } from './tools.ts';
+import { TOOLS, runTool, type Action, type ToolDeps } from './tools.ts';
 import type { ScreenInsights, ScreenResult } from './screen.ts';
 
 export interface ChatStore {
@@ -37,6 +37,9 @@ export interface TurnResult {
   results?: ScreenResult[];
   insights?: ScreenInsights;
   application?: unknown;
+  // Cards for the person to tap: private profile answers, add to plan, plan
+  // status. The model only suggests; the app writes after the tap.
+  actions?: Action[];
   // A tool refused for lack of consent: the page shows its consent card.
   needs_consent?: boolean;
 }
@@ -63,7 +66,10 @@ export function plainText(text: string): string {
     .replace(/^\s*[*]\s+/gm, '- ');
 }
 
-export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<TurnResult> {
+export async function chatTurn(rawMessage: unknown, deps: TurnDeps, opts: { today?: unknown } = {}): Promise<TurnResult> {
+  // The person's own date (sent by the app), so "call back Monday" lands on the right day.
+  const today = typeof opts.today === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(opts.today) ? opts.today : new Date().toISOString().slice(0, 10);
+  const weekday = new Date(`${today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
   if (typeof rawMessage !== 'string' || !rawMessage.trim()) {
     return { reply: 'Type a message to get started.' };
   }
@@ -84,6 +90,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   let insights: ScreenInsights | undefined;
   let needsConsent = false;
   let application: unknown;
+  const actions: Action[] = [];
   let reply = '';
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
@@ -91,7 +98,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
     const response = await deps.client.beta.messages.create({
       model,
       max_tokens: 16000,
-      system: SYSTEM_PROMPT,
+      system: `Today is ${weekday}, ${today}.\n${SYSTEM_PROMPT}`,
       tools: TOOLS,
       messages,
       output_config: { effort: deps.effort ?? 'low' },
@@ -133,6 +140,7 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
       }
       if (outcome.results) { results = outcome.results; insights = outcome.insights; }
       if (outcome.application) application = outcome.application;
+      if ((outcome as { action?: Action }).action) addAction(actions, (outcome as { action: Action }).action);
       if (String(outcome.content).includes('consent_required')) needsConsent = true;
       toolResults.push({ type: 'tool_result', tool_use_id: use.id, content: outcome.content, is_error: outcome.isError });
     }
@@ -143,5 +151,18 @@ export async function chatTurn(rawMessage: unknown, deps: TurnDeps): Promise<Tur
   if (!reply) reply = 'Sorry, I lost my train of thought. Could you say that again?';
   reply = plainText(reply);
   await deps.chat.append('assistant', reply);
-  return { reply, results, insights, application, ...(needsConsent ? { needs_consent: true } : {}) };
+  return { reply, results, insights, application, ...(actions.length ? { actions } : {}), ...(needsConsent ? { needs_consent: true } : {}) };
+}
+
+// One card per kind of change: private answers merge into one profile card,
+// and a later suggestion for the same program replaces the earlier one.
+function addAction(list: Action[], action: Action) {
+  if (action.type === 'profile') {
+    const existing = list.find((a) => a.type === 'profile') as Extract<Action, { type: 'profile' }> | undefined;
+    if (existing) { existing.fields = { ...existing.fields, ...action.fields }; return; }
+  } else {
+    const at = list.findIndex((a) => a.type === action.type && 'program_id' in a && a.program_id === action.program_id);
+    if (at !== -1) { list[at] = action; return; }
+  }
+  list.push(action);
 }
