@@ -240,3 +240,10 @@ h2.q { margin: 0; }
 .skel--rent .skel__row { height: 96px; }
 @keyframes skel { to { background-position: -220% 0; } }
 @media (prefers-reduced-motion: reduce) { .skel__row { animation: none; } }
+
+/* Home quick actions: what do you need help with, in one tap. */
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.quick__btn { min-height: 48px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--pane); color: var(--ink); font: 600 0.9375rem/1.25 var(--font); text-align: left; cursor: pointer; }
+.quick__btn:hover { border-color: var(--rose); background: var(--rose-soft); }
+@media (min-width: 40rem) { .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.plan { scroll-margin-top: 80px; }

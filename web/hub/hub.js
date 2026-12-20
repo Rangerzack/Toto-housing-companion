@@ -16,7 +16,7 @@ import { STATES, SUPABASE_URL, SUPABASE_ANON_KEY, HOUSING_API_URL, HOUSING_API_H
 import { screenAll, questionImpact } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
 import { fetchListings, screenListings, nearbyCounties } from '../housing.js?v=__BUILD__';
-import { requireAuth, currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
+import { currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy, loadSaved, saveOpportunity } from '../profile.js?v=__BUILD__';
 import { planLines, currentLine, lineCount } from './plan.js?v=__BUILD__';
 import { CIRCUMSTANCE_FIELDS, knownCircumstances, inferFromProfile } from './flow.js?v=__BUILD__';
@@ -55,8 +55,12 @@ let catalogue = null;
 let limits = null;
 let limitsKey = '';
 let chatLog = []; // free-text turns after the profile is complete
-if (!requireAuth({ loginPath: '../signup/' })) throw new Error('redirecting to sign up');
+// Guest mode (zack, 2026-12-20): anyone can set up and see real matches.
+// Without an account nothing leaves the device: answers and the plan stay in
+// this tab's sessionStorage, and an account is asked for only to keep them,
+// chat with the assistant, sign or apply.
 const user = currentUser();
+const saveToProfile = (patch) => (user ? saveProfile(patch) : Promise.resolve(null));
 // Circumstances the profile has an answer for, yes OR no: never asked again.
 let known = new Set();
 
@@ -152,7 +156,7 @@ function renderPanel(complete) {
     host.replaceChildren(
       el('h2', { text: 'Why these questions' }),
       el('p', { text: 'Toto only asks what changes your matches. Questions about disability or a crisis are optional and never count against you.' }),
-      el('p', { text: 'Your answers are saved to your profile, so Toto never asks them twice.' }),
+      el('p', { text: user ? 'Your answers are saved to your profile, so Toto never asks them twice.' : 'Without an account, your answers stay on this device and are cleared when you close this tab.' }),
     );
     return;
   }
@@ -206,7 +210,7 @@ function finishStep(stepId, value) {
     for (const key of [...offered, ...Object.keys(CIRCUMSTANCE_FIELDS)]) known.add(key);
     // "No children" is only a no when the question was actually offered.
     if (offered.includes('children') && !answers.circumstances.children && profileRow?.children_count == null) patch.children_count = 0;
-    saveProfile(patch).catch(() => {});
+    saveToProfile(patch).catch(() => {});
   }
   // A changed need can add a question (rent-or-own, rental prefs) that is
   // then asked next; one it no longer applies to drops out by itself.
@@ -317,9 +321,28 @@ function intro() {
   }
   return toto([
     p("Hi, I'm Toto. Let's build your housing profile. Each answer narrows down which programs can help, and you can change any of them later."),
-    p('Your answers are saved to your profile, so you only answer each one once.', 'hint'),
+    p(user ? 'Your answers are saved to your profile, so you only answer each one once.' : 'No account needed. Your answers stay on this device until you close this tab.', 'hint'),
+    quickActions(),
     el('p', { class: 'urgent' }, [el('strong', { text: 'Need a safe place tonight? ' }), el('a', { href: 'tel:211', text: 'Call 211' }), ' any time to reach local help.']),
   ]);
+}
+
+// Home quick actions (phase 2): one tap says what you need, read exactly as
+// if typed, so it also answers "What are you looking for?" wherever it is
+// asked. Gone once that need is known.
+const QUICK_ACTIONS = [
+  ['Find housing', 'I need to find a place to rent'],
+  ['Stay in my home', 'I need help to keep my home'],
+  ['Pay my bills', 'I need help paying my utility bills'],
+  ['Buy a home', 'I want to buy a home'],
+];
+function quickActions() {
+  if (done.has('help') || answers.help.length) return null;
+  return el('div', { class: 'quick', role: 'group', 'aria-label': 'What do you need help with?' },
+    QUICK_ACTIONS.map(([label, phrase]) => el('button', {
+      type: 'button', class: 'quick__btn', text: label,
+      onclick: () => { if (!takeAnswer(phrase)) sendChat(phrase); },
+    })));
 }
 
 function announce(text) {
@@ -541,6 +564,7 @@ function skeleton(count, kind) {
 }
 
 let lastLines = [];
+let planScrolled = false;
 let focusNeedNext = false;
 async function showResults(host, seq) {
   let screening;
@@ -593,6 +617,7 @@ async function showResults(host, seq) {
   }
   host.replaceWith(toto(body));
   if (current) $('#thread').append(needBlock(current, lines));
+  if (location.hash === '#plan' && !planScrolled) { planScrolled = true; $('#plan')?.scrollIntoView({ block: 'start' }); }
   if (focusNeedNext) {
     focusNeedNext = false;
     ($('#need-heading') || $('#thread .plan'))?.focus?.();
@@ -614,7 +639,7 @@ async function showResults(host, seq) {
 }
 
 function planList(lines, current) {
-  return el('ol', { class: 'plan' }, lines.map((line, i) => {
+  return el('ol', { class: 'plan', id: 'plan' }, lines.map((line, i) => {
     const chosen = plan.chosen[line.id];
     const skipped = plan.skipped.has(line.id);
     const now = current && current.id === line.id;
@@ -675,7 +700,7 @@ function answerFollowUp(key, yes) {
   answers.circumstances[key] = yes;
   known.add(key);
   const field = CIRCUMSTANCE_FIELDS[key];
-  if (field) saveProfile({ [field]: yes }).catch(() => {});
+  if (field) saveToProfile({ [field]: yes }).catch(() => {});
   saveSession();
   render();
 }
@@ -689,6 +714,8 @@ const AI_FIELDS = {
   income: (r) => r.annual_income, circumstances: () => true,
 };
 async function askAiToRead(step, text, fallbackSay) {
+  // The assistant needs an account; a guest gets Toto's own follow-up instead.
+  if (!user) { retry = { text, say: fallbackSay }; render(); announce(fallbackSay); return; }
   retry = { text, say: 'One moment…' };
   render();
   const before = profileRow ? AI_FIELDS[step.id](profileRow) : null;
@@ -963,7 +990,7 @@ function fillFromProfile(profile) {
     if (CIRCUMSTANCE_FIELDS[key]) patch[CIRCUMSTANCE_FIELDS[key]] = true;
     notes.push(CIRCUMSTANCE_NOTE[key]);
   }
-  if (Object.keys(patch).length) saveProfile(patch).catch(() => {});
+  if (Object.keys(patch).length) saveToProfile(patch).catch(() => {});
   if (notes.length) {
     placeNote = `From your profile I already know ${listOf(notes)}. Change anything on your profile card.`;
     persist();
@@ -1028,7 +1055,7 @@ function takeExtras(text, currentId) {
     if (CIRCUMSTANCE_FIELDS[key]) patch[CIRCUMSTANCE_FIELDS[key]] = true;
     took.push(CIRCUMSTANCE_NOTE[key]);
   }
-  if (Object.keys(patch).length) saveProfile(patch).catch(() => {});
+  if (Object.keys(patch).length) saveToProfile(patch).catch(() => {});
   return took.filter(Boolean);
 }
 

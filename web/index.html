@@ -22,6 +22,7 @@
          visitor runs up to ten minutes of stale JavaScript against fresh
          HTML after an update. -->
     <link rel="stylesheet" href="styles.css?v=__BUILD__" />
+    <link rel="stylesheet" href="./nav.css?v=__BUILD__" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -448,5 +449,9 @@
     </footer>
 
     <script type="module" src="app.js?v=__BUILD__"></script>
+      <script type="module">
+      import { mountNav } from './nav.js?v=__BUILD__';
+      mountNav({ root: './', current: 'matches' });
+    </script>
   </body>
 </html>

@@ -13,6 +13,7 @@
     <link rel="preload" href="../fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="../fonts/fonts.css?v=__BUILD__" />
     <link rel="stylesheet" href="./hub.css?v=__BUILD__" />
+    <link rel="stylesheet" href="../nav.css?v=__BUILD__" />
   </head>
   <body>
     <svg class="sprite" aria-hidden="true">
@@ -70,5 +71,9 @@
     </dialog>
 
     <script type="module" src="./hub.js?v=__BUILD__"></script>
+      <script type="module">
+      import { mountNav } from '../nav.js?v=__BUILD__';
+      mountNav({ root: '../', current: 'home' });
+    </script>
   </body>
 </html>
