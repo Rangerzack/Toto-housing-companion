@@ -73,7 +73,11 @@ export function normalizePlan(raw) {
     const list = (Array.isArray(refs) ? refs : [refs]).filter((r) => r && r.id != null);
     if (list.length) chosen[id] = list;
   }
-  return { chosen, skipped: new Set(raw?.skipped || []), focus: null };
+  const track = {};
+  for (const [key, t] of Object.entries(raw?.track || {})) {
+    if (t && typeof t === 'object') track[key] = cleanTracking(t);
+  }
+  return { chosen, skipped: new Set(raw?.skipped || []), track, focus: null };
 }
 
 export function readPlan(storage = globalThis.sessionStorage) {
@@ -81,7 +85,7 @@ export function readPlan(storage = globalThis.sessionStorage) {
 }
 
 export function writePlan(plan, storage = globalThis.sessionStorage) {
-  try { storage.setItem(PLAN_KEY, JSON.stringify({ chosen: plan.chosen, skipped: [...plan.skipped] })); } catch { /* private mode */ }
+  try { storage.setItem(PLAN_KEY, JSON.stringify({ chosen: plan.chosen, skipped: [...plan.skipped], track: plan.track || {} })); } catch { /* private mode */ }
 }
 
 export const choicesFor = (plan, lineId) => plan.chosen[lineId] || [];
@@ -112,4 +116,79 @@ export function splitDocuments(text) {
     .split(/\s*(?:;|\n|\u2022|\s-\s)\s*/)
     .map((d) => d.replace(/^[,.\s]+|[,.\s]+$/g, ''))
     .filter((d) => d.length > 2 && d.length < 160);
+}
+
+// --- Statuses (phase 3; the nine from zack's brief) ---------------------------
+// Each thing in the plan carries a status, a note, who was contacted and a
+// follow-up date. Guests keep them in this tab (plan.track); signed in they
+// are also written to the saved item (saved_opportunities, migration 0024).
+// Status is separate from eligibility and from availability: it is what the
+// person has done, never what a program decided unless they say so.
+export const STATUSES = [
+  { id: 'saved', label: 'Saved', tone: 'grey' },
+  { id: 'not_started', label: 'Not started', tone: 'grey' },
+  { id: 'preparing', label: 'Preparing documents', tone: 'warn' },
+  { id: 'contacted', label: 'Contacted provider', tone: 'warn' },
+  { id: 'submitted', label: 'Application submitted', tone: 'ok' },
+  { id: 'waitlist', label: 'On waitlist', tone: 'warn' },
+  { id: 'follow_up', label: 'Follow-up needed', tone: 'rose' },
+  { id: 'approved', label: 'Approved', tone: 'ok' },
+  { id: 'not_approved', label: 'Not approved', tone: 'grey' },
+];
+export const STATUS_IDS = STATUSES.map((s) => s.id);
+export const statusInfo = (id) => STATUSES.find((s) => s.id === id) || STATUSES[1];
+
+export const trackKey = (ref) => `${ref.kind}:${ref.id}`;
+
+function cleanTracking(t) {
+  const out = {};
+  if (STATUS_IDS.includes(t.status)) out.status = t.status;
+  if (typeof t.note === 'string' && t.note.trim()) out.note = t.note.trim().slice(0, 2000);
+  if (typeof t.contact === 'string' && t.contact.trim()) out.contact = t.contact.trim().slice(0, 200);
+  if (typeof t.followUp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.followUp)) out.followUp = t.followUp;
+  return out;
+}
+
+/**
+ * What the plan knows about one item. Applied (the older "I applied" record)
+ * reads as submitted; a rental or waitlist building starts as Saved, a
+ * program as Not started.
+ */
+export function trackingFor(plan, ref, { applied = false } = {}) {
+  const t = (plan.track || {})[trackKey(ref)] || {};
+  const status = t.status || (applied ? 'submitted' : ref.kind === 'listing' ? 'saved' : 'not_started');
+  return { status, note: t.note || '', contact: t.contact || '', followUp: t.followUp || '' };
+}
+
+/** Merges a change into the plan's record for one item. Returns the cleaned record. */
+export function setTracking(plan, ref, patch) {
+  plan.track = plan.track || {};
+  const key = trackKey(ref);
+  // An empty value clears that field; an invalid one leaves it as it was.
+  const next = { ...(plan.track[key] || {}) };
+  for (const [field, value] of Object.entries(patch)) {
+    if (value == null || value === '') { delete next[field]; continue; }
+    const ok = cleanTracking({ [field]: value });
+    if (field in ok) next[field] = ok[field];
+  }
+  if (Object.keys(next).length) plan.track[key] = next; else delete plan.track[key];
+  return next;
+}
+
+/** A saved row (saved_opportunities) as plan tracking, for rows that carry it. */
+export function trackingFromRow(row) {
+  return cleanTracking({ status: row?.status, note: row?.note, contact: row?.contact, followUp: row?.follow_up_on });
+}
+
+/** "Follow up today", "Follow up Dec 28", "Follow-up was Dec 2" - null when no date. */
+export function followUpLabel(iso, today = new Date()) {
+  if (!iso) return null;
+  const [y, m, d] = iso.split('-').map(Number);
+  const due = new Date(y, m - 1, d);
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const short = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const diff = Math.round((due - day) / 86400000);
+  if (diff < 0) return { text: `Follow-up was ${short}`, due: true };
+  if (diff === 0) return { text: 'Follow up today', due: true };
+  return { text: `Follow up ${short}`, due: false };
 }

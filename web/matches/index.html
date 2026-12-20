@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your matches · Toto</title>
+    <meta name="description" content="Programs, rentals and waitlist buildings that may help, with filters." />
+    <meta name="robots" content="noindex" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bf2450' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10.5 12 3l9 7.5'/%3E%3Cpath d='M5 9.5V21h14V9.5'/%3E%3Cpath d='M9.5 21v-6h5v6'/%3E%3C/svg%3E"
+    />
+    <link rel="preload" href="../fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../fonts/fonts.css?v=__BUILD__" />
+    <link rel="stylesheet" href="../hub/hub.css?v=__BUILD__" />
+    <link rel="stylesheet" href="../plan/plan.css?v=__BUILD__" />
+    <link rel="stylesheet" href="./matches.css?v=__BUILD__" />
+    <link rel="stylesheet" href="../nav.css?v=__BUILD__" />
+  </head>
+  <body>
+    <a class="skip" href="#m-main">Skip to your matches</a>
+
+    <header class="top">
+      <a class="logo" href="../hub/" aria-label="Toto, home">
+        <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9.5 21v-6h5v6" /></svg></i>Toto
+      </a>
+      <span class="draft" title="Program details and income figures are estimates. Always confirm with the program.">Draft, not official</span>
+      <span class="grow"></span>
+      <nav class="acct" id="acct" aria-label="Your account"></nav>
+    </header>
+
+    <main class="planpage mpage" id="m-main" tabindex="-1" aria-busy="true">
+      <h1>Your matches</h1>
+      <p class="planpage__meta" id="m-meta">Finding what may help…</p>
+      <div class="skel" aria-hidden="true"><span class="skel__row"></span><span class="skel__row"></span><span class="skel__row"></span></div>
+    </main>
+
+    <p class="sr" id="m-status" role="status" aria-live="polite"></p>
+
+    <script type="module" src="./matches.js?v=__BUILD__"></script>
+    <script type="module">
+      import { mountNav } from '../nav.js?v=__BUILD__';
+      mountNav({ root: '../', current: 'matches' });
+    </script>
+  </body>
+</html>

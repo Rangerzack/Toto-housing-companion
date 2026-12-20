@@ -65,3 +65,26 @@
 .docs__list input { inline-size: 20px; block-size: 20px; margin: 2px 0 0; flex: none; accent-color: var(--rose); }
 .docs__list label { cursor: pointer; overflow-wrap: anywhere; }
 .keep p { color: var(--muted); margin: 4px 0 12px; }
+
+/* Status, note and follow-up on one plan item (phase 3). Pill tones match
+   Matches: a word always, colour only as support. */
+.pstate--ok { background: color-mix(in srgb, var(--ok) 14%, var(--pane)); color: var(--ok); }
+.pstate--warn { background: color-mix(in srgb, var(--warn) 14%, var(--pane)); color: var(--warn); }
+.pstate--rose { background: var(--rose-soft); color: var(--rose); }
+.pstate--grey { background: var(--sunk); color: var(--ink); }
+.track { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.tline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tline label { font-size: 0.875rem; font-weight: 700; }
+.tsel, .tform input, .tform textarea { min-height: 44px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--pane); color: var(--ink); font: inherit; max-width: 100%; }
+.tsel:focus-visible, .tform input:focus-visible, .tform textarea:focus-visible { outline: 3px solid var(--rose-soft); border-color: var(--rose); }
+.tsaved { font-size: 0.8125rem; color: var(--muted); }
+.tfu { margin: 8px 0 0; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+.tfu--due { color: var(--rose); }
+.tmore { margin-top: 4px; }
+.tmore > summary { min-height: 44px; display: inline-flex; align-items: center; color: var(--rose); font-weight: 700; font-size: 0.9375rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tform { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); padding: 4px 0 6px; }
+.tf { display: grid; gap: 4px; min-width: 0; }
+.tf--wide { grid-column: 1 / -1; }
+.tf label { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.tform textarea { resize: vertical; width: 100%; }
+.tform .go { cursor: pointer; font: inherit; font-weight: 700; font-size: 0.875rem; min-height: 44px; }

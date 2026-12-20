@@ -38,8 +38,8 @@ export function navItems(root, signedIn) {
   const gated = (path) => (signedIn ? `${root}${path}` : `${root}signup/?next=${encodeURIComponent(`${root}${path}`)}`);
   return [
     { id: 'home', label: 'Home', href: `${root}hub/` },
-    // Matches: the saved-profile view when signed in, the screener otherwise.
-    { id: 'matches', label: 'Matches', href: signedIn ? `${root}dashboard/` : root },
+    // Matches: everything that may help, with filters (phase 3), signed in or not.
+    { id: 'matches', label: 'Matches', href: `${root}matches/` },
     { id: 'toto', label: 'Talk to Toto', short: 'Toto', href: gated('assistant/') },
     { id: 'plan', label: 'My plan', href: `${root}plan/` },
     { id: 'profile', label: 'Profile', href: gated('profile/') },

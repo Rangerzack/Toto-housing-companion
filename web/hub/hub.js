@@ -532,7 +532,7 @@ async function syncPlanFromSaved(lines) {
       }
     }
     if (lines.some((l) => l.id === 'rentals')) {
-      for (const listing of saved.filter((r) => r.kind === 'listing' && r.snapshot)) {
+      for (const listing of saved.filter((r) => r.kind === 'listing' && r.snapshot && r.snapshot.kind !== 'affordable')) {
         if (!isChosen(plan, 'rentals', listing.listing_id)) toggleChoice(plan, 'rentals', { kind: 'listing', id: listing.listing_id, name: rentalName(listing.snapshot), snapshot: listing.snapshot });
       }
     }
