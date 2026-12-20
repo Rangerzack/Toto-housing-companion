@@ -218,3 +218,45 @@ Deno.test('a consent refusal tells the page to show its consent card', async () 
   const ok = harness([msg([use('screen')], 'tool_use'), msg([text('Done.')])]);
   assertEquals((await chatTurn('check programs', ok.deps)).needs_consent, undefined);
 });
+
+// --- Phase 4: private answers wait for a tap; plan suggestions are cards ---
+Deno.test('private answers are never saved by the model: they come back as one card', async () => {
+  const h = harness([
+    msg([use('update_profile', { fields: { household_size: 4, has_disability: true } })], 'tool_use'),
+    msg([use('update_profile', { fields: { is_veteran: true } })], 'tool_use'),
+    msg([text('I can keep that if you tap Save.')]),
+  ]);
+  const out = await chatTurn('4 of us, my son has a disability, I served', h.deps);
+  assertEquals(h.toolCalls.map((c) => c.args), [{ household_size: 4 }]);
+  assertEquals(out.actions, [{ type: 'profile', fields: { has_disability: true, is_veteran: true } }]);
+});
+
+Deno.test('without consent the model never sees saved private answers', async () => {
+  const deps = { getProfile: () => Promise.resolve({ household_size: 3, has_disability: true, in_crisis: false }),
+    updateProfile: () => Promise.resolve({}), hasConsent: () => Promise.resolve(false),
+    screen: () => Promise.resolve({ results: [] }), getProgram: () => Promise.resolve({}), prepare: () => Promise.resolve({}) };
+  assertEquals(JSON.parse((await runTool('get_profile', {}, deps)).content), { household_size: 3 });
+  const withConsent = { ...deps, hasConsent: () => Promise.resolve(true) };
+  assertEquals(JSON.parse((await runTool('get_profile', {}, withConsent)).content), { household_size: 3, has_disability: true, in_crisis: false });
+});
+
+Deno.test('plan suggestions become cards and change nothing themselves', async () => {
+  const h = harness([
+    msg([use('suggest_plan_add', { program_id: 'ACCESS' }), use('suggest_plan_status', { program_id: 'ACCESS', status: 'contacted', follow_up_on: '2026-12-22', note: 'call back Monday, 541-555-0100' })], 'tool_use'),
+    msg([text('Tap to add it.')]),
+  ], { getProgram: (id: string) => Promise.resolve(id === 'ACCESS' ? { program_name: 'ACCESS Rental Assistance' } : { error: 'not_found' }) });
+  const out = await chatTurn('I called ACCESS, call back Monday', h.deps, { today: '2026-12-19' });
+  assertEquals(out.actions, [
+    { type: 'plan_add', program_id: 'ACCESS', program_name: 'ACCESS Rental Assistance' },
+    { type: 'plan_status', program_id: 'ACCESS', program_name: 'ACCESS Rental Assistance', status: 'contacted', follow_up_on: '2026-12-22', note: 'call back Monday, [removed]' },
+  ]);
+  assertEquals(h.toolCalls.length, 0);
+  assert(h.requests[0].system.startsWith('Today is Saturday, 2026-12-19.'));
+});
+
+Deno.test('plan suggestions refuse unknown programs and statuses', async () => {
+  const h = harness([], { getProgram: () => Promise.resolve({ error: 'not_found' }) });
+  assert((await runTool('suggest_plan_add', { program_id: 'NOPE' }, h.deps.tools)).isError);
+  const h2 = harness([], { getProgram: () => Promise.resolve({ program_name: 'X' }) });
+  assert((await runTool('suggest_plan_status', { program_id: 'X', status: 'eligible' }, h2.deps.tools)).isError);
+});

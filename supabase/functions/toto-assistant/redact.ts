@@ -23,12 +23,21 @@ const BANK = /\b(routing|account|acct)(\s*(number|no\.?|num|#))?\s*[:#]?\s*\d[\d
 // "password is hunter2", "my pin: 1234"
 const SECRET = /\b(password|passcode|pin)\b(\s*(is|:|=))\s*\S+/gi;
 
+// Phone numbers with separators or brackets ("541-555-0100", "(541) 555 0100").
+// Programs' own numbers come from the record, never from what people type.
+const PHONE = /(?:\+?1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b/g;
+// A birth date after a word that says so ("born 3/4/1980", "DOB: 1980-03-04",
+// "my birthday is March 4, 1980"). Toto needs an age band, never a date.
+const BIRTH = /\b(born(?:\s+on)?|dob|d\.o\.b\.?|date of birth|birth ?day(?:\s+is)?)\s*[:\-]?\s*(?:\d{1,4}[\/.-]\d{1,2}[\/.-]\d{1,4}|[A-Za-z]{3,9}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4})/gi;
+
 export function redact(text: string): string {
   return text
+    .replace(BIRTH, (m, word) => `${word} ${REMOVED}`)
     .replace(BANK, (m, word) => `${word} ${REMOVED}`)
     .replace(SECRET, (m, word) => `${word} ${REMOVED}`)
     .replace(CARD, (m) => (luhn(m.replace(/\D/g, '')) ? REMOVED : m))
-    .replace(SSN, REMOVED);
+    .replace(SSN, REMOVED)
+    .replace(PHONE, REMOVED);
 }
 
 /** Redacts every string inside a JSON-like value. */

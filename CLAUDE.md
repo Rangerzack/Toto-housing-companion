@@ -273,6 +273,16 @@ Detailed workflows live in skills; this section is the standard.
   tools and the Anthropic request. The model has no tool that approves or
   sends; approval is a button bound to the preview hash and the account's
   own email.
+- **Action cards** (phase 4, zack 2026-12-20 chose "tap only for private
+  details"): `update_profile` saves ordinary fields straight away, but
+  `PRIVATE_PROFILE_FIELDS` (disability, crisis, veteran, pregnancy, at risk of
+  homelessness) come back as a `profile` action the person taps; without
+  consent `get_profile` hides their saved values. `suggest_plan_add` and
+  `suggest_plan_status` only return `plan_add` / `plan_status` actions. The
+  turn returns `actions[]`; `web/action-cards.js` renders them in the hub and
+  on Talk to Toto and writes as the person after the tap. The app sends
+  `local_date` so "call back Monday" resolves. Redaction also removes typed
+  phone numbers and birth dates.
 - **Intake tables key on stable ids** (`0017_intake.sql`): load_data.py
   deletes and reinserts programs and forms, so nothing there may cascade
   from `programs`. Clients only READ applications/actions/chat; the

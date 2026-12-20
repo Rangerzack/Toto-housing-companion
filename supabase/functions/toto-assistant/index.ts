@@ -82,7 +82,7 @@ export async function handler(
     if (req.method !== 'POST') throw new HttpError(405, 'Only POST is supported.');
     const user = await auth(req);
     const body = await req.json().catch(() => ({}));
-    return json(await chatTurn(body.message, makeDeps(user)), 200, headers);
+    return json(await chatTurn(body.message, makeDeps(user), { today: body.local_date }), 200, headers);
   } catch (error) {
     return errorResponse(error, headers);
   }

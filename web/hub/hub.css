@@ -256,3 +256,21 @@ h2.q { margin: 0; }
 .tray__go:focus-visible { outline: 3px solid var(--pass-accent); outline-offset: 2px; }
 .ready { margin-top: 14px; }
 .composer[data-mode="setup"] .tray { display: none; }
+
+/* Action cards in the chat (phase 4): Toto suggests, the person taps.
+   Private profile answers get the accent border. Measured: muted/pane 7.4:1,
+   ok/pane 6.0:1 (light); 6.2:1 and 9.6:1 (dark). */
+.act { border: 1px solid var(--line-strong); border-radius: 14px; background: var(--pane); padding: 14px 16px; display: grid; gap: 10px; }
+.act--private { border-color: var(--rose); }
+.act__h { margin: 0; font-size: 0.9375rem; font-weight: 700; overflow-wrap: anywhere; }
+.act__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.act__list li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 0.9375rem; }
+.act__list li:first-child { border-top: 0; padding-top: 0; }
+.act__list span { color: var(--muted); }
+.act__list span { flex: 1 1 55%; min-width: 0; }
+.act__list b { flex: 0 1 auto; max-width: 60%; text-align: right; overflow-wrap: break-word; }
+.act__why { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.act__status { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.act__status:empty { display: none; }
+.act__status--done { color: var(--ok); font-weight: 700; }
+.act .ghost, .act .primary { cursor: pointer; font: inherit; font-weight: 700; }
