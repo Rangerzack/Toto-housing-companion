@@ -20,6 +20,7 @@ import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED 
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
 import { plainProgramText } from '../plain-text.js?v=__BUILD__';
+import { phoneLink } from '../crisis.js?v=__BUILD__';
 import { copyPanel, appliedLabel } from '../copy-answers.js?v=__BUILD__';
 
 if (!requireAuth({ loginPath: '../login/' })) {
@@ -392,6 +393,7 @@ async function renderRentals(host) {
       el('h2', { class: 'dash-section__title', text: 'Places to rent' }),
     ]),
     el('p', { class: 'dash-section__hint', text: 'Loading current listings…' }),
+    el('div', { class: 'skeleton', 'aria-hidden': 'true' }, [el('div', { class: 'skeleton__card' }), el('div', { class: 'skeleton__card' })]),
   );
 
   let listings = [];
@@ -535,7 +537,8 @@ function openProgram(program, match) {
   const dialog = $('#program-dialog');
   const contact = program.contacts || {};
 
-  dialog.replaceChildren(
+  // replaceChildren() would print a null child as the text "null".
+  dialog.replaceChildren(...[
     el('div', { class: 'pdialog__top' }, [
       el('h2', { class: 'result__name', id: 'pdialog-title', text: program.program_name }),
       el('button', {
@@ -554,7 +557,11 @@ function openProgram(program, match) {
       : null,
     contact.phone || contact.website || program.source_url
       ? el('p', { class: 'result__contact' }, [
-          contact.phone ? el('a', { href: `tel:${contact.phone}`, text: contact.phone }) : null,
+          contact.phone
+            ? (phoneLink(contact.phone)
+              ? el('a', { href: phoneLink(contact.phone).href, text: phoneLink(contact.phone).display })
+              : el('span', { text: contact.phone }))
+            : null,
           contact.phone && (contact.website || program.source_url) ? ' · ' : null,
           contact.website || program.source_url
             ? el('a', {
@@ -582,7 +589,7 @@ function openProgram(program, match) {
           }),
         ])
       : null,
-  );
+  ].filter(Boolean));
 
   dialog.showModal();
   recordView({ kind: 'program', id: program.program_id });

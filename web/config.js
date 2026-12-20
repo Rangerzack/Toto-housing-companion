@@ -108,6 +108,28 @@ export const CITY_COUNTIES = {
     'la grande': ['Union'], 'union': ['Union'], 'elgin': ['Union'],
     'cove': ['Union'], 'imbler': ['Union'], 'north powder': ['Union'],
     'summerville': ['Union'], 'island city': ['Union'],
+    // The rest of the state, as the feed carries it statewide: a city we can
+    // place is shown only for its own county, instead of trailing every
+    // Jackson search as "area not confirmed" (phase 1, 2026-12-20).
+    'corvallis': ['Benton'], 'philomath': ['Benton'],
+    'newberg': ['Yamhill'], 'mcminnville': ['Yamhill'], 'dayton': ['Yamhill'],
+    'yamhill': ['Yamhill'], 'sheridan': ['Yamhill'], 'amity': ['Yamhill'],
+    'lafayette': ['Yamhill'], 'dundee': ['Yamhill'], 'carlton': ['Yamhill'],
+    'independence': ['Polk'], 'monmouth': ['Polk'], 'dallas': ['Polk'],
+    'madras': ['Jefferson'], 'culver': ['Jefferson'],
+    'prineville': ['Crook'], 'powell butte': ['Crook'], 'terrebonne': ['Deschutes'],
+    'the dalles': ['Wasco'], 'hood river': ['Hood River'],
+    'saint helens': ['Columbia'], 'st. helens': ['Columbia'], 'st helens': ['Columbia'],
+    'scappoose': ['Columbia'], 'rainier': ['Columbia'], 'clatskanie': ['Columbia'],
+    'columbia city': ['Columbia'],
+    'astoria': ['Clatsop'], 'seaside': ['Clatsop'], 'warrenton': ['Clatsop'], 'hammond': ['Clatsop'],
+    'tillamook': ['Tillamook'], 'pacific city': ['Tillamook'], 'neskowin': ['Tillamook'],
+    'garibaldi': ['Tillamook'], 'nehalem': ['Tillamook'], 'rockaway beach': ['Tillamook'],
+    'otis': ['Lincoln'], 'gleneden beach': ['Lincoln'],
+    'hillsboro': ['Washington'], 'gaston': ['Washington'],
+    'portland': ['Multnomah', 'Washington', 'Clackamas'],
+    'boardman': ['Morrow'], 'irrigon': ['Morrow'],
+    'baker city': ['Baker'], 'ontario': ['Malheur'], 'crabtree': ['Linn'],
   },
   MN: {
     // Stearns (St. Cloud and Sartell spill into neighbors)

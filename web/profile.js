@@ -423,7 +423,7 @@ function opportunityRef({ kind, id, snapshot }) {
 
 export async function saveOpportunity({ kind, id, snapshot }) {
   const response = await authedFetch(
-    'saved_opportunities?on_conflict=user_id,kind,program_id,listing_id',
+    'saved_opportunities?on_conflict=user_id,kind,ref_id',
     {
       method: 'POST',
       headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
@@ -485,7 +485,7 @@ export async function unmarkApplied(programId) {
  */
 export async function recordView({ kind, id, snapshot }) {
   try {
-    await authedFetch('viewed_opportunities?on_conflict=user_id,kind,program_id,listing_id', {
+    await authedFetch('viewed_opportunities?on_conflict=user_id,kind,ref_id', {
       method: 'POST',
       headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
       body: JSON.stringify({ ...opportunityRef({ kind, id, snapshot }), viewed_at: new Date().toISOString() }),

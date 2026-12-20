@@ -134,13 +134,23 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
  * month. Anything it cannot read is returned trimmed rather than dropped: an
  * unrecognised note may still mean something to the person reading it.
  */
-export function humanizeAvailability(value) {
+export function humanizeAvailability(value, now = new Date()) {
   if (value == null || value === '') return null;
   const raw = String(value).trim();
   if (!raw) return null;
 
+  // Unix timestamps (seconds or milliseconds): the feed sends some dates as
+  // raw numbers, which showed up on cards as "1797811200000".
+  if (/^\d{10}(\d{3})?$/.test(raw)) {
+    const when = new Date(raw.length === 10 ? Number(raw) * 1000 : Number(raw));
+    if (Number.isNaN(when.getTime())) return null;
+    if (when <= now) return 'Available now';
+    const label = `Available ${MONTHS[when.getUTCMonth()]} ${when.getUTCDate()}`;
+    return when.getUTCFullYear() === now.getUTCFullYear() ? label : `${label}, ${when.getUTCFullYear()}`;
+  }
+
   const key = raw.toLowerCase();
-  if (/^(available|active|available now|vacant|ready)$/.test(key)) return 'Available now';
+  if (/^(now|available|active|available now|vacant|ready|immediately)$/.test(key)) return 'Available now';
   if (/^(unavailable|inactive|rented|leased|occupied|pending)$/.test(key)) return null;
 
   // ISO or slash dates.
@@ -348,13 +358,24 @@ export const RENTAL_REGIONS = {
   OR: ['Jackson', 'Josephine', 'Douglas', 'Klamath', 'Coos', 'Curry'],
 };
 
-/** The counties a rental search covers for these picks. */
-export function rentalCounties(state, counties) {
+const normCounty = (c) => String(c).toLowerCase().replace(/\s+county$/, '').trim();
+
+/** The wider region a county belongs to, beyond the counties picked (empty if none). */
+export function nearbyCounties(state, counties) {
   const picked = (counties || []).filter(Boolean);
   const region = RENTAL_REGIONS[String(state || '').toUpperCase()] || [];
-  const norm = (c) => String(c).toLowerCase().replace(/\s+county$/, '').trim();
-  if (!picked.some((c) => region.some((r) => norm(r) === norm(c)))) return picked;
-  return [...new Set([...picked, ...region])];
+  if (!picked.some((c) => region.some((r) => normCounty(r) === normCounty(c)))) return [];
+  return region.filter((r) => !picked.some((c) => normCounty(c) === normCounty(r)));
+}
+
+/**
+ * The counties a rental search covers for these picks: the person's own
+ * counties, plus the wider region only when they turn on "Include nearby"
+ * (zack, 2026-12-20: own county by default).
+ */
+export function rentalCounties(state, counties, { nearby = false } = {}) {
+  const picked = (counties || []).filter(Boolean);
+  return nearby ? [...new Set([...picked, ...nearbyCounties(state, picked)])] : picked;
 }
 
 // A monthly rent under this is a placeholder in the feed ($1 listings), not a
@@ -376,6 +397,7 @@ export function screenListings(listings, answers, countiesForCity) {
       : answers.county
         ? [answers.county]
         : [],
+    { nearby: answers.nearby === true },
   );
 
   const inWantedCounty = (county) => wantedCounties.some((c) => sameCounty(county, c));

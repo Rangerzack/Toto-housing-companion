@@ -126,6 +126,8 @@ a.rent:hover { border-color: var(--line-strong); }
 .plan__line--skipped strong { color: var(--muted); font-weight: 600; }
 .need { scroll-margin-top: 80px; }
 .need__foot { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; font-size: 0.875rem; }
+.nearby { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-size: 0.9375rem; cursor: pointer; }
+.nearby input { inline-size: 20px; block-size: 20px; margin: 1px 0 0; flex: none; accent-color: var(--rose); }
 .rent__acts { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; font-size: 0.875rem; }
 .consent { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 10px; }
 .consent p { margin: 0; }
@@ -229,3 +231,11 @@ h2.q { margin: 0; }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .meter i { transition: background-color 0.4s ease; }
 @media (prefers-reduced-motion: reduce) { .thread > .toto:last-child { animation: none; } .meter i { transition: none; } }
+
+/* Loading placeholders (phase 1: every section shows its shape until its data arrives). */
+.skel { display: grid; gap: 10px; margin-top: 12px; }
+.skel--rent { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.skel__row { display: block; height: 56px; border-radius: var(--r); background: linear-gradient(100deg, var(--sunk) 30%, var(--line) 50%, var(--sunk) 70%); background-size: 220% 100%; animation: skel 1.4s infinite linear; }
+.skel--rent .skel__row { height: 96px; }
+@keyframes skel { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel__row { animation: none; } }
