@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Next steps — Toto (prototype)</title>
+<link rel="stylesheet" href="proto.css">
+<link rel="stylesheet" href="c.css">
+</head>
+<body data-nav="plan" data-default="list">
+
+<template id="detail-tpl"></template>
+
+<!-- ============ VIEW: the step list ============ -->
+<div data-view="list">
+<header class="top"><a class="logo" href="#"><b data-ic="home"></b>Toto</a><span class="grow"></span><a class="btn btn--sm btn--ghost" href="#" data-ic="toto">Ask Toto</a></header>
+<main class="cwrap">
+  <div class="cgrid">
+    <div>
+      <h1>Your next steps</h1>
+      <p class="muted" style="margin-top:var(--space-1)">4 steps for this week, from the plan you built with Toto.</p>
+      <ul class="needstrip" aria-label="Your needs">
+        <li><a href="#"><span class="ok" data-ic="check"></span>Rent and housing help</a></li>
+        <li><a href="#"><span class="ok" data-ic="check"></span>Rental under $1,200</a></li>
+        <li><a href="#"><span class="sk">–</span>Other help, skipped</a></li>
+      </ul>
+
+      <section class="when" aria-labelledby="w1">
+        <h2 id="w1">Today <span class="n">· 2</span></h2>
+        <ol class="steps">
+          <li class="step sel"><button class="done" aria-label="Mark done: Call ACCESS about rent help"><span></span></button>
+            <div class="t"><a href="?view=step">Call ACCESS about rent help</a><small>Rent and housing help · ACCESS Rental Assistance</small></div>
+            <a class="btn btn--primary btn--sm" href="tel:5414140317" aria-label="Call ACCESS, (541) 414-0317" data-ic="phone"><span class="sr">Call</span></a></li>
+          <li class="step"><button class="done" aria-label="Mark done: Gather your documents"><span></span></button>
+            <div class="t"><a href="#">Gather 4 documents</a><small class="data">1 of 4 ready · ID, lease, proof of income, any notice</small></div>
+            <a class="btn btn--sm" href="#">List</a></li>
+        </ol>
+      </section>
+
+      <section class="when" aria-labelledby="w2">
+        <h2 id="w2">This week <span class="n">· 2</span></h2>
+        <ol class="steps">
+          <li class="step"><button class="done" aria-label="Mark done: Join the Section 8 waitlist"><span></span></button>
+            <div class="t"><a href="#">Join the Section 8 waitlist</a><small>Housing Authority of Jackson County · waits are often 2 to 3 years</small></div>
+            <a class="btn btn--sm" href="tel:5417795785" aria-label="Call the Housing Authority, (541) 779-5785" data-ic="phone"><span class="sr">Call</span></a></li>
+          <li class="step"><button class="done" aria-label="Mark done: Ask about a viewing"><span></span></button>
+            <div class="t"><a href="#">Ask about a viewing</a><small class="data">$1,050 · 2 bd, Medford · listings change fast</small></div>
+            <a class="btn btn--sm" href="#" aria-label="View listing" data-ic="ext"><span class="sr">View</span></a></li>
+        </ol>
+      </section>
+
+      <section class="when" aria-labelledby="w3">
+        <h2 id="w3">Waiting to hear back</h2>
+        <p class="waitempty">Nothing yet. When you apply somewhere, it moves here and Toto reminds you when to follow up. <span class="dnote">needs reminders backend</span></p>
+      </section>
+
+      <section class="when" aria-labelledby="w4">
+        <h2 id="w4">Later</h2>
+        <ol class="steps">
+          <li class="step"><button class="done" aria-label="Mark done: Look at other help"><span></span></button>
+            <div class="t"><a href="#">Look at other help</a><small>You skipped this · 2 free tax-help options</small></div>
+            <a class="btn btn--sm" href="#" data-ic="toto">With Toto</a></li>
+        </ol>
+      </section>
+      <p style="margin-top:var(--space-5)"><span class="dnote">Steps, done ticks, outcomes and dates need plan_items + plan_steps tables. Today: Saved + Applied persist.</span></p>
+    </div>
+
+    <aside class="detail-pane" aria-label="Step details">
+      <div class="detail" data-detail>
+        <p class="crumb">Rent and housing help · Today</p>
+        <h2>Call ACCESS about rent help</h2>
+        <dl class="facts">
+          <dt>Program</dt><dd>ACCESS Rental Assistance Program, ACCESS, Inc.</dd>
+          <dt>Why</dt><dd>Likely match: Jackson County renter, income under 80% of the area median</dd>
+          <dt>Have ready</dt><dd>ID, your lease, proof of income for everyone 18+</dd>
+        </dl>
+        <a class="btn btn--primary btn--block" href="tel:5414140317" data-ic="phone">Call (541) 414-0317</a>
+        <div class="script"><h3><span data-ic="toto"></span>What to say</h3><p>“Hi, I rent in Medford with my two kids and I'd like to apply for rental assistance. What do you need from me?”</p></div>
+        <div class="outcome"><h3>After you call, what happened?</h3>
+          <div class="outs"><button class="btn btn--sm">They took my application</button><button class="btn btn--sm">I left a message</button><button class="btn btn--sm">Call back later</button><button class="btn btn--sm">Not a fit</button></div></div>
+        <div class="ask"><span>Ask Toto about this step</span><button class="send" aria-label="Send" data-ic="up"></button></div>
+      </div>
+    </aside>
+  </div>
+</main>
+</div>
+
+<!-- ============ VIEW: a step on a phone ============ -->
+<div data-view="step" hidden>
+<header class="top"><a class="back" href="?view=list" data-ic="back">Next steps</a><span class="grow"></span></header>
+<main class="cwrap mobile-detail" id="mobile-detail"></main>
+</div>
+
+<script src="proto.js"></script>
+<script>
+  // reuse the desktop detail on the phone step view
+  const d = document.querySelector('[data-detail]'); const m = document.getElementById('mobile-detail');
+  if (m && d) m.append(d.cloneNode(true));
+</script>
+</body>
+</html>

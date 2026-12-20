@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Plan page — Toto (prototype)</title>
+<link rel="stylesheet" href="proto.css">
+<link rel="stylesheet" href="a.css">
+</head>
+<body data-nav="plan" data-default="plan">
+
+<!-- ============ VIEW: plan page (/plan/) ============ -->
+<div data-view="plan">
+<header class="top">
+  <a class="logo" href="#"><b data-ic="home"></b>Toto</a>
+  <span class="grow"></span>
+  <a class="btn btn--sm btn--ghost callbtn" href="tel:211">Call 211</a>
+</header>
+<main class="wrap">
+  <p class="eyebrow">Jackson County · 3 people · rent up to $1,200</p>
+  <h1>Your housing plan</h1>
+  <p class="lede">2 of your 3 needs have a next step. This plan is kept in this tab until you create an account.</p>
+  <div class="head-actions">
+    <a class="btn" href="#" data-ic="toto">Keep working with Toto</a>
+  </div>
+
+  <div class="layout" style="margin-top:var(--space-6)">
+    <section class="next" aria-labelledby="next-h">
+        <h2 id="next-h">Do this next</h2>
+        <h3>Call ACCESS about rent help</h3>
+        <p class="meta">It is the strongest match in your plan and money can come in weeks, not years.</p>
+        <div class="acts"><a class="btn btn--primary" href="tel:5414140317" data-ic="phone">Call (541) 414-0317</a><button class="btn">I called</button></div>
+      </section>
+    <ol class="needs" aria-label="Your needs, in order">
+      <li>
+        <div class="need__head"><span class="num" aria-hidden="true">1</span><h2>Rent and housing help</h2><span class="meta">2 in plan</span></div>
+        <article class="item">
+          <div class="item__top"><h3>ACCESS Rental Assistance Program</h3><span class="tag tag--todo">Not started</span></div>
+          <p class="meta">ACCESS, Inc. · Likely match</p>
+          <dl class="facts">
+            <dt>Next step</dt><dd>Call the Rent Relief team. They help with back rent, deposits and utility bills.</dd>
+            <dt>Have ready</dt><dd>ID, your lease, proof of income for everyone 18+</dd>
+          </dl>
+          <div class="acts"><a class="btn" href="tel:5414140317" data-ic="phone">Call (541) 414-0317</a><button class="btn">Details</button><button class="btn btn--ghost" aria-label="Change status">Update status</button></div>
+        </article>
+        <article class="item">
+          <div class="item__top"><h3>Housing Choice Voucher Program (Section 8)</h3><span class="tag tag--plain">Saved</span></div>
+          <p class="meta">Housing Authority of Jackson County · Likely match</p>
+          <dl class="facts">
+            <dt>Next step</dt><dd>Join the waitlist while it is open. Waits are often 2 to 3 years, so apply now.</dd>
+          </dl>
+          <div class="acts"><a class="btn" href="tel:5417795785" data-ic="phone">Call (541) 779-5785</a><button class="btn">Details</button><button class="btn btn--ghost">Update status</button></div>
+        </article>
+        <div class="need__foot"><a class="link" href="#">See all 15 options</a><a class="link" href="#" data-ic="toto">Work on this with Toto</a></div>
+      </li>
+      <li>
+        <div class="need__head"><span class="num" aria-hidden="true">2</span><h2>Rentals under $1,200</h2><span class="meta">1 in plan</span></div>
+        <article class="item">
+          <div class="item__top"><h3 class="data">$1,050 a month · 2 bd, Medford</h3><span class="tag tag--plain">Saved</span></div>
+          <p class="meta">1 Oak St, Medford · $150 under your cap</p>
+          <dl class="facts"><dt>Next step</dt><dd>Call to ask about a viewing. Listings change fast.</dd></dl>
+          <div class="acts"><a class="btn" href="#" data-ic="ext">View listing</a><button class="btn btn--ghost">Update status</button></div>
+        </article>
+        <div class="need__foot"><a class="link" href="#">See all 3 rentals</a><a class="link" href="#" data-ic="toto">Work on this with Toto</a></div>
+      </li>
+      <li>
+        <div class="need__head"><span class="num num--skip" aria-hidden="true">3</span><h2>Other help</h2><span class="meta">Skipped</span></div>
+        <div class="skipped"><p class="muted">You skipped this for now. 2 free tax-help options may put money back in your pocket.</p><a class="btn btn--sm" href="#" data-ic="toto">Work on this with Toto</a></div>
+      </li>
+    </ol>
+
+    <aside class="aside">
+      <section class="panel" aria-labelledby="docs-h">
+        <h2 id="docs-h">Documents to gather</h2>
+        <p class="meta" style="margin-bottom:var(--space-2)">From the programs in your plan. <span class="dnote">ticks: tab only until backend</span></p>
+        <ul class="checks">
+          <li><label><input type="checkbox" checked> Photo ID for every adult</label></li>
+          <li><label><input type="checkbox"> Lease or rental agreement</label></li>
+          <li><label><input type="checkbox"> Proof of income, last 30 days, everyone 18+</label></li>
+          <li><label><input type="checkbox"> Any eviction or past-due notice</label></li>
+        </ul>
+      </section>
+      <section class="panel save">
+        <h2>Keep this plan</h2>
+        <p>Create a free account to keep your plan on any device and let Toto help you apply.</p>
+        <a class="btn btn--solid" href="#">Create an account</a>
+      </section>
+    </aside>
+  </div>
+  <p style="margin-top:var(--space-6)"><span class="dnote">Status menu: Not started · Called · Applied · On waitlist · Approved · Not approved. Only Saved + Applied persist today; the rest need a plan_items table.</span></p>
+</main>
+</div>
+
+<!-- ============ VIEW: building in chat, with the plan tray ============ -->
+<div data-view="chat" data-nav="home" hidden>
+<header class="top"><a class="logo" href="#"><b data-ic="home"></b>Toto</a><span class="grow"></span><a class="btn btn--sm btn--ghost" href="#">Sign in</a></header>
+<main class="chatwrap">
+  <p class="you">about 2000 a month</p>
+  <p class="say">That's about $24,000 a year.</p>
+  <p class="receipt" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Added to your plan: ACCESS Rental Assistance Program</span></p>
+  <h2 class="chat-h">Next: rentals under $1,200</h2>
+  <p class="say" style="margin-top:0">3 rentals are under your cap. Save the one you want to call about first.</p>
+  <ul class="group">
+    <li><div class="t"><strong class="data">$990 · 2 bd, Ashland</strong><span class="meta">$210 under your cap</span></div><button class="btn btn--primary btn--sm">Add to plan</button></li>
+    <li><div class="t"><strong class="data">$1,050 · 2 bd, Medford</strong><span class="meta">$150 under your cap</span></div><button class="btn btn--sm">Add to plan</button></li>
+    <li><div class="t"><strong class="data">$1,150 · 2 bd, Central Point</strong><span class="meta">$50 under your cap</span></div><button class="btn btn--sm">Add to plan</button></li>
+  </ul>
+  <button class="btn">Skip for now</button>
+</main>
+<div class="dock"><div class="dock__in">
+  <a class="tray" href="#"><span class="tl"><b>Your plan</b> · 1 of 3</span><span class="pips" aria-hidden="true"><i class="on"></i><i></i><i></i></span><span class="go">See plan <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></a>
+  <div class="composer"><span>Ask Toto anything</span><button class="send" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button></div>
+</div></div>
+</div>
+
+<!-- ============ VIEW: plan finished in chat ============ -->
+<div data-view="ready" data-nav="home" hidden>
+<header class="top"><a class="logo" href="#"><b data-ic="home"></b>Toto</a><span class="grow"></span><a class="btn btn--sm btn--ghost" href="#">Sign in</a></header>
+<main class="chatwrap">
+  <p class="receipt" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Added to your plan: $1,050 · 2 bd, Medford</span></p>
+  <p class="you">skip other help</p>
+  <section class="ready" aria-labelledby="ready-h">
+    <h2 id="ready-h">Your housing plan is ready</h2>
+    <p class="muted">Start with the first call. You can come back to any need with me later.</p>
+    <ol>
+      <li><span class="ck" data-ic="check"></span><span><strong>Rent and housing help</strong><br><span class="meta">ACCESS Rental Assistance, Section 8 waitlist</span></span></li>
+      <li><span class="ck" data-ic="check"></span><span><strong>Rentals under $1,200</strong><br><span class="meta">$1,050 · 2 bd, Medford</span></span></li>
+      <li><span class="muted" style="width:20px;text-align:center">–</span><span><strong>Other help</strong><br><span class="meta">Skipped for now</span></span></li>
+    </ol>
+    <div class="acts"><a class="btn btn--primary" href="a-plan-page.html">See my plan</a><button class="btn">Keep working with Toto</button></div>
+  </section>
+</main>
+<div class="dock"><div class="dock__in">
+  <div class="composer"><span>Ask about your plan…</span><button class="send" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button></div>
+</div></div>
+</div>
+
+<script src="proto.js"></script>
+</body>
+</html>
