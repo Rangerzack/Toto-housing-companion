@@ -1,3 +1,4 @@
+import { sectionOf } from './result-sections.js?v=__BUILD__';
 import {
   SUPABASE_URL,
   FORMS_BUCKET,
@@ -1274,21 +1275,6 @@ const FIT_LABELS = {
   firstTimeBuyer: 'For first-time buyers',
   unhoused: 'For people without stable housing',
 };
-
-// Results group by what a program actually is, so rent help, homebuying
-// help, and utility help never interleave. Classification order matters:
-// hybrid categories (utility payment + housing stabilisation) count as
-// their primary thing, checked first.
-const RESULT_SECTIONS = [
-  { id: 'buy', label: 'Buying a home', test: /down payment|homebuyer|home ?ownership/i },
-  { id: 'repair', label: 'Home repair', test: /home repair|rehabilitation|weatheriz/i },
-  { id: 'utility', label: 'Utility bills', test: /utility|energy|heat|water|sewer|electric|gas/i },
-  { id: 'housing', label: 'Housing & rent help', test: /rent|housing|shelter|homeless|stabili|eviction/i },
-];
-
-function sectionOf(category) {
-  return RESULT_SECTIONS.find((s) => s.test.test(category || ''))?.id || 'other';
-}
 
 // Sections the person actually asked about come first.
 function sectionDisplayOrder() {
