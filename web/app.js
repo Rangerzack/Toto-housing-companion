@@ -1,3 +1,4 @@
+import { sectionOf } from './result-sections.js?v=__BUILD__';
 import {
   SUPABASE_URL,
   FORMS_BUCKET,
@@ -7,6 +8,7 @@ import {
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
 import { screenAll, questionImpact, moveInPrograms } from './matcher.js?v=__BUILD__';
+import { plainProgramText } from './plain-text.js?v=__BUILD__';
 // Shared with the signed-in dashboard so both read the catalogue identically.
 import {
   fetchProgramCatalogue,
@@ -325,6 +327,10 @@ function restart() {
   $$('input[type="radio"], input[type="checkbox"]').forEach((input) => {
     input.checked = false;
   });
+  // Bedrooms and bathrooms default to "Any", which is what no answer means.
+  $$('#bedrooms-choices input[value="any"], #bathrooms-choices input[value="any"]').forEach((input) => {
+    input.checked = true;
+  });
   $('#county-choices').replaceChildren();
   $('#county-filter').hidden = true;
   $('#county-filter').value = '';
@@ -345,6 +351,13 @@ function restart() {
   showStep('intro');
 }
 
+const GATE_HINTS = {
+  state: 'Pick your state to continue.',
+  county: 'Pick at least one area to continue.',
+  help: 'Pick at least one kind of help to continue.',
+  situation: 'Pick the one that fits to continue.',
+};
+
 // A step's Continue button stays disabled until that step has an answer.
 function refreshContinueButtons() {
   const gates = {
@@ -355,7 +368,16 @@ function refreshContinueButtons() {
   };
   for (const [step, answered] of Object.entries(gates)) {
     const btn = $(`.step[data-step="${step}"] [data-action="next"]`);
-    if (btn) btn.disabled = !answered;
+    if (!btn) continue;
+    btn.disabled = !answered;
+    // A disabled button can't say why, so a line beside it does.
+    let why = btn.parentElement.querySelector('.step__gate');
+    if (!why && GATE_HINTS[step]) {
+      why = el('p', { class: 'step__gate', id: `gate-${step}`, text: GATE_HINTS[step] });
+      btn.parentElement.append(why);
+      btn.setAttribute('aria-describedby', why.id);
+    }
+    if (why) why.hidden = Boolean(answered);
   }
 }
 
@@ -740,8 +762,9 @@ function hydrateUi() {
   for (const need of answers.help) check('#help-choices input', need);
   buildSituationChoices();
   check('#situation-choices input', answers.situation);
-  if (answers.bedrooms != null) check('#bedrooms-choices input', String(answers.bedrooms));
-  if (answers.bathrooms != null) check('#bathrooms-choices input', String(answers.bathrooms));
+  // No answer means "Any", so that option shows as chosen rather than none.
+  check('#bedrooms-choices input', String(answers.bedrooms ?? 'any'));
+  check('#bathrooms-choices input', String(answers.bathrooms ?? 'any'));
   if (answers.maxRent != null) $('#max-rent').value = currency.format(answers.maxRent);
   $('#household-size').value = String(answers.householdSize);
   check('input[name="income-period"]', answers.incomePeriod || 'year');
@@ -1127,7 +1150,9 @@ function buildListingsSection() {
         el('span', {
           text: isMissingApi
             ? 'The rental listings source isn’t configured yet — see the rental search section of web/README.md.'
-            : `Couldn't load rental listings: ${listingsError.message}`,
+            : listingsError.message === 'rate_limited'
+              ? 'Rental listings are busy right now. Try again in a minute.'
+              : 'Rental listings didn’t load. Your program results are unaffected.',
         }),
         !isMissingApi &&
           el('button', {
@@ -1251,21 +1276,6 @@ const FIT_LABELS = {
   unhoused: 'For people without stable housing',
 };
 
-// Results group by what a program actually is, so rent help, homebuying
-// help, and utility help never interleave. Classification order matters:
-// hybrid categories (utility payment + housing stabilisation) count as
-// their primary thing, checked first.
-const RESULT_SECTIONS = [
-  { id: 'buy', label: 'Buying a home', test: /down payment|homebuyer|home ?ownership/i },
-  { id: 'repair', label: 'Home repair', test: /home repair|rehabilitation|weatheriz/i },
-  { id: 'utility', label: 'Utility bills', test: /utility|energy|heat|water|sewer|electric|gas/i },
-  { id: 'housing', label: 'Housing & rent help', test: /rent|housing|shelter|homeless|stabili|eviction/i },
-];
-
-function sectionOf(category) {
-  return RESULT_SECTIONS.find((s) => s.test.test(category || ''))?.id || 'other';
-}
-
 // Sections the person actually asked about come first.
 function sectionDisplayOrder() {
   const wants = {
@@ -1336,7 +1346,7 @@ function renderResultCard(match, { lead = false } = {}) {
       program.max_benefit
         ? el('p', { class: 'result__gets' }, [
             el('span', { class: 'result__gets-label', text: 'May get:' }),
-            el('span', { text: program.max_benefit }),
+            el('span', { text: plainProgramText(program.max_benefit) }),
           ])
         : null,
     ]),
@@ -1543,14 +1553,14 @@ function openProgramDialog(match) {
   if (eligibility.summary) {
     facts.append(
       el('h4', { class: 'pdialog__label', text: 'Why this may help' }),
-      el('p', { class: 'pdialog__text', text: eligibility.summary }),
+      el('p', { class: 'pdialog__text', text: plainProgramText(eligibility.summary) }),
     );
   }
   const benefit = program.benefit_summary || program.max_benefit;
   if (benefit) {
     facts.append(
       el('h4', { class: 'pdialog__label', text: 'What you may receive' }),
-      el('p', { class: 'pdialog__text pdialog__text--strong', text: benefit }),
+      el('p', { class: 'pdialog__text pdialog__text--strong', text: plainProgramText(benefit) }),
     );
   }
   if (program.required_documents) {
@@ -1917,12 +1927,12 @@ function renderBestCard(match) {
     el('h3', { class: 'best__name', text: program.program_name }),
     el('p', { class: 'best__where', text: programWhere(program) }),
     eligibility.summary
-      ? el('p', { class: 'best__summary', text: eligibility.summary })
+      ? el('p', { class: 'best__summary', text: plainProgramText(eligibility.summary) })
       : null,
     benefit
       ? el('div', { class: 'best__gets' }, [
           el('span', { class: 'best__gets-label', text: 'What you may receive' }),
-          el('strong', { text: benefit }),
+          el('strong', { text: plainProgramText(benefit) }),
         ])
       : null,
     match.verdict === 'possible' && match.checks.length

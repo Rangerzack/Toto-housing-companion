@@ -87,7 +87,11 @@ pagination to 500 rows; the deploy-functions workflow ships it (needs the
 `SUPABASE_ACCESS_TOKEN` repo secret). `web/housing.js` (no DOM, testable
 alone) normalizes and screens listings; the API has no county field, so
 `CITY_COUNTIES` in `web/config.js` maps cities to counties — unmapped
-cities are shown, never hidden, per the no-hard-exclusion rule. A broken
+cities are shown, never hidden, per the no-hard-exclusion rule. The feed also
+carries office, retail and warehouse space: `isNonResidential()` drops a
+listing that says it is commercial (in its category, name, or description,
+e.g. "commercial", "office space", a 3-5 year lease), so the screener, the
+dashboard and the hub never show it. Silence about use keeps a listing. A broken
 listings feed degrades to an inline note; it never blocks program results.
 
 ## Affordable properties (waitlists)

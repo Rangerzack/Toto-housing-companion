@@ -34,10 +34,15 @@
     <div class="testing-banner" role="note">
       <div class="wrap testing-banner__inner">
         <span class="testing-banner__tag">Draft</span>
-        <p>
+        <p class="testing-banner__full">
           This tool is being tested and is not official. Program details and
           income figures are estimates — always confirm directly with the
           program before making decisions.
+        </p>
+        <!-- Small phones get the same warning in one line, so the question
+             itself is still on the first screen. -->
+        <p class="testing-banner__short">
+          Not official. Figures are estimates, so confirm with each program.
         </p>
       </div>
     </div>
@@ -53,7 +58,7 @@
             </svg>
           </span>
           <span class="brand__text">
-            <strong>Toto Housing Companion</strong>
+            <strong>Toto<span class="brand__long"> Housing Companion</span></strong>
             <small>Oregon, Minnesota &amp; California</small>
           </span>
         </div>
@@ -252,7 +257,7 @@
 
         <p class="choices__group">Bedrooms (at least)</p>
         <div class="choices choices--grid choices--pills" role="radiogroup" aria-labelledby="bedrooms-label" id="bedrooms-choices">
-          <label class="choice"><input type="radio" name="bedrooms" value="any" /><span class="choice__body"><span class="choice__title">Any</span></span></label>
+          <label class="choice"><input type="radio" name="bedrooms" value="any" checked /><span class="choice__body"><span class="choice__title">Any</span></span></label>
           <label class="choice"><input type="radio" name="bedrooms" value="0" /><span class="choice__body"><span class="choice__title">Studio +</span></span></label>
           <label class="choice"><input type="radio" name="bedrooms" value="1" /><span class="choice__body"><span class="choice__title">1 +</span></span></label>
           <label class="choice"><input type="radio" name="bedrooms" value="2" /><span class="choice__body"><span class="choice__title">2 +</span></span></label>
@@ -263,7 +268,7 @@
 
         <p class="choices__group">Bathrooms (at least)</p>
         <div class="choices choices--grid choices--pills" role="radiogroup" aria-labelledby="bathrooms-label" id="bathrooms-choices">
-          <label class="choice"><input type="radio" name="bathrooms" value="any" /><span class="choice__body"><span class="choice__title">Any</span></span></label>
+          <label class="choice"><input type="radio" name="bathrooms" value="any" checked /><span class="choice__body"><span class="choice__title">Any</span></span></label>
           <label class="choice"><input type="radio" name="bathrooms" value="1" /><span class="choice__body"><span class="choice__title">1 +</span></span></label>
           <label class="choice"><input type="radio" name="bathrooms" value="2" /><span class="choice__body"><span class="choice__title">2 +</span></span></label>
           <label class="choice"><input type="radio" name="bathrooms" value="3" /><span class="choice__body"><span class="choice__title">3 +</span></span></label>
