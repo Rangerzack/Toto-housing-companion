@@ -85,3 +85,25 @@ export function isWaitlistProgram(program) {
   const text = `${program?.program_name || ''} ${program?.category || ''}`;
   return /housing choice voucher|section 8|public housing|project[- ]based|\bvoucher\b|subsidi[sz]ed (?:rental|housing)/i.test(text);
 }
+
+// States whose affordable-building (waitlist) data is loaded. Range has no
+// Orange County database yet (pilot readiness CA-2), so a California
+// household sees "coming soon", never "none in your area".
+export const WAITLIST_DATA_STATES = ['OR', 'MN'];
+
+/**
+ * Which empty or error state the waitlist list is in, or null when there are
+ * rows to show. Kept apart from the DOM so each case can be tested:
+ *   loading | error | coverage (no data for this region yet) |
+ *   none (covered, nothing on file here) | filtered (filters hide them all)
+ */
+export function waitlistState({ state, properties, matched, visible }) {
+  if (properties === undefined) return 'loading';
+  if (!WAITLIST_DATA_STATES.includes(String(state || '').toUpperCase())) return 'coverage';
+  if (properties === null) return 'error';
+  if (!matched) return 'none';
+  if (!visible) return 'filtered';
+  return null;
+}
+
+export const WAITLIST_COMING_SOON = 'Affordable-building waitlist data for Orange County is coming soon — try Programs or Rentals.';

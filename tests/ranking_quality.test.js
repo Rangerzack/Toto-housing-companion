@@ -40,3 +40,19 @@ Deno.test('guidance is read from the category, not from mentions of referral', (
   assert(isGuidanceOnly({ category: 'Legal aid - eviction defense' }));
   assert(!isGuidanceOnly({ category: 'Rental crisis fund - homelessness prevention' }));
 });
+
+// Pilot readiness MATCH-3: lower-relevance programs move behind a disclosure
+// without being dropped or re-ordered.
+import { splitByRelevance } from '../web/hub/plan.js';
+
+Deno.test('lower-relevance resources are split out, kept, and keep their order', () => {
+  const m = (id, extra = {}) => ({ program: { program_id: id }, verdict: 'possible', rulesOnFile: true, verified: true, ...extra });
+  const rows = [m('RENT'), m('TAX'), m('UTIL', { verdict: 'likely' }), m('LEAD', { verified: false }), m('JOBS'), m('NORULES', { rulesOnFile: false })];
+  const lineOf = new Map([['RENT', 'housing'], ['TAX', 'other'], ['UTIL', 'utility'], ['LEAD', 'housing'], ['NORULES', 'utility']]);
+  const { main, others } = splitByRelevance(rows, lineOf);
+  const ids = (xs) => xs.map((x) => x.program.program_id);
+  if (JSON.stringify(ids(main)) !== JSON.stringify(['RENT', 'UTIL'])) throw new Error(ids(main).join());
+  if (JSON.stringify(ids(others)) !== JSON.stringify(['TAX', 'LEAD', 'JOBS', 'NORULES'])) throw new Error(ids(others).join());
+  if (main.length + others.length !== rows.length) throw new Error('dropped');
+  if (rows.find((r) => r.program.program_id === 'TAX').verdict !== 'possible') throw new Error('verdict changed');
+});

@@ -6,7 +6,7 @@
 
 import { loadProfile, profileToAnswers, loadSaved, saveOpportunity, unsaveOpportunity, updateSavedTracking, markApplied } from '../profile.js?v=__BUILD__';
 import { blankAnswers } from '../hub/flow.js?v=__BUILD__';
-import { isChosen, toggleChoice, setTracking, trackingFromRow, trackKey } from '../hub/plan.js?v=__BUILD__';
+import { isChosen, toggleChoice, setTracking, trackingFromRow, trackKey, ELSEWHERE } from '../hub/plan.js?v=__BUILD__';
 
 const HUB_SESSION = 'toto-hub';
 
@@ -42,6 +42,8 @@ export function waitlistSnapshot(property) {
     phone: property.phone || null,
     url: property.application_url || (/^https:\/\//.test(property.webpage || '') ? property.webpage : null),
     waitlist: property.waitlist_status || null,
+    county: property.county || null,
+    state: property.state_code || null,
     estimate: property.waitlist_estimate || null,
   };
 }
@@ -60,7 +62,9 @@ export async function mergeSaved(plan, lines) {
     let ref = null;
     let lineId = null;
     if (row.kind === 'program') {
-      lineId = lineOf.get(row.program_id);
+      // Not in today's results (another area, or a changed answer): kept
+      // apart, never dropped (REGION-1).
+      lineId = lineOf.get(row.program_id) || ELSEWHERE;
       ref = { kind: 'program', id: row.program_id, name: row.program_id };
     } else if (row.kind === 'listing' && row.snapshot) {
       lineId = row.snapshot.kind === 'affordable' ? 'waitlists' : 'rentals';

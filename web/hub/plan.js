@@ -104,9 +104,49 @@ export function toggleChoice(plan, lineId, ref) {
   return true;
 }
 
+// Programs in the plan that today's results no longer hold: the person moved
+// area (or state), or changed an answer (pilot readiness REGION-1). They are
+// kept, with their status and notes, and shown apart as "may no longer serve
+// your area"; they are never silently dropped. 'elsewhere' holds saved items
+// that never had a need in this area (mergeSaved).
+export const ELSEWHERE = 'elsewhere';
+
+/** [{ lineId, ref }] for every program choice not among the current results. */
+export function programsOutsideResults(plan, lines) {
+  const current = new Set(lines.flatMap((l) => l.items.map((m) => String(m.program.program_id))));
+  const out = [];
+  const seen = new Set();
+  for (const [lineId, refs] of Object.entries(plan.chosen)) {
+    for (const ref of refs) {
+      if (ref.kind !== 'program' || current.has(String(ref.id)) || seen.has(String(ref.id))) continue;
+      seen.add(String(ref.id));
+      out.push({ lineId, ref });
+    }
+  }
+  return out;
+}
+
+// Pilot readiness MATCH-3: lower-relevance programs (tax help, employment,
+// anything outside the needs the person named, and records with no rules on
+// file or not yet verified) are kept but shown after the rest, behind a
+// "More helpful resources" disclosure. Presentation only: verdicts and the
+// matcher's order are untouched, and a need filter shows everything in it.
+export const isOtherResource = (m, lineId) => lineId === 'other' || m.rulesOnFile === false || m.verified === false;
+
+/** { main, others } in the matcher's order. lineOf: program_id -> need id. */
+export function splitByRelevance(matches, lineOf) {
+  const main = [];
+  const others = [];
+  for (const m of matches) (isOtherResource(m, lineOf.get(m.program.program_id) || 'other') ? others : main).push(m);
+  return { main, others };
+}
+
 /** Needs decided (chosen or skipped) out of all needs. */
 export function planProgress(lines, plan) {
-  const decided = lines.filter((l) => choicesFor(plan, l.id).length || plan.skipped.has(l.id)).length;
+  // A choice counts only while the need still holds it: a program kept from
+  // another area (programsOutsideResults) doesn't decide today's need.
+  const holds = (l, ref) => !l.items?.length || ref.kind !== 'program' || l.items.some((m) => String(m.program.program_id) === String(ref.id));
+  const decided = lines.filter((l) => choicesFor(plan, l.id).some((ref) => holds(l, ref)) || plan.skipped.has(l.id)).length;
   return [decided, lines.length];
 }
 

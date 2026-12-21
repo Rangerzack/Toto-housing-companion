@@ -79,7 +79,15 @@ export function readRule(text) {
 export function standardForProgram(program) {
   const declared = program.income_rule?.standard_id;
   if (declared) return declared;
-  return program.category === 'Utility Reduction' ? 'OR-SMI' : 'HUD-MFI';
+  // Utility programs are LIHEAP-style and test against their OWN state's
+  // median (pilot readiness REGION-1: this used to be OR-SMI for every
+  // state, so a Minnesota or California utility program with no rule row
+  // would have been measured against Oregon's figures).
+  if (program.category === 'Utility Reduction') {
+    const state = program.state_code || program.program_counties?.[0]?.state_code || 'OR';
+    return `${state}-SMI`;
+  }
+  return 'HUD-MFI';
 }
 
 /**
@@ -409,7 +417,11 @@ export function evaluateProgram(program, answers, lookup, proportional) {
 
   if (amiMax && answers.income != null) {
     if (!limit) {
-      note(`Has an income limit (${amiMax}% of median) that isn't published for your area yet — ask the program directly.`);
+      // No current figure: never published for this area, or this year's
+      // figures expired and the new ones aren't loaded yet (Oregon SMI after
+      // 2026-09-30, pilot readiness OR-1). v_current_income_limits drops
+      // expired rows, so an out-of-date limit can never produce a verdict.
+      note(`Has an income limit (${amiMax}% of median). Toto doesn't have this year's figure for your area yet, so ask the program what the current limit is.`);
     } else if (limit.approximate) {
       // Never exclude on a scaled figure; it isn't a published limit.
       if (answers.income > limit.amount) {

@@ -24,7 +24,7 @@ import { CIRCUMSTANCE_FIELDS, knownCircumstances, inferFromProfile } from './flo
 import { encodeShareHash, decodeShareHash } from '../share-hash.js?v=__BUILD__';
 import { pickCrisisLine, phoneLink } from '../crisis.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
-import { plainProgramText } from '../plain-text.js?v=__BUILD__';
+import { plainProgramText, applicantText } from '../plain-text.js?v=__BUILD__';
 import { understand, placeFromProfile, readEverything, YES, NO } from './understand.js?v=__BUILD__';
 import { STEPS, blankAnswers, nextStep, applyAnswer, progress, stepsFor, circumstanceOptions, parseMoney } from './flow.js?v=__BUILD__';
 
@@ -474,7 +474,7 @@ const resultsAnchor = (props) => el('a', { ...props, href: resultsLink(), onclic
 function programItem(match, index = 0) {
   const { program } = match;
   const phone = phoneLink(program.contacts?.phone);
-  const benefit = plainProgramText(program.benefit_summary || program.max_benefit);
+  const benefit = applicantText(program.benefit_summary || program.max_benefit, 'benefit');
   let action;
   if (user) {
     action = el('button', { type: 'button', class: 'go go--primary', text: 'Help me apply', onclick: () => sendChat(`Help me apply for ${program.program_name}`) });
@@ -697,7 +697,7 @@ function needFoot(line, more) {
 
 function planItem(match, index, line) {
   const { program } = match;
-  const benefit = plainProgramText(program.benefit_summary || program.max_benefit);
+  const benefit = applicantText(program.benefit_summary || program.max_benefit, 'benefit');
   const inPlan = isChosen(plan, line.id, program.program_id);
   return el('li', { class: 'item' }, [
     el('span', { class: 'ico', 'aria-hidden': 'true' }, [icon(iconFor(program))]),

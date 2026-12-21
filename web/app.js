@@ -8,7 +8,7 @@ import {
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
 import { screenAll, questionImpact, moveInPrograms } from './matcher.js?v=__BUILD__';
-import { plainProgramText } from './plain-text.js?v=__BUILD__';
+import { plainProgramText, applicantText } from './plain-text.js?v=__BUILD__';
 // Shared with the signed-in dashboard so both read the catalogue identically.
 import {
   fetchProgramCatalogue,
@@ -914,14 +914,14 @@ function renderPlan() {
     );
 
     const steps = [];
-    const openness = [program.application_status, program.application_window]
+    const openness = [applicantText(program.application_status, 'status'), applicantText(program.application_window, 'hours')]
       .filter(Boolean)
       .join(' — ');
     if (openness) steps.push(['Is it open?', openness]);
-    if (program.application_method) steps.push(['How to apply', program.application_method]);
-    if (program.required_documents) steps.push(['What to bring', program.required_documents]);
+    if (program.application_method) steps.push(['How to apply', applicantText(program.application_method, 'method')]);
+    if (program.required_documents) steps.push(['What to bring', applicantText(program.required_documents, 'documents')]);
     if (contacts.address) steps.push(['Where', contacts.address]);
-    if (contacts.intake_hours) steps.push(['Hours', contacts.intake_hours]);
+    if (applicantText(contacts.intake_hours, 'hours')) steps.push(['Hours', applicantText(contacts.intake_hours, 'hours')]);
     if (steps.length) {
       item.append(
         el(
@@ -1371,7 +1371,7 @@ function renderResultCard(match, { lead = false } = {}) {
       program.max_benefit
         ? el('p', { class: 'result__gets' }, [
             el('span', { class: 'result__gets-label', text: 'May get:' }),
-            el('span', { text: plainProgramText(program.max_benefit) }),
+            el('span', { text: applicantText(program.max_benefit, 'benefit') }),
           ])
         : null,
     ]),
@@ -1527,12 +1527,13 @@ function openProgramDialog(match) {
     ]);
   }
   if (program.application_method) {
-    steps.push([program.application_method, null]);
+    steps.push([applicantText(program.application_method, 'method'), null]);
   } else if (!firstNumber && program.source_url) {
     steps.push(['Apply through the program’s own website', null]);
   }
   if (program.required_documents) {
-    steps.push([`Bring what they ask for: ${program.required_documents}`, null]);
+    const docs = applicantText(program.required_documents, 'documents');
+    steps.push([/^Ask the program/.test(docs) ? docs : `Bring what they ask for: ${docs}`, null]);
   }
   if (isWaitlistProgram(program)) {
     steps.push([WAITLIST_NOTE, null]);
@@ -1567,12 +1568,12 @@ function openProgramDialog(match) {
     match.openness?.note
       ? el('p', { class: 'pdialog__open' }, [
           el('span', { class: `dot dot--${match.openness.state === 'closed' ? 'closed' : 'open'}`, 'aria-hidden': 'true' }),
-          [match.openness.note, contacts.intake_hours].filter(Boolean).join(' · '),
+          [match.openness.note, applicantText(contacts.intake_hours, 'hours')].filter(Boolean).join(' · '),
         ])
       : program.application_status || contacts.intake_hours
         ? el('p', { class: 'pdialog__open' }, [
             el('span', { class: 'dot dot--open', 'aria-hidden': 'true' }),
-            [program.application_status, contacts.intake_hours].filter(Boolean).join(' · '),
+            [applicantText(program.application_status, 'status'), applicantText(contacts.intake_hours, 'hours')].filter(Boolean).join(' · '),
           ])
         : null,
     match.bundledWith ? el('p', { class: 'pdialog__text', text: match.bundledWith.note }) : null,
@@ -1586,20 +1587,20 @@ function openProgramDialog(match) {
   if (eligibility.summary) {
     facts.append(
       el('h4', { class: 'pdialog__label', text: 'Why this may help' }),
-      el('p', { class: 'pdialog__text', text: plainProgramText(eligibility.summary) }),
+      el('p', { class: 'pdialog__text', text: applicantText(eligibility.summary, 'summary') }),
     );
   }
   const benefit = program.benefit_summary || program.max_benefit;
   if (benefit) {
     facts.append(
       el('h4', { class: 'pdialog__label', text: 'What you may receive' }),
-      el('p', { class: 'pdialog__text pdialog__text--strong', text: plainProgramText(benefit) }),
+      el('p', { class: 'pdialog__text pdialog__text--strong', text: applicantText(benefit, 'benefit') }),
     );
   }
   if (program.required_documents) {
     facts.append(
       el('h4', { class: 'pdialog__label', text: 'What you need' }),
-      el('p', { class: 'pdialog__text', text: program.required_documents }),
+      el('p', { class: 'pdialog__text', text: applicantText(program.required_documents, 'documents') }),
     );
   }
   if (match.checks?.length) {
@@ -1630,7 +1631,7 @@ function openProgramDialog(match) {
     place.push(
       el('div', {}, [
         el('h4', { class: 'pdialog__label', text: 'Hours & contact' }),
-        contacts.intake_hours ? el('p', { class: 'pdialog__text', text: contacts.intake_hours }) : null,
+        applicantText(contacts.intake_hours, 'hours') ? el('p', { class: 'pdialog__text', text: applicantText(contacts.intake_hours, 'hours') }) : null,
         phone ? el('p', { class: 'pdialog__text', text: phone }) : null,
         contacts.email ? el('p', { class: 'pdialog__text', text: contacts.email }) : null,
       ]),
@@ -1959,21 +1960,21 @@ function renderBestCard(match) {
     el('h3', { class: 'best__name', text: program.program_name }),
     el('p', { class: 'best__where', text: programWhere(program) }),
     eligibility.summary
-      ? el('p', { class: 'best__summary', text: plainProgramText(eligibility.summary) })
+      ? el('p', { class: 'best__summary', text: applicantText(eligibility.summary, 'summary') })
       : null,
     benefit
       ? el('div', { class: 'best__gets' }, [
           el('span', { class: 'best__gets-label', text: 'What you may receive' }),
-          el('strong', { text: plainProgramText(benefit) }),
+          el('strong', { text: applicantText(benefit, 'benefit') }),
         ])
       : null,
     match.verdict === 'possible' && match.checks.length
       ? el('p', { class: 'best__check', text: `◔ ${match.checks[0]}` })
       : null,
-    program.contacts?.intake_hours
+    applicantText(program.contacts?.intake_hours, 'hours')
       ? el('p', { class: 'best__status' }, [
           el('span', { class: 'dot dot--open', 'aria-hidden': 'true' }),
-          program.contacts.intake_hours,
+          applicantText(program.contacts.intake_hours, 'hours'),
         ])
       : null,
     el('div', { class: 'best__actions' }, [
@@ -2356,7 +2357,7 @@ async function renderResults() {
     const area = rentalCounties(answers.state, answers.counties || [], { nearby: answers.nearby === true });
     const properties = await fetchAffordable(answers.state, area);
     if (seq !== renderSeq) return;
-    const affordable = screenAffordable(properties, answers, limitLookup, area);
+    const affordable = screenAffordable(properties || [], answers, limitLookup, area);
     if (affordable.length) host.append(buildAffordableSection(affordable));
   }
 

@@ -295,12 +295,21 @@ INACTIVE_PATTERNS = [
     # A rule about how another program works (voucher portability), not
     # something anyone applies to.
     (re.compile(r'not a separate program', re.I), 'Rule of another program, not a program'),
+    # Pilot readiness data audit (2026-12-21): rows the research itself says
+    # not to send anyone to were still loading active ("DO NOT REFER.
+    # Retained deliberately as a negative result"; "one-time funds exhausted
+    # ... no further commitments accepted"; "No Aliso Viejo homeowner repair
+    # program was found"). The summary is read too, since that is where
+    # researchers wrote it.
+    (re.compile(r'\bdo not refer\b', re.I), 'Recorded as not available here'),
+    (re.compile(r'funds (?:are )?exhausted|no further commitments', re.I), 'Program ended'),
+    (re.compile(r'^\s*no\b[^.;]{0,80}\bprogram(?:me)? was found', re.I | re.M), 'Recorded as not available here'),
 ]
 
 
 def inactive_reason_for(*fields):
     """First reason this row is not an applyable program, or None."""
-    blob = ' '.join(f for f in fields if f)
+    blob = '\n'.join(f for f in fields if f)
     for pattern, reason in INACTIVE_PATTERNS:
         if pattern.search(blob):
             return reason
@@ -318,7 +327,8 @@ def build_batches(data, g, state):
             continue
 
         inactive = inactive_reason_for(
-            g(r, 'Category'), g(r, 'Application Status'), g(r, 'Program Name'))
+            g(r, 'Category'), g(r, 'Application Status'), g(r, 'Program Name'),
+            g(r, 'Eligibility Summary'))
 
         programs.append((
             pid, g(r, 'Program Name'), g(r, 'Category'), g(r, 'Administrator'),

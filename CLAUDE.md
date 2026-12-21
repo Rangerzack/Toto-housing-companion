@@ -97,6 +97,18 @@ with zack's OK) via `web/plan/plan-state.js`. Waitlist buildings saved from
 Matches are `listing` rows whose snapshot has `kind: 'affordable'`. The old
 `/dashboard/` and screener results still exist; they are not redirected yet.
 
+Pilot readiness phase 3 (2026-12-21, report `docs/pilot-readiness-phase3.md`):
+programme text goes through `applicantText(text, kind)` (`web/plain-text.js`)
+wherever it is shown, which turns research notes ("Unknown — not published",
+"VERIFY with administrator", provenance, guesses) into honest next steps at
+display time; stored data is untouched. Matches' Programs tab puts programs
+outside the named needs, with no rules or not verified, behind "More helpful
+resources" (`splitByRelevance()`, view only). Waitlists distinguish no regional
+data (Orange County "coming soon"), a failed load, none on file and filtered
+(`waitlistState()` in `web/affordable.js`). My plan keeps choices a new area no
+longer matches under "May no longer fit your answers"
+(`programsOutsideResults()`); they never count as deciding a need.
+
 ## Screener flow (as shipped)
 
 Q3 is multi-select (`answers.help` array: rental | staying | buying |
@@ -337,7 +349,7 @@ Detailed workflows live in skills; this section is the standard.
   unhoused always stay, first) and orders the rest by impact; `screenAll()`'s
   `questions` (Ask Toto's ask_next, the results "sharpen" notice) come from
   `rankQuestions()`. Simulated over 270 MN/OR households: 7.2 boxes -> 5.0 (MN),
-  3.9 (OR). Orange County CA has no programs loaded yet.
+  3.9 (OR). Orange County CA programs have been loaded since 2026-12-19.
 - **Ranking quality** (2026-12-19): programs only for existing voucher
   holders (FSS, portability, voucher homeownership; `requiresExistingVoucher()`
   reads the rule text) are never "likely", say so, and sort after everything
@@ -360,4 +372,4 @@ JHCDC call about its 2025 table (issue #2); paste the 13 MN cell fixes into
 the MASTER sheet; tenure research for 6 OR programs; agency intake-script
 outreach; MN rental programs to come later by design. OR-SMI (FFY2026) expired
 2026-09-30, so Oregon SMI programs show income as "check" until FFY2027
-figures are loaded.
+figures are loaded: inventory and loading steps in `docs/oregon-smi-ffy2027.md`.
