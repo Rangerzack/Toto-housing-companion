@@ -200,8 +200,12 @@ async function getPage(url: string, headers: Record<string, string>): Promise<Pa
     noteQuota(res.headers);
     last = { ok: false, status: res.status, raw: text, error: `Housing API returned ${res.status}` };
     if (res.status !== 429 && res.status < 500) break;
+    // A long Retry-After (the quota is per minute; Range sends 60) means the
+    // page won't come back while the person waits: give up on it now and
+    // let meta.partial say so, rather than hold the search for 40 seconds.
     const after = Number(res.headers.get('retry-after'));
-    if (after > 0 && attempt < 3) await sleep(Math.min(after, 10) * RETRY_BASE_MS);
+    if (after > 5) break;
+    if (after > 0 && attempt < 3) await sleep(after * RETRY_BASE_MS);
   }
   return last;
 }
