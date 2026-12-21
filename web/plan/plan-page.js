@@ -10,10 +10,10 @@
 // localStorage, so every node is built with el().
 
 import { currentUser, signOut } from '../auth.js?v=__BUILD__';
-import { loadApplied } from '../profile.js?v=__BUILD__';
+import { loadApplied, unsaveOpportunity } from '../profile.js?v=__BUILD__';
 import { screenAll } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
-import { planLines, readPlan, writePlan, choicesFor, planProgress, splitDocuments, STATUSES, trackingFor, statusInfo, followUpLabel } from '../hub/plan.js?v=__BUILD__';
+import { planLines, readPlan, writePlan, choicesFor, planProgress, splitDocuments, STATUSES, trackingFor, statusInfo, followUpLabel, programsOutsideResults, toggleChoice } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, mergeSaved, persistTracking } from './plan-state.js?v=__BUILD__';
 import { phoneLink, pickCrisisLine } from '../crisis.js?v=__BUILD__';
 import { plainProgramText, applicantText } from '../plain-text.js?v=__BUILD__';
@@ -181,6 +181,43 @@ function needSection(line, index, applied) {
   ]);
 }
 
+// Pilot readiness REGION-1: programs chosen earlier that today's results no
+// longer hold (a new area, or a changed answer). Their status and notes stay;
+// the person decides whether to keep them.
+function outsideSection(outside, catalogue, answers, applied) {
+  if (!outside.length) return null;
+  const where = answers.counties?.length ? `${answers.counties.join(' and ')} County` : 'your area';
+  const rows = outside.map(({ lineId, ref }) => {
+    const program = catalogue.get(String(ref.id));
+    const name = program?.program_name || ref.name || 'A program you saved';
+    const serves = program ? [...new Set((program.program_counties || []).map((c) => `${c.county}${c.state_code ? `, ${c.state_code}` : ''}`))].slice(0, 3).join('; ') : null;
+    const track = tracker({ kind: 'program', id: ref.id }, applied.get(String(ref.id)), name);
+    const remove = el('button', { type: 'button', class: 'go', text: 'Take out of my plan', onclick: () => {
+      toggleChoice(plan, lineId, ref);
+      writePlan(plan);
+      if (user) unsaveOpportunity({ kind: 'program', id: ref.id }).catch(() => {});
+      remove.closest('li')?.remove();
+      say(`Took ${name} out of your plan.`);
+    } });
+    return el('li', { class: 'pitem pitem--outside' }, [
+      el('div', { class: 'pitem__head' }, [el('h3', { text: name }), track.pill]),
+      p(program
+        ? `May no longer serve ${where}.${serves ? ` Listed for ${serves}.` : ''} Check with them before you rely on it.`
+        : 'No longer listed in Toto. Check with the program before you rely on it.', 'pitem__open pitem__open--closed'),
+      el('div', { class: 'pitem__acts' }, [
+        program && phoneLink(program.contacts?.phone) ? el('a', { class: 'go', href: phoneLink(program.contacts.phone).href, text: `Call ${phoneLink(program.contacts.phone).display}` }) : null,
+        remove,
+      ]),
+      track.block,
+    ]);
+  });
+  return el('section', { class: 'need-sec', 'aria-labelledby': 'need-outside' }, [
+    el('div', { class: 'need-sec__head' }, [el('h2', { id: 'need-outside', text: 'May no longer fit your answers' }), el('span', { class: 'need-sec__status', text: `${rows.length} kept` })]),
+    p(`You chose these earlier. They are not in your matches for ${where} now, maybe because your area or answers changed. Your notes and statuses are kept.`, 'need-sec__empty'),
+    el('ul', { class: 'plist' }, rows),
+  ]);
+}
+
 const DONE = new Set(['submitted', 'waitlist', 'approved', 'not_approved']);
 function nextUp(lines, applied) {
   // A follow-up that is due comes first; then the first program not yet acted on.
@@ -268,8 +305,10 @@ async function boot() {
   if (!answers) return emptyState('You have not started a plan yet. Toto asks a few questions, then helps you pick what to work on, one need at a time.');
 
   let screening;
+  let catalogue = new Map();
   try {
     const { programs, proportionalStandards } = await fetchProgramCatalogue();
+    catalogue = new Map(programs.map((x) => [String(x.program_id), x]));
     const limits = answers.areaIds?.length ? await fetchLimitRows(answers.areaIds, answers.statewideAreaId).catch(() => null) : null;
     screening = screenAll(programs, answers, (std, tier, size) => lookupLimit(limits, std, tier, size), proportionalStandards);
   } catch {
@@ -285,7 +324,8 @@ async function boot() {
   }
   // Waitlist buildings added from Matches get a section of their own.
   if (choicesFor(plan, 'waitlists').length) lines.push({ id: 'waitlists', label: 'Waitlist buildings', items: [], strong: 0 });
-  if (!lines.length) return emptyState('Toto did not find a clear program match for your answers. Call 211 to talk to a person who knows local help, or change an answer with Toto.');
+  const outside = programsOutsideResults(plan, lines);
+  if (!lines.length && !outside.length) return emptyState('Toto did not find a clear program match for your answers. Call 211 to talk to a person who knows local help, or change an answer with Toto.');
 
   const [decided, total] = planProgress(lines.filter((l) => l.id !== 'waitlists'), plan);
   const area = [answers.counties?.length ? `${answers.counties.join(' and ')} County` : null, answers.householdSize ? `${answers.householdSize} ${answers.householdSize === 1 ? 'person' : 'people'}` : null, answers.maxRent ? `rent up to ${money(answers.maxRent)}` : null].filter(Boolean).join(', ');
@@ -305,7 +345,7 @@ async function boot() {
       ? el('p', { class: 'sos' }, [el('strong', { text: 'Need help right now? ' }), `${crisis.program.program_name}: `, el('a', { href: crisisPhone.href, text: `Call ${crisisPhone.display}` })])
       : null,
     el('div', { class: 'planpage__grid' }, [
-      el('div', { class: 'planpage__needs' }, lines.map((line, i) => needSection(line, i, applied))),
+      el('div', { class: 'planpage__needs' }, [...lines.map((line, i) => needSection(line, i, applied)), outsideSection(outside, catalogue, answers, applied)].filter(Boolean)),
       side.length ? el('aside', { class: 'planpage__side', 'aria-label': 'Next step and what to bring' }, side) : null,
     ]),
     el('p', { class: 'hint planpage__foot' }, ['Program details are estimates. Each program makes its own decision. Want a person? Call ', el('a', { href: 'tel:211', text: '211' }), '.']),

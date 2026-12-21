@@ -104,6 +104,28 @@ export function toggleChoice(plan, lineId, ref) {
   return true;
 }
 
+// Programs in the plan that today's results no longer hold: the person moved
+// area (or state), or changed an answer (pilot readiness REGION-1). They are
+// kept, with their status and notes, and shown apart as "may no longer serve
+// your area"; they are never silently dropped. 'elsewhere' holds saved items
+// that never had a need in this area (mergeSaved).
+export const ELSEWHERE = 'elsewhere';
+
+/** [{ lineId, ref }] for every program choice not among the current results. */
+export function programsOutsideResults(plan, lines) {
+  const current = new Set(lines.flatMap((l) => l.items.map((m) => String(m.program.program_id))));
+  const out = [];
+  const seen = new Set();
+  for (const [lineId, refs] of Object.entries(plan.chosen)) {
+    for (const ref of refs) {
+      if (ref.kind !== 'program' || current.has(String(ref.id)) || seen.has(String(ref.id))) continue;
+      seen.add(String(ref.id));
+      out.push({ lineId, ref });
+    }
+  }
+  return out;
+}
+
 /** Needs decided (chosen or skipped) out of all needs. */
 export function planProgress(lines, plan) {
   const decided = lines.filter((l) => choicesFor(plan, l.id).length || plan.skipped.has(l.id)).length;

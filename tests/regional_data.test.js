@@ -64,3 +64,25 @@ Deno.test('REGION-1: a county name two states share (Jackson) does not leak prog
     .filter((r) => r.verdict !== 'excluded').map((r) => r.program.program_id);
   assertEquals(ids, []);
 });
+
+// REGION-1 on My plan: a program chosen for one area stays in the plan, with
+// its status, and is listed apart when today's results no longer hold it.
+import { programsOutsideResults, normalizePlan, ELSEWHERE } from '../web/hub/plan.js';
+
+Deno.test('REGION-1: plan choices the new area no longer matches are kept and listed apart', () => {
+  const plan = normalizePlan({
+    chosen: {
+      utility: [{ kind: 'program', id: 'LIHEAP-OR-JACKSON-001', name: 'LIHEAP' }, { kind: 'program', id: 'EAP-MN' }],
+      rentals: [{ kind: 'listing', id: 'r1', snapshot: {} }],
+      [ELSEWHERE]: [{ kind: 'program', id: 'OLD-CA' }],
+    },
+    track: { 'program:LIHEAP-OR-JACKSON-001': { status: 'contacted', note: 'called Mon' } },
+  });
+  // Moved from Jackson County OR to Stearns County MN: only EAP-MN matches now.
+  const lines = [{ id: 'utility', items: [{ program: { program_id: 'EAP-MN' } }] }];
+  const out = programsOutsideResults(plan, lines).map((x) => x.ref.id);
+  assertEquals(out, ['LIHEAP-OR-JACKSON-001', 'OLD-CA']);
+  // Nothing was removed from the plan, and the status survives.
+  assertEquals(plan.chosen.utility.length, 2);
+  assertEquals(plan.track['program:LIHEAP-OR-JACKSON-001']?.status, 'contacted');
+});
