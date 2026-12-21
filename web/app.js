@@ -2350,7 +2350,7 @@ async function renderResults() {
     const area = rentalCounties(answers.state, answers.counties || [], { nearby: answers.nearby === true });
     const properties = await fetchAffordable(answers.state, area);
     if (seq !== renderSeq) return;
-    const affordable = screenAffordable(properties, answers, limitLookup, area);
+    const affordable = screenAffordable(properties || [], answers, limitLookup, area);
     if (affordable.length) host.append(buildAffordableSection(affordable));
   }
 

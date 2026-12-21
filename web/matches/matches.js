@@ -16,7 +16,7 @@ import { screenAll } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit, fetchAffordable } from '../data-api.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
 import { fetchListings, screenListings, nearbyCounties, rentalCounties, bedroomsLabel } from '../housing.js?v=__BUILD__';
-import { screenAffordable, waitlistLabel, WAITLIST_NOTE } from '../affordable.js?v=__BUILD__';
+import { screenAffordable, waitlistLabel, WAITLIST_NOTE, waitlistState, WAITLIST_COMING_SOON } from '../affordable.js?v=__BUILD__';
 import { planLines, readPlan, writePlan, isChosen, trackingFor, statusInfo } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, rememberAnswer, mergeSaved, persistChoice, waitlistSnapshot } from '../plan/plan-state.js?v=__BUILD__';
 import { phoneLink, pickCrisisLine } from '../crisis.js?v=__BUILD__';
@@ -268,7 +268,7 @@ function waitlistCard({ property, verdict, notes }) {
 function tabBar() {
   const counts = {
     rentals: listings === undefined ? '…' : visibleRentals().length,
-    waitlists: properties === undefined ? '…' : visibleWaitlists().length,
+    waitlists: properties === undefined ? '…' : ['coverage', 'error'].includes(waitlistState({ state: answers.state, properties, matched: 1, visible: 1 })) ? null : visibleWaitlists().length,
     programs: visiblePrograms().length,
   };
   return el('div', { class: 'mtabs', role: 'group', 'aria-label': 'Show' }, TABS.map((t) => el('button', {
@@ -361,10 +361,33 @@ function rentalsBody(limit = null) {
   return [list('rentals', rows.slice(0, n).map(rentalCard)), limit ? null : moreButton('rentals', rows.length, 'rentals')];
 }
 
+function goTab(id, label) {
+  return el('button', { type: 'button', class: 'go', 'data-go': id, text: label, onclick: () => { filters.tab = id; render({ keepFocus: `tab:${id}` }); say(`Showing ${id}.`); } });
+}
+
 function waitlistsBody(limit = null) {
-  if (properties === undefined) return [p('Looking up waitlist buildings…', 'hint'), el('div', { class: 'skel', 'aria-hidden': 'true' }, [el('span', { class: 'skel__row' })])];
-  const rows = visibleWaitlists();
-  if (!rows.length) return [p(waitlists.length ? 'No buildings match these filters.' : 'No income-restricted buildings are on file for your area yet.', 'mempty')];
+  const rows = properties === undefined || properties === null ? [] : visibleWaitlists();
+  // Pilot readiness CA-2: no data for a region, a failed load, nothing on
+  // file here and filters hiding everything are four different things, and
+  // none of them means there is no affordable housing.
+  const state = waitlistState({ state: answers.state, properties, matched: waitlists.length, visible: rows.length });
+  if (state === 'loading') return [p('Looking up waitlist buildings…', 'hint'), el('div', { class: 'skel', 'aria-hidden': 'true' }, [el('span', { class: 'skel__row' })])];
+  if (state === 'coverage') {
+    return [el('div', { class: 'mempty mempty--coverage' }, [
+      p(WAITLIST_COMING_SOON),
+      el('div', { class: 'row' }, [goTab('programs', 'See programs'), goTab('rentals', 'See rentals')]),
+    ])];
+  }
+  if (state === 'error') {
+    return [el('div', { class: 'mempty' }, [
+      p("Waitlist buildings didn't load just now. Programs and rentals are unaffected."),
+      el('button', { type: 'button', class: 'go', text: 'Try again', onclick: () => loadWaitlists() }),
+    ])];
+  }
+  if (state === 'none') {
+    return [p(`Toto doesn't have income-restricted buildings on file for ${answers.counties?.length ? `${answers.counties.join(' and ')} County` : 'your area'} yet. That doesn't mean there are none: 211 or your local housing authority can tell you about others.`, 'mempty')];
+  }
+  if (state === 'filtered') return [p('No buildings match these filters. Turn a filter off to see more.', 'mempty')];
   const n = limit ?? shown.waitlists;
   return [
     limit ? null : p(answers.income == null ? `Add your income to see which buildings fit. ${WAITLIST_NOTE}` : WAITLIST_NOTE, 'hint'),
@@ -467,9 +490,10 @@ async function loadRentals() {
 async function loadWaitlists() {
   properties = undefined;
   const area = rentalCounties(answers.state, answers.counties || [], { nearby: answers.nearby === true });
+  render();
   const rows = await fetchAffordable(answers.state, area);
   properties = rows;
-  waitlists = screenAffordable(rows, answers, (std, tier, size) => lookupLimit(limits, std, tier, size), area);
+  waitlists = rows ? screenAffordable(rows, answers, (std, tier, size) => lookupLimit(limits, std, tier, size), area) : [];
   render();
 }
 

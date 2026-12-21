@@ -105,11 +105,13 @@ export async function fetchAffordable(state, counties) {
   const names = list.map((c) => `"${String(c).replace(/"/g, '')}"`).join(',');
   const query = `affordable_properties?select=*&state_code=eq.${encodeURIComponent(state)}` +
     `&county=in.(${encodeURIComponent(names)})`;
+  // null = the request failed (not "none on file"), so a page can say it
+  // didn't load instead of implying there are no buildings (pilot CA-2).
   try {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${query}`, { headers: PUBLIC_HEADERS });
-    return response.ok ? await response.json() : [];
+    return response.ok ? await response.json() : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
