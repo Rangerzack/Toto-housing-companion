@@ -124,7 +124,15 @@ key never ships to the browser. The function holds `HOUSING_API_URL` and
 the frontend sends `cities=` (every `CITY_COUNTIES` city in the counties
 searched, `areaCities()`) and the function reads each city in full,
 retrying throttled pages (`meta.partial` if one never comes back); without
-cities it falls back to a 500-row statewide read. A town missing from
+cities it falls back to a 500-row statewide read. Searches read a stored copy
+first (zack chose it 2026-12-21): `rental_listings` + `rental_sync_cities`
+(migration 0025, public read, service-role writes) are filled by the
+`housing-sync` edge function, which the sync-listings workflow calls every
+15 minutes; each run reads a batch of `CITY_COUNTIES` cities in Annum's
+markets only (zack, 2026-12-21; `MARKETS` in housing-sync), stalest first, inside an 80-request budget and stops at
+the first 429. `fetchAreaListings()` uses stored rows for cities synced in
+the last 7 days and the live search for the rest, and falls back to live
+entirely if the stored read fails. A town missing from
 `CITY_COUNTIES` is never searched, so add towns as they turn up; the deploy-functions workflow ships it (needs the
 `SUPABASE_ACCESS_TOKEN` repo secret). `web/housing.js` (no DOM, testable
 alone) normalizes and screens listings; the API has no county field, so

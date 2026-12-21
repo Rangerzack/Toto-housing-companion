@@ -14,8 +14,8 @@ import { currentUser, signOut } from '../auth.js?v=__BUILD__';
 import { loadApplied } from '../profile.js?v=__BUILD__';
 import { screenAll } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit, fetchAffordable } from '../data-api.js?v=__BUILD__';
-import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
-import { fetchListings, screenListings, nearbyCounties, rentalCounties, areaCities, includesNearby, bedroomsLabel } from '../housing.js?v=__BUILD__';
+import { HOUSING_API_URL, HOUSING_API_HEADERS, LISTINGS_REST_URL, CITY_COUNTIES } from '../config.js?v=__BUILD__';
+import { fetchAreaListings, screenListings, nearbyCounties, rentalCounties, areaCities, includesNearby, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { screenAffordable, waitlistLabel, WAITLIST_NOTE } from '../affordable.js?v=__BUILD__';
 import { planLines, readPlan, writePlan, isChosen, trackingFor, statusInfo } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, rememberAnswer, mergeSaved, persistChoice, waitlistSnapshot } from '../plan/plan-state.js?v=__BUILD__';
@@ -457,7 +457,7 @@ function restoreFocus(key) {
 // --- Data --------------------------------------------------------------------------
 async function loadRentals() {
   try {
-    listings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: includesNearby(answers) }) });
+    listings = await fetchAreaListings({ restUrl: LISTINGS_REST_URL, url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: includesNearby(answers) }) });
     rentals = screenListings(listings || [], answers, forCity);
   } catch {
     listings = null;

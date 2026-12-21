@@ -31,6 +31,11 @@ export const ASSISTANT_ENABLED = true;
 export const HOUSING_API_URL =
   `${SUPABASE_URL}/functions/v1/housing-search?state={state}&county={county}`;
 
+// Stored copy of the listings (rental_listings, migration 0025), filled on a
+// schedule by the housing-sync function; web/housing.js fetchAreaListings()
+// reads it first and the live search only for cities not yet synced.
+export const LISTINGS_REST_URL = `${SUPABASE_URL}/rest/v1`;
+
 // The public anon key, same as every other Supabase call this app makes.
 export const HOUSING_API_HEADERS = {
   apikey: SUPABASE_ANON_KEY,

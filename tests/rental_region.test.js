@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { areaCities, fetchListings, nearbyCounties, rentalCounties, screenListings } from '../web/housing.js';
+import { areaCities, fetchAreaListings, fetchListings, nearbyCounties, rentalCounties, screenListings } from '../web/housing.js';
 import { CITY_COUNTIES } from '../web/config.js';
 
 const cities = { medford: ['Jackson'], 'grants pass': ['Josephine'], 'coos bay': ['Coos'], eugene: ['Lane'] };
@@ -82,4 +82,43 @@ Deno.test("the person's own county is asked for first, then the rest of the mark
   if (cities[0] !== 'Grants Pass') throw new Error(cities.slice(0, 3).join());
   if (cities.indexOf('Medford') < cities.indexOf("O'Brien")) throw new Error('order');
   if (cities.includes('Klamath Falls')) throw new Error('Klamath is not in the market');
+});
+
+Deno.test('reads synced cities from the stored copy and only the rest live', async () => {
+  const real = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = (input) => {
+    const url = decodeURIComponent(String(input));
+    asked.push(url);
+    if (url.includes('/rental_sync_cities')) return Promise.resolve(new Response(JSON.stringify([{ city: 'Medford' }])));
+    if (url.includes('/rental_listings')) {
+      return Promise.resolve(new Response(JSON.stringify([{ raw: { id: 1, property_name: 'A', city: 'Medford', state: 'OR', price: 900 } }])));
+    }
+    return Promise.resolve(new Response(JSON.stringify({ data: [{ id: 2, property_name: 'B', city: 'Ashland', state: 'OR', price: 950 }] })));
+  };
+  try {
+    const rows = await fetchAreaListings({ restUrl: 'https://db.test/rest/v1', url: 'https://fn.test/hs?state={state}&county={county}', state: 'OR', county: 'Jackson', cities: ['Medford', 'Ashland'] });
+    assertEquals(rows.map((r) => r.city).sort(), ['Ashland', 'Medford']);
+    const live = asked.find((u) => u.startsWith('https://fn.test'));
+    assertEquals(live.endsWith('cities=Ashland'), true);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+Deno.test('a missing stored table falls back to the live search for every city', async () => {
+  const real = globalThis.fetch;
+  let live = '';
+  globalThis.fetch = (input) => {
+    const url = decodeURIComponent(String(input));
+    if (url.includes('/rest/v1/')) return Promise.resolve(new Response('{}', { status: 404 }));
+    live = url;
+    return Promise.resolve(new Response('{"data":[]}'));
+  };
+  try {
+    await fetchAreaListings({ restUrl: 'https://db.test/rest/v1', url: 'https://fn.test/hs?state={state}&county={county}', state: 'OR', county: 'Jackson', cities: ['Medford', 'Ashland'] });
+    assertEquals(live.endsWith('cities=Medford,Ashland'), true);
+  } finally {
+    globalThis.fetch = real;
+  }
 });

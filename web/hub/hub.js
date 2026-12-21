@@ -12,10 +12,10 @@
 //
 // Nothing here may use innerHTML with user or server text: every node is
 // built with textContent through el().
-import { STATES, SUPABASE_URL, SUPABASE_ANON_KEY, HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
+import { STATES, SUPABASE_URL, SUPABASE_ANON_KEY, HOUSING_API_URL, HOUSING_API_HEADERS, LISTINGS_REST_URL, CITY_COUNTIES } from '../config.js?v=__BUILD__';
 import { screenAll, questionImpact } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
-import { fetchListings, screenListings, nearbyCounties, areaCities, includesNearby } from '../housing.js?v=__BUILD__';
+import { fetchAreaListings, screenListings, nearbyCounties, areaCities, includesNearby } from '../housing.js?v=__BUILD__';
 import { actionCard } from '../action-cards.js?v=__BUILD__';
 import { currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy, loadSaved, saveOpportunity, unsaveOpportunity } from '../profile.js?v=__BUILD__';
@@ -789,7 +789,7 @@ async function loadRentals() {
   const seq = renderSeq;
   let rows = null;
   try {
-    rentalListings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: includesNearby(answers) }) });
+    rentalListings = await fetchAreaListings({ restUrl: LISTINGS_REST_URL, url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: includesNearby(answers) }) });
     rows = screenListings(rentalListings || [], answers, forCity);
   } catch {
     rows = null;
