@@ -171,3 +171,18 @@ Deno.test('passes the API error on when every city fails', async () => {
   await res.body?.cancel();
   globalThis.fetch = realFetch;
 });
+
+Deno.test('does not hold the search when the API says retry in a minute', async () => {
+  resetRateLimit();
+  pagedUpstream({ Medford: 60 }, (url) => (url.includes('offset=40') ? 429 : null));
+  const real = globalThis.fetch;
+  const wrapped = ((input: string | URL | Request) =>
+    real(input).then((r) => (r.status === 429 ? new Response(r.body, { status: 429, headers: { 'Retry-After': '60' } }) : r))) as typeof fetch;
+  globalThis.fetch = wrapped;
+  const before = upstreamCalls.length;
+  const body = await (await handler(req('state=OR&county=Jackson&cities=Medford'))).json();
+  assertEquals(body.data.length, 40);
+  assertEquals(body.meta.partial, true);
+  assertEquals(upstreamCalls.length - before, 3);
+  globalThis.fetch = realFetch;
+});
