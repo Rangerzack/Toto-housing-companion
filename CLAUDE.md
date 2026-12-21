@@ -97,6 +97,18 @@ with zack's OK) via `web/plan/plan-state.js`. Waitlist buildings saved from
 Matches are `listing` rows whose snapshot has `kind: 'affordable'`. The old
 `/dashboard/` and screener results still exist; they are not redirected yet.
 
+Pilot readiness phase 3 (2026-12-21, report `docs/pilot-readiness-phase3.md`):
+programme text goes through `applicantText(text, kind)` (`web/plain-text.js`)
+wherever it is shown, which turns research notes ("Unknown — not published",
+"VERIFY with administrator", provenance, guesses) into honest next steps at
+display time; stored data is untouched. Matches' Programs tab puts programs
+outside the named needs, with no rules or not verified, behind "More helpful
+resources" (`splitByRelevance()`, view only). Waitlists distinguish no regional
+data (Orange County "coming soon"), a failed load, none on file and filtered
+(`waitlistState()` in `web/affordable.js`). My plan keeps choices a new area no
+longer matches under "May no longer fit your answers"
+(`programsOutsideResults()`); they never count as deciding a need.
+
 ## Screener flow (as shipped)
 
 Q3 is multi-select (`answers.help` array: rental | staying | buying |

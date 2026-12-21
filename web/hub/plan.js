@@ -143,7 +143,10 @@ export function splitByRelevance(matches, lineOf) {
 
 /** Needs decided (chosen or skipped) out of all needs. */
 export function planProgress(lines, plan) {
-  const decided = lines.filter((l) => choicesFor(plan, l.id).length || plan.skipped.has(l.id)).length;
+  // A choice counts only while the need still holds it: a program kept from
+  // another area (programsOutsideResults) doesn't decide today's need.
+  const holds = (l, ref) => !l.items?.length || ref.kind !== 'program' || l.items.some((m) => String(m.program.program_id) === String(ref.id));
+  const decided = lines.filter((l) => choicesFor(plan, l.id).some((ref) => holds(l, ref)) || plan.skipped.has(l.id)).length;
   return [decided, lines.length];
 }
 

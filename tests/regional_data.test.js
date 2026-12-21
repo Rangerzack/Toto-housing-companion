@@ -86,3 +86,12 @@ Deno.test('REGION-1: plan choices the new area no longer matches are kept and li
   assertEquals(plan.chosen.utility.length, 2);
   assertEquals(plan.track['program:LIHEAP-OR-JACKSON-001']?.status, 'contacted');
 });
+
+import { planProgress } from '../web/hub/plan.js';
+Deno.test('REGION-1: a choice kept from another area does not count as deciding today\'s need', () => {
+  const plan = normalizePlan({ chosen: { utility: [{ kind: 'program', id: 'LIHEAP-OR-JACKSON-001' }], rentals: [{ kind: 'listing', id: 'r1' }] } });
+  const lines = [{ id: 'utility', items: [{ program: { program_id: 'EAP-MN' } }] }, { id: 'rentals', items: [] }];
+  assertEquals(planProgress(lines, plan), [1, 2]);
+  plan.chosen.utility.push({ kind: 'program', id: 'EAP-MN' });
+  assertEquals(planProgress(lines, plan), [2, 2]);
+});
