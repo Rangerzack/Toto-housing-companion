@@ -21,6 +21,7 @@ import {
   screenListings,
   rentalCounties,
   nearbyCounties,
+  areaCities,
   monthlyBudget,
   bedroomsLabel,
 } from './housing.js?v=__BUILD__';
@@ -990,7 +991,8 @@ let listingsError = null;
 let listingsKey = null; // per state|county, so path changes don't refetch
 
 async function loadListings() {
-  const key = `${answers.state}|${answers.counties.join('+')}`;
+  const cities = areaCities(answers.state, answers.counties, CITY_COUNTIES, { nearby: answers.nearby === true });
+  const key = `${answers.state}|${cities.join('+') || answers.counties.join('+')}`;
   if (listingsKey === key) return;
 
   listings = null;
@@ -1001,6 +1003,7 @@ async function loadListings() {
       headers: HOUSING_API_HEADERS,
       state: answers.state,
       county: answers.county,
+      cities,
     });
   } catch (error) {
     listingsError = error;
@@ -1148,9 +1151,13 @@ function buildNearbySwitch(section) {
   input.checked = answers.nearby === true;
   input.addEventListener('change', () => {
     answers.nearby = input.checked;
-    const fresh = buildListingsSection();
-    section.replaceWith(fresh);
-    fresh.querySelector('#rentals-nearby')?.focus();
+    input.disabled = true;
+    // The nearby counties' cities are read only when asked for.
+    loadListings().then(() => {
+      const fresh = buildListingsSection();
+      section.replaceWith(fresh);
+      fresh.querySelector('#rentals-nearby')?.focus();
+    });
   });
   return el('label', { class: 'nearby', for: 'rentals-nearby' }, [
     input,

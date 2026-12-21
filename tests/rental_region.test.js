@@ -1,5 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { nearbyCounties, rentalCounties, screenListings } from '../web/housing.js';
+import { areaCities, fetchListings, nearbyCounties, rentalCounties, screenListings } from '../web/housing.js';
+import { CITY_COUNTIES } from '../web/config.js';
 
 const cities = { medford: ['Jackson'], 'grants pass': ['Josephine'], 'coos bay': ['Coos'], eugene: ['Lane'] };
 const countiesForCity = (city) => cities[city.toLowerCase()] || null;
@@ -48,4 +49,30 @@ Deno.test('a placeholder rent ($1) sorts after real rents and claims no budget f
   assertEquals(shown.map((m) => m.listing.rent), [900, 1]);
   assertEquals(shown[1].rentSuspect, true);
   assertEquals(shown[1].affordable, null);
+});
+
+// The listings API has no county filter, so the search names its cities.
+
+Deno.test('asks the API for every mapped city in the county, spelled as the API spells it', () => {
+  const cities = areaCities('OR', ['Jackson'], CITY_COUNTIES);
+  for (const c of ['Medford', 'Ashland', 'Central Point', 'White City']) {
+    if (!cities.includes(c)) throw new Error(`missing ${c}: ${cities}`);
+  }
+  if (cities.includes('Grants Pass')) throw new Error('nearby county without nearby');
+  if (!areaCities('OR', ['Jackson'], CITY_COUNTIES, { nearby: true }).includes('Grants Pass')) throw new Error('nearby');
+  if (!areaCities('MN', ['Stearns'], CITY_COUNTIES).includes('St. Cloud')) throw new Error('St. Cloud');
+  if (!areaCities('OR', ['Josephine'], CITY_COUNTIES).includes("O'Brien")) throw new Error("O'Brien");
+  if (areaCities('CA', ['Orange'], CITY_COUNTIES).length !== 0) throw new Error('unmapped state falls back to statewide');
+});
+
+Deno.test('fetchListings sends the cities to the search function', async () => {
+  const real = globalThis.fetch;
+  let seen = '';
+  globalThis.fetch = (url) => { seen = String(url); return Promise.resolve(new Response('{"data":[]}')); };
+  try {
+    await fetchListings({ url: 'https://fn.test/housing-search?state={state}&county={county}', state: 'OR', county: 'Jackson', cities: ['Medford', 'Central Point'] });
+  } finally {
+    globalThis.fetch = real;
+  }
+  if (seen !== 'https://fn.test/housing-search?state=OR&county=Jackson&cities=Medford%2CCentral%20Point') throw new Error(seen);
 });

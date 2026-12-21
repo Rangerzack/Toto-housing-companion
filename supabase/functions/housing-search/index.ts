@@ -18,9 +18,9 @@
 //                           Set to "Authorization" for APIs expecting
 //                           "Bearer <key>" — the prefix is added here.
 //
-// The upstream response body passes through untouched: web/housing.js
-// already unwraps envelopes and maps field names, so this function has no
-// opinions about the API's shape.
+// Rows come back in the API's own shape ({data, meta}); web/housing.js maps
+// field names. With `cities=` the function reads each named city in full and
+// merges them (see the handler), because the API has no county filter.
 
 // The screener is public and anonymous by design (no sign-in is ever
 // required), so this proxy cannot demand a user JWT. What it can do is refuse
@@ -109,6 +109,136 @@ export function upstreamTarget(template: string, searchParams: URLSearchParams):
   return target;
 }
 
+
+// ---------------------------------------------------------------------------
+// Reading every page
+// ---------------------------------------------------------------------------
+const CITY_RE = /^[A-Za-z .'-]{1,40}$/;
+const MAX_CITIES = 80;
+const MAX_ROWS_PER_CITY = 1500;
+const MAX_ROWS_STATEWIDE = 500;
+const CONCURRENCY = 6;
+const CACHE_MS = 5 * 60_000;
+
+/** The `cities` list the frontend sends, valid names only, deduplicated. */
+export function citiesParam(searchParams: URLSearchParams): string[] {
+  const raw = searchParams.get('cities');
+  if (!raw) return [];
+  const out: string[] = [];
+  for (const part of raw.split(',')) {
+    const city = part.trim();
+    if (city && CITY_RE.test(city) && !out.includes(city)) out.push(city);
+    if (out.length >= MAX_CITIES) break;
+  }
+  return out;
+}
+
+// One upstream request at a time per slot: a county is a dozen cities and a
+// big city is twenty pages, and the upstream quota is per minute, so the
+// requests queue instead of all leaving at once.
+let active = 0;
+const waiting: (() => void)[] = [];
+async function slot<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= CONCURRENCY) await new Promise<void>((resolve) => waiting.push(resolve));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
+
+// Pages read recently, per isolate: a person flipping filters, or a second
+// visitor from the same county, does not cost the quota again.
+const pageCache = new Map<string, { at: number; body: unknown }>();
+export function resetPageCache(): void {
+  pageCache.clear();
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type Page = { ok: true; body: any } | { ok: false; status: number; raw: string | null; error: string };
+
+/** One upstream page, retried on 429/5xx (the quota resets each minute). */
+async function getPage(url: string, headers: Record<string, string>): Promise<Page> {
+  const hit = pageCache.get(url);
+  if (hit && Date.now() - hit.at < CACHE_MS) return { ok: true, body: hit.body };
+  let last: Page = { ok: false, status: 502, raw: null, error: 'Could not reach the housing API.' };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await sleep(RETRY_BASE_MS * 2 ** (attempt - 1));
+    let res: Response;
+    try {
+      res = await slot(() => fetch(url, { headers }));
+    } catch (error) {
+      last = { ok: false, status: 502, raw: null, error: `Could not reach the housing API: ${(error as Error).message}` };
+      continue;
+    }
+    const text = await res.text();
+    if (res.ok) {
+      try {
+        const body = JSON.parse(text);
+        pageCache.set(url, { at: Date.now(), body });
+        if (pageCache.size > 2000) pageCache.clear();
+        return { ok: true, body };
+      } catch {
+        return { ok: false, status: 502, raw: null, error: 'The housing API sent something that is not JSON.' };
+      }
+    }
+    last = { ok: false, status: res.status, raw: text, error: `Housing API returned ${res.status}` };
+    if (res.status !== 429 && res.status < 500) break;
+  }
+  return last;
+}
+export let RETRY_BASE_MS = 1000;
+export function setRetryBase(ms: number): void {
+  RETRY_BASE_MS = ms;
+}
+
+type Read = {
+  data: unknown[];
+  total: number;
+  partial: boolean;
+  passthrough?: unknown;
+  error?: string;
+  status?: number;
+  raw?: string | null;
+};
+
+/**
+ * Every row of one search, following the {data, meta.total} pagination up to
+ * `cap` rows. A page that still fails after retries marks the result partial
+ * rather than silently shrinking it.
+ */
+export async function readAll(target: string, headers: Record<string, string>, cap: number): Promise<Read> {
+  const first = await getPage(target, headers);
+  if (!first.ok) return { data: [], total: 0, partial: true, error: first.error, status: first.status, raw: first.raw };
+  const body = first.body;
+  if (!body || !Array.isArray(body.data)) {
+    // Not the paginated shape: a bare array is the rows; any other envelope
+    // is passed through for web/housing.js to unwrap.
+    const rows = Array.isArray(body) ? body : [];
+    return { data: rows, total: rows.length, partial: false, passthrough: Array.isArray(body) ? undefined : body };
+  }
+  const data: unknown[] = [...body.data];
+  const total = typeof body?.meta?.total === 'number' ? body.meta.total : data.length;
+  const pageSize = body.data.length;
+  let partial = false;
+  if (pageSize > 0 && data.length < total) {
+    const sep = target.includes('?') ? '&' : '?';
+    const end = Math.min(total, cap);
+    const offsets: number[] = [];
+    for (let offset = (body.meta?.offset ?? 0) + pageSize; offset < end; offset += pageSize) offsets.push(offset);
+    const pages = await Promise.all(offsets.map((offset) => getPage(`${target}${sep}offset=${offset}`, headers)));
+    for (const page of pages) {
+      if (page.ok && Array.isArray(page.body?.data)) data.push(...page.body.data);
+      else partial = true;
+    }
+    if (total > cap) partial = true;
+  }
+  return { data, total, partial };
+}
+
 let cors: Record<string, string> = corsHeaders(null);
 
 function json(body: unknown, status: number): Response {
@@ -179,7 +309,7 @@ export async function handler(request: Request): Promise<Response> {
   }
 
   const { searchParams } = new URL(request.url);
-  const target = upstreamTarget(upstreamUrl, searchParams);
+  const cities = citiesParam(searchParams);
 
   const headers: Record<string, string> = {};
   if (apiKey) {
@@ -188,72 +318,62 @@ export async function handler(request: Request): Promise<Response> {
       headerName.toLowerCase() === 'authorization' ? `Bearer ${apiKey}` : apiKey;
   }
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(target, { headers });
-  } catch (error) {
-    return json(
-      { error: `Could not reach the housing API: ${(error as Error).message}` },
-      502,
+  // The upstream API has no county filter and returns the whole state
+  // (~27,000 Oregon listings) 20 rows a page, so a statewide read of a few
+  // hundred rows reached about one listing in ten in the person's county.
+  // The frontend therefore names the cities of the counties searched
+  // (`cities=Medford,Ashland,...`) and each one is read in full.
+  if (cities.length) {
+    const results = await Promise.all(cities.map((city) => {
+      const params = new URLSearchParams(searchParams);
+      params.delete('cities');
+      params.set('city', city);
+      return readAll(upstreamTarget(upstreamUrl, params), headers, MAX_ROWS_PER_CITY);
+    }));
+    if (results.every((r) => r.error)) {
+      return json({ error: results[0].error }, results[0].status ?? 502);
+    }
+    const seen = new Set<unknown>();
+    const data: unknown[] = [];
+    for (const r of results) {
+      for (const row of r.data) {
+        const id = (row as { id?: unknown })?.id;
+        if (id != null) {
+          if (seen.has(id)) continue;
+          seen.add(id);
+        }
+        data.push(row);
+      }
+    }
+    const total = results.reduce((n, r) => n + r.total, 0);
+    return new Response(
+      JSON.stringify({
+        data,
+        meta: { total, returned: data.length, cities: cities.length, partial: results.some((r) => r.partial) },
+      }),
+      { status: 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } },
     );
   }
 
-  let body = await upstream.text();
-
-  // A page-capped API (Range Lab caps JSON at 100 rows) would silently drop
-  // everything past the first page while the frontend narrows client-side —
-  // "no rentals found" with rentals sitting on page two. When the response
-  // carries the {data, meta.total} pagination shape, follow it, up to a cap
-  // that stays well inside the per-minute quota. Anything else passes
-  // through untouched.
-  if (upstream.ok) {
-    try {
-      const parsed = JSON.parse(body);
-      if (
-        parsed &&
-        Array.isArray(parsed.data) &&
-        typeof parsed?.meta?.total === 'number' &&
-        parsed.data.length < parsed.meta.total
-      ) {
-        // The API serves 20 rows a page, so 500 rows is 25 requests. They are
-        // fetched in parallel so a search does not wait on them one by one.
-        const MAX_ROWS = 500;
-        const sep = target.includes('?') ? '&' : '?';
-        const pageSize = parsed.data.length;
-        const start = (parsed.meta.offset ?? 0) + pageSize;
-        const end = Math.min(parsed.meta.total, MAX_ROWS);
-        const offsets: number[] = [];
-        for (let offset = start; pageSize > 0 && offset < end; offset += pageSize) offsets.push(offset);
-        const pages = await Promise.all(offsets.map(async (offset) => {
-          try {
-            const next = await fetch(`${target}${sep}offset=${offset}`, { headers });
-            if (!next.ok) return [];
-            const nextPage = await next.json();
-            return Array.isArray(nextPage?.data) ? nextPage.data : [];
-          } catch {
-            return [];
-          }
-        }));
-        for (const rows of pages) parsed.data.push(...rows);
-        body = JSON.stringify(parsed);
-      }
-    } catch {
-      /* not JSON or an unexpected shape — pass through as-is */
+  // No cities named (a market the city map doesn't cover yet): the old
+  // statewide read, capped.
+  const one = await readAll(upstreamTarget(upstreamUrl, searchParams), headers, MAX_ROWS_STATEWIDE);
+  if (one.error && !one.data.length) {
+    if (one.raw != null) {
+      return new Response(one.raw, { status: one.status ?? 502, headers: { ...cors, 'Content-Type': 'application/json' } });
     }
+    return json({ error: one.error }, one.status ?? 502);
   }
-
-  // Listings change often but not by the minute; a short cache absorbs a
-  // burst of screeners without hammering the upstream API's quota. Errors
-  // must never be cached — that would defeat the UI's "Try again".
-  const cache: Record<string, string> = upstream.ok ? { 'Cache-Control': 'public, max-age=300' } : {};
-  return new Response(body, {
-    status: upstream.status,
-    headers: {
-      ...cors,
-      'Content-Type': upstream.headers.get('Content-Type') ?? 'application/json',
-      ...cache,
-    },
-  });
+  if (one.passthrough !== undefined) {
+    return new Response(JSON.stringify(one.passthrough), {
+      status: 200,
+      headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' },
+    });
+  }
+  return new Response(
+    JSON.stringify({ data: one.data, meta: { total: one.total, returned: one.data.length, partial: one.partial } }),
+    { status: 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } },
+  );
 }
 
 if (import.meta.main) Deno.serve(handler);

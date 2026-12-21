@@ -15,7 +15,7 @@
 import { STATES, SUPABASE_URL, SUPABASE_ANON_KEY, HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
 import { screenAll, questionImpact } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
-import { fetchListings, screenListings, nearbyCounties } from '../housing.js?v=__BUILD__';
+import { fetchListings, screenListings, nearbyCounties, areaCities } from '../housing.js?v=__BUILD__';
 import { actionCard } from '../action-cards.js?v=__BUILD__';
 import { currentUser, signOut, getAccessToken, authedFetch } from '../auth.js?v=__BUILD__';
 import { loadProfile, saveProfile, profileToAnswers, answersToProfile, stepsSatisfiedBy, loadSaved, saveOpportunity, unsaveOpportunity } from '../profile.js?v=__BUILD__';
@@ -789,7 +789,7 @@ async function loadRentals() {
   const seq = renderSeq;
   let rows = null;
   try {
-    rentalListings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county });
+    rentalListings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: answers.nearby === true }) });
     rows = screenListings(rentalListings || [], answers, forCity);
   } catch {
     rows = null;
@@ -809,9 +809,8 @@ function nearbySwitch() {
   input.checked = answers.nearby === true;
   input.addEventListener('change', () => {
     answers.nearby = input.checked;
-    rentalRows = screenListings(rentalListings, answers, forCity);
-    render();
-    $('#rentals-nearby')?.focus();
+    // The nearby counties' cities are read only when asked for.
+    loadRentals().then(() => $('#rentals-nearby')?.focus());
   });
   return el('label', { class: 'nearby', for: 'rentals-nearby' }, [input, el('span', { text: `Include nearby counties (${nearby.join(', ')})` })]);
 }
