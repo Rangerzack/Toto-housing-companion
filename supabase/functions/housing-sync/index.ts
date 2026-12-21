@@ -162,10 +162,32 @@ export async function syncRun(env: {
   return { synced: done, stopped_by: stoppedBy, cities_total: order.length, not_synced_this_run: remaining };
 }
 
+/**
+ * The project's service-role key in any of its forms: the legacy JWT and the
+ * newer sb_secret_ key are different strings for the same role, and the
+ * function's env holds only one. Anything else is checked by asking Auth's
+ * admin API, which answers only a service-role key.
+ */
+export async function isServiceKey(presented: string, serviceKey: string): Promise<boolean> {
+  if (!presented) return false;
+  if (presented === serviceKey) return true;
+  const url = Deno.env.get('SUPABASE_URL');
+  if (!url) return false;
+  try {
+    const res = await fetch(`${url}/auth/v1/admin/users?per_page=1`, {
+      headers: { apikey: presented, Authorization: `Bearer ${presented}` },
+    });
+    await res.body?.cancel();
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export async function handler(request: Request): Promise<Response> {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const presented = (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  if (!serviceKey || presented !== serviceKey) {
+  if (!serviceKey || !(await isServiceKey(presented, serviceKey))) {
     return new Response(JSON.stringify({ error: 'Not allowed.' }), { status: 401 });
   }
   const template = Deno.env.get('HOUSING_API_URL');
