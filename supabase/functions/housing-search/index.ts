@@ -156,6 +156,17 @@ export function resetPageCache(): void {
   pageCache.clear();
 }
 
+// The upstream's own rate-limit headers, when it sends them, so a partial
+// result can be traced to the quota (returned as meta.upstream_quota).
+let quota: Record<string, string> = {};
+function noteQuota(headers: Headers): void {
+  const seen: Record<string, string> = {};
+  for (const [name, value] of headers) {
+    if (/ratelimit|retry-after|quota/i.test(name)) seen[name.toLowerCase()] = value;
+  }
+  if (Object.keys(seen).length) quota = seen;
+}
+
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type Page = { ok: true; body: any } | { ok: false; status: number; raw: string | null; error: string };
@@ -165,7 +176,7 @@ async function getPage(url: string, headers: Record<string, string>): Promise<Pa
   const hit = pageCache.get(url);
   if (hit && Date.now() - hit.at < CACHE_MS) return { ok: true, body: hit.body };
   let last: Page = { ok: false, status: 502, raw: null, error: 'Could not reach the housing API.' };
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     if (attempt) await sleep(RETRY_BASE_MS * 2 ** (attempt - 1));
     let res: Response;
     try {
@@ -175,6 +186,7 @@ async function getPage(url: string, headers: Record<string, string>): Promise<Pa
       continue;
     }
     const text = await res.text();
+    noteQuota(res.headers);
     if (res.ok) {
       try {
         const body = JSON.parse(text);
@@ -185,8 +197,11 @@ async function getPage(url: string, headers: Record<string, string>): Promise<Pa
         return { ok: false, status: 502, raw: null, error: 'The housing API sent something that is not JSON.' };
       }
     }
+    noteQuota(res.headers);
     last = { ok: false, status: res.status, raw: text, error: `Housing API returned ${res.status}` };
     if (res.status !== 429 && res.status < 500) break;
+    const after = Number(res.headers.get('retry-after'));
+    if (after > 0 && attempt < 3) await sleep(Math.min(after, 10) * RETRY_BASE_MS);
   }
   return last;
 }
@@ -349,7 +364,13 @@ export async function handler(request: Request): Promise<Response> {
     return new Response(
       JSON.stringify({
         data,
-        meta: { total, returned: data.length, cities: cities.length, partial: results.some((r) => r.partial) },
+        meta: {
+          total,
+          returned: data.length,
+          cities: cities.length,
+          partial: results.some((r) => r.partial),
+          upstream_quota: quota,
+        },
       }),
       { status: 200, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } },
     );

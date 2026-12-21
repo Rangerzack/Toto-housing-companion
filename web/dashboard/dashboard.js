@@ -15,7 +15,7 @@ import {
 } from '../profile.js?v=__BUILD__';
 import { matchProfileToPrograms, matchProfileToListings, matchMoveIn } from '../profile-match.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
-import { fetchListings, bedroomsLabel, areaCities } from '../housing.js?v=__BUILD__';
+import { fetchListings, bedroomsLabel, areaCities, includesNearby } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
@@ -403,7 +403,7 @@ async function renderRentals(host) {
       headers: HOUSING_API_HEADERS,
       state: answers.state,
       county: answers.county,
-      cities: areaCities(answers.state, answers.counties || (answers.county ? [answers.county] : []), CITY_COUNTIES, { nearby: answers.nearby === true }),
+      cities: areaCities(answers.state, answers.counties || (answers.county ? [answers.county] : []), CITY_COUNTIES, { nearby: includesNearby(answers) }),
     });
   } catch (error) {
     // A broken listings feed is a note, never a blocker — the program matches

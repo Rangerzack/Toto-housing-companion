@@ -355,14 +355,22 @@ export function bedroomsLabel(bedrooms) {
  *
  * @returns {{listing: object, affordable: boolean|null}[]}
  */
-// Rental search areas wider than one county. Someone looking for a place in
-// southern Oregon is usually open to the whole region, and one county's
-// listings are thin, so picking any of these counties searches all of them
-// (zack, 2026-12-19: "southern Oregon and also the Oregon coast, Douglas
-// County and below"). Each card names its city, so distance stays visible.
+// Rental search areas wider than one county. Annum's Oregon market is
+// Jackson, Josephine, Douglas, Coos and Curry (zack, 2026-12-21), so picking
+// any of them searches all five unless the person turns "Include nearby
+// counties" off. Each card names its city, so distance stays visible.
 export const RENTAL_REGIONS = {
-  OR: ['Jackson', 'Josephine', 'Douglas', 'Klamath', 'Coos', 'Curry'],
+  OR: ['Jackson', 'Josephine', 'Douglas', 'Coos', 'Curry'],
 };
+
+/**
+ * Whether this search takes in the rest of the person's market region: on
+ * unless they turned it off (zack, 2026-12-21, replacing "own county by
+ * default" from 2026-12-20).
+ */
+export function includesNearby(answers) {
+  return answers?.nearby !== false;
+}
 
 const normCounty = (c) => String(c).toLowerCase().replace(/\s+county$/, '').trim();
 
@@ -388,18 +396,21 @@ function cityName(key) {
  */
 export function areaCities(state, counties, cityMap, { nearby = false } = {}) {
   const byState = (cityMap || {})[String(state || '').toUpperCase()] || {};
-  const wanted = rentalCounties(state, counties, { nearby }).map(normCounty);
+  // The person's own counties first: the API's per-minute quota can cut a
+  // big search short, and the pages it drops should be the nearby ones.
   const out = [];
-  for (const [key, inCounties] of Object.entries(byState)) {
-    if (inCounties.some((c) => wanted.includes(normCounty(c)))) out.push(cityName(key));
+  for (const county of rentalCounties(state, counties, { nearby }).map(normCounty)) {
+    for (const [key, inCounties] of Object.entries(byState)) {
+      const name = cityName(key);
+      if (!out.includes(name) && inCounties.some((c) => normCounty(c) === county)) out.push(name);
+    }
   }
   return out;
 }
 
 /**
  * The counties a rental search covers for these picks: the person's own
- * counties, plus the wider region only when they turn on "Include nearby"
- * (zack, 2026-12-20: own county by default).
+ * counties, plus the wider region when `nearby` (see includesNearby()).
  */
 export function rentalCounties(state, counties, { nearby = false } = {}) {
   const picked = (counties || []).filter(Boolean);
@@ -425,7 +436,7 @@ export function screenListings(listings, answers, countiesForCity) {
       : answers.county
         ? [answers.county]
         : [],
-    { nearby: answers.nearby === true },
+    { nearby: includesNearby(answers) },
   );
 
   const inWantedCounty = (county) => wantedCounties.some((c) => sameCounty(county, c));
