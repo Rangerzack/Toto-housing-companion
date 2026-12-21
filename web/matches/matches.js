@@ -20,7 +20,7 @@ import { screenAffordable, waitlistLabel, WAITLIST_NOTE } from '../affordable.js
 import { planLines, readPlan, writePlan, isChosen, trackingFor, statusInfo } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, rememberAnswer, mergeSaved, persistChoice, waitlistSnapshot } from '../plan/plan-state.js?v=__BUILD__';
 import { phoneLink, pickCrisisLine } from '../crisis.js?v=__BUILD__';
-import { plainProgramText } from '../plain-text.js?v=__BUILD__';
+import { plainProgramText, applicantText } from '../plain-text.js?v=__BUILD__';
 import { openness } from '../insights.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
 
@@ -160,10 +160,10 @@ function programCard(m) {
   const inPlan = isChosen(plan, lineId, ref.id);
   const phone = phoneLink(program.contacts?.phone);
   const open = openness(program);
-  const benefit = plainProgramText(program.benefit_summary || program.max_benefit);
+  const benefit = applicantText(program.benefit_summary || program.max_benefit, 'benefit');
   // The most specific reason first: what was asked for or told us, not just the area.
   const why = (m.matched || []).find((x) => /asked for|told us|income|situation|requires/i.test(x)) || m.matched?.[0] || (program.category ? `Provides ${String(program.category).toLowerCase()}` : null);
-  const step = program.application_method ? plainProgramText(program.application_method) : phone ? 'Call to ask how to apply.' : null;
+  const step = applicantText(program.application_method, 'method') || (phone ? 'Call to ask how to apply.' : null);
   const checks = (m.checks || []).map(plainProgramText).filter(Boolean);
   const known = (m.matched || []).filter((x) => x !== why);
   const verified = verifiedText(program);

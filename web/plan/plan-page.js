@@ -16,7 +16,7 @@ import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.
 import { planLines, readPlan, writePlan, choicesFor, planProgress, splitDocuments, STATUSES, trackingFor, statusInfo, followUpLabel } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, mergeSaved, persistTracking } from './plan-state.js?v=__BUILD__';
 import { phoneLink, pickCrisisLine } from '../crisis.js?v=__BUILD__';
-import { plainProgramText } from '../plain-text.js?v=__BUILD__';
+import { plainProgramText, applicantText } from '../plain-text.js?v=__BUILD__';
 import { openness } from '../insights.js?v=__BUILD__';
 import { appliedLabel } from '../copy-answers.js?v=__BUILD__';
 import { el, $ } from '../account-ui.js?v=__BUILD__';
@@ -111,8 +111,8 @@ function programRow(match, applied) {
   const phone = phoneLink(program.contacts?.phone);
   const appliedAt = applied.get(program.program_id);
   const open = openness(program);
-  const step = program.application_method ? plainProgramText(program.application_method) : phone ? 'Call to ask how to apply.' : null;
-  const benefit = plainProgramText(program.benefit_summary || program.max_benefit);
+  const step = applicantText(program.application_method, 'method') || (phone ? 'Call to ask how to apply.' : null);
+  const benefit = applicantText(program.benefit_summary || program.max_benefit, 'benefit');
   const track = tracker({ kind: 'program', id: program.program_id }, appliedAt, program.program_name);
   return el('li', { class: 'pitem' }, [
     el('div', { class: 'pitem__head' }, [
@@ -209,7 +209,7 @@ function nextCard(match) {
   return el('section', { class: 'nextup', 'aria-labelledby': 'nextup-h' }, [
     el('h2', { id: 'nextup-h', class: 'nextup__label', text: 'Do this next' }),
     el('p', { class: 'nextup__name', text: phone ? `Call ${program.program_name}` : program.program_name }),
-    fu?.due ? p(fu.text, 'nextup__hint') : program.contacts?.intake_hours ? p(program.contacts.intake_hours, 'nextup__hint') : null,
+    fu?.due ? p(fu.text, 'nextup__hint') : applicantText(program.contacts?.intake_hours, 'hours') ? p(applicantText(program.contacts.intake_hours, 'hours'), 'nextup__hint') : null,
     el('div', { class: 'pitem__acts' }, [
       phone ? el('a', { class: 'go go--light', href: phone.href, text: `Call ${phone.display}` }) : null,
       program.apply_link ? el('a', { class: 'go go--outline', href: program.apply_link, target: '_blank', rel: 'noopener', text: 'Apply online' }) : null,
@@ -222,7 +222,7 @@ function documentsCard(lines) {
   for (const line of lines) {
     for (const ref of choicesFor(plan, line.id)) {
       const m = line.items.find((x) => x.program.program_id === ref.id);
-      for (const d of splitDocuments(m?.program.required_documents)) {
+      for (const d of splitDocuments(applicantText(m?.program.required_documents, 'documents'))) {
         const key = d.toLowerCase();
         if (!docs.has(key)) docs.set(key, d);
       }

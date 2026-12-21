@@ -19,7 +19,7 @@ import { fetchListings, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
-import { plainProgramText } from '../plain-text.js?v=__BUILD__';
+import { plainProgramText, applicantText } from '../plain-text.js?v=__BUILD__';
 import { phoneLink } from '../crisis.js?v=__BUILD__';
 import { copyPanel, appliedLabel } from '../copy-answers.js?v=__BUILD__';
 
@@ -331,7 +331,7 @@ function programCard({ program, match, open, bundledWith, bundles }) {
     bundledWith ? el('p', { class: 'bundle-note', text: `↳ ${bundledWith.note}` }) : null,
     bundles?.length ? el('p', { class: 'bundle-note', text: `Applying here also opens: ${bundles.join(', ')}.` }) : null,
     program.benefit_summary || program.max_benefit
-      ? el('p', { class: 'result__summary', text: plainProgramText(program.benefit_summary || program.max_benefit) })
+      ? el('p', { class: 'result__summary', text: applicantText(program.benefit_summary || program.max_benefit, 'benefit') })
       : null,
     whyList(match),
     el('div', { class: 'result__cardactions' }, [
