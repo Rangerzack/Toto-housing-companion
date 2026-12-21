@@ -129,10 +129,12 @@ cities it falls back to a 500-row statewide read. A town missing from
 `SUPABASE_ACCESS_TOKEN` repo secret). `web/housing.js` (no DOM, testable
 alone) normalizes and screens listings; the API has no county field, so
 `CITY_COUNTIES` in `web/config.js` maps cities to counties — unmapped
-cities are shown, never hidden, per the no-hard-exclusion rule. Rentals
-search the person's own county by default; "Include nearby counties"
-(`nearbyCounties()`, `answers.nearby`) widens to `RENTAL_REGIONS` (zack,
-2026-12-20). The feed also
+cities are shown, never hidden, per the no-hard-exclusion rule. Annum's
+Oregon market is Jackson, Josephine, Douglas, Coos and Curry
+(`RENTAL_REGIONS`): a pick in any of them searches all five rentals and
+waitlists unless "Include nearby counties" is turned off
+(`includesNearby()`: `answers.nearby !== false`; zack, 2026-12-21,
+replacing "own county by default"). The feed also
 carries office, retail and warehouse space: `isNonResidential()` drops a
 listing that says it is commercial (in its category, name, or description,
 e.g. "commercial", "office space", a 3-5 year lease), so the screener, the

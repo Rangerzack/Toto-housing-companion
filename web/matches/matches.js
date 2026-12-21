@@ -15,7 +15,7 @@ import { loadApplied } from '../profile.js?v=__BUILD__';
 import { screenAll } from '../matcher.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit, fetchAffordable } from '../data-api.js?v=__BUILD__';
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
-import { fetchListings, screenListings, nearbyCounties, rentalCounties, areaCities, bedroomsLabel } from '../housing.js?v=__BUILD__';
+import { fetchListings, screenListings, nearbyCounties, rentalCounties, areaCities, includesNearby, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { screenAffordable, waitlistLabel, WAITLIST_NOTE } from '../affordable.js?v=__BUILD__';
 import { planLines, readPlan, writePlan, isChosen, trackingFor, statusInfo } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, rememberAnswer, mergeSaved, persistChoice, waitlistSnapshot } from '../plan/plan-state.js?v=__BUILD__';
@@ -109,7 +109,7 @@ function activeFilterCount() {
   if (filters.tab === 'programs' || filters.tab === 'recommended') n += (filters.need !== 'all') + filters.openNow + filters.likelyOnly;
   if (filters.tab === 'rentals') n += (filters.maxRent !== answers.maxRent && filters.maxRent != null) + (filters.bedrooms !== 'any') + (filters.type !== 'any');
   if (filters.tab === 'waitlists') n += filters.waitlistOpen + filters.likelyOnly;
-  if (filters.tab !== 'programs') n += answers.nearby === true;
+  if (filters.tab !== 'programs') n += !includesNearby(answers);
   return n;
 }
 
@@ -296,7 +296,7 @@ function select(id, label, value, options, onChange) {
 function nearbyToggle() {
   const nearby = nearbyCounties(answers.state, answers.counties || []);
   if (!nearby.length) return null;
-  return check('f-nearby', `Include nearby counties (${nearby.join(', ')})`, answers.nearby === true, (on) => {
+  return check('f-nearby', `Include nearby counties (${nearby.join(', ')})`, includesNearby(answers), (on) => {
     answers.nearby = on;
     rememberAnswer('nearby', on);
     rentals = listings ? screenListings(listings, answers, forCity) : rentals;
@@ -457,7 +457,7 @@ function restoreFocus(key) {
 // --- Data --------------------------------------------------------------------------
 async function loadRentals() {
   try {
-    listings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: answers.nearby === true }) });
+    listings = await fetchListings({ url: HOUSING_API_URL, headers: HOUSING_API_HEADERS, state: answers.state, county: answers.county, cities: areaCities(answers.state, answers.counties || [], CITY_COUNTIES, { nearby: includesNearby(answers) }) });
     rentals = screenListings(listings || [], answers, forCity);
   } catch {
     listings = null;
@@ -467,7 +467,7 @@ async function loadRentals() {
 
 async function loadWaitlists() {
   properties = undefined;
-  const area = rentalCounties(answers.state, answers.counties || [], { nearby: answers.nearby === true });
+  const area = rentalCounties(answers.state, answers.counties || [], { nearby: includesNearby(answers) });
   const rows = await fetchAffordable(answers.state, area);
   properties = rows;
   waitlists = screenAffordable(rows, answers, (std, tier, size) => lookupLimit(limits, std, tier, size), area);

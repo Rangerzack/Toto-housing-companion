@@ -6,16 +6,16 @@ const cities = { medford: ['Jackson'], 'grants pass': ['Josephine'], 'coos bay':
 const countiesForCity = (city) => cities[city.toLowerCase()] || null;
 const listing = (city) => ({ id: city, city, state: 'OR', rent: 900 });
 
-Deno.test('a county pick searches only that county by default', () => {
-  const answers = { state: 'OR', counties: ['Jackson'], income: 60000 };
+Deno.test('turning nearby off searches only the picked county', () => {
+  const answers = { state: 'OR', counties: ['Jackson'], income: 60000, nearby: false };
   const shown = screenListings(['Medford', 'Grants Pass', 'Coos Bay', 'Eugene'].map(listing), answers, countiesForCity)
     .map((m) => m.listing.city);
   assertEquals(shown, ['Medford']);
-  assertEquals(nearbyCounties('OR', ['Jackson']), ['Josephine', 'Douglas', 'Klamath', 'Coos', 'Curry']);
+  assertEquals(nearbyCounties('OR', ['Jackson']), ['Josephine', 'Douglas', 'Coos', 'Curry']);
 });
 
-Deno.test('Include nearby searches the whole region and the south coast', () => {
-  const answers = { state: 'OR', counties: ['Jackson'], income: 60000, nearby: true };
+Deno.test("a pick in Annum's Oregon market searches all five counties by default", () => {
+  const answers = { state: 'OR', counties: ['Jackson'], income: 60000 };
   const shown = screenListings(['Medford', 'Grants Pass', 'Coos Bay', 'Eugene'].map(listing), answers, countiesForCity)
     .map((m) => m.listing.city);
   assertEquals(shown, ['Medford', 'Grants Pass', 'Coos Bay']);
@@ -75,4 +75,11 @@ Deno.test('fetchListings sends the cities to the search function', async () => {
     globalThis.fetch = real;
   }
   if (seen !== 'https://fn.test/housing-search?state=OR&county=Jackson&cities=Medford%2CCentral%20Point') throw new Error(seen);
+});
+
+Deno.test("the person's own county is asked for first, then the rest of the market", () => {
+  const cities = areaCities('OR', ['Josephine'], CITY_COUNTIES, { nearby: true });
+  if (cities[0] !== 'Grants Pass') throw new Error(cities.slice(0, 3).join());
+  if (cities.indexOf('Medford') < cities.indexOf("O'Brien")) throw new Error('order');
+  if (cities.includes('Klamath Falls')) throw new Error('Klamath is not in the market');
 });

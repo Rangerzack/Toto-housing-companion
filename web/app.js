@@ -22,6 +22,7 @@ import {
   rentalCounties,
   nearbyCounties,
   areaCities,
+  includesNearby,
   monthlyBudget,
   bedroomsLabel,
 } from './housing.js?v=__BUILD__';
@@ -991,7 +992,7 @@ let listingsError = null;
 let listingsKey = null; // per state|county, so path changes don't refetch
 
 async function loadListings() {
-  const cities = areaCities(answers.state, answers.counties, CITY_COUNTIES, { nearby: answers.nearby === true });
+  const cities = areaCities(answers.state, answers.counties, CITY_COUNTIES, { nearby: includesNearby(answers) });
   const key = `${answers.state}|${cities.join('+') || answers.counties.join('+')}`;
   if (listingsKey === key) return;
 
@@ -1148,7 +1149,7 @@ function buildNearbySwitch(section) {
   const nearby = nearbyCounties(answers.state, answers.counties || []);
   if (!nearby.length) return null;
   const input = el('input', { type: 'checkbox', id: 'rentals-nearby' });
-  input.checked = answers.nearby === true;
+  input.checked = includesNearby(answers);
   input.addEventListener('change', () => {
     answers.nearby = input.checked;
     input.disabled = true;
@@ -2353,7 +2354,7 @@ async function renderResults() {
   // rental. Only those the person would income-qualify for are listed.
   const needs = Array.isArray(answers.help) ? answers.help : [];
   if (needs.includes('rental') || (needs.includes('staying') && answers.situation === 'renting')) {
-    const area = rentalCounties(answers.state, answers.counties || [], { nearby: answers.nearby === true });
+    const area = rentalCounties(answers.state, answers.counties || [], { nearby: includesNearby(answers) });
     const properties = await fetchAffordable(answers.state, area);
     if (seq !== renderSeq) return;
     const affordable = screenAffordable(properties, answers, limitLookup, area);
