@@ -268,14 +268,20 @@ export function extractListings(payload) {
  * Without placeholders the endpoint is fetched as-is and screenListings()
  * narrows the results client-side either way.
  */
-export async function fetchListings({ url, headers = {}, state, county }) {
+export async function fetchListings({ url, headers = {}, state, county, cities = [] }) {
   if (!url || url.startsWith('PASTE_')) {
     throw new Error('MISSING_HOUSING_API');
   }
 
-  const target = url
+  let target = url
     .replace('{state}', encodeURIComponent(state || ''))
     .replace('{county}', encodeURIComponent(county || ''));
+  // The API has no county filter: a statewide read reaches only a sample of
+  // ~27,000 rows, so the housing-search function reads each named city in
+  // full instead (see areaCities()).
+  if (cities.length) {
+    target += `${target.includes('?') ? '&' : '?'}cities=${encodeURIComponent(cities.join(','))}`;
+  }
 
   const response = await fetch(target, { headers });
   if (!response.ok) {
@@ -366,6 +372,28 @@ export function nearbyCounties(state, counties) {
   const region = RENTAL_REGIONS[String(state || '').toUpperCase()] || [];
   if (!picked.some((c) => region.some((r) => normCounty(r) === normCounty(c)))) return [];
   return region.filter((r) => !picked.some((c) => normCounty(c) === normCounty(r)));
+}
+
+// "st. cloud" -> "St. Cloud", "o'brien" -> "O'Brien": the API matches city
+// names case-sensitively, and CITY_COUNTIES keys are lowercase.
+function cityName(key) {
+  return String(key).replace(/(^|[\s'.-])([a-z])/g, (_, sep, ch) => sep + ch.toUpperCase());
+}
+
+/**
+ * The cities to ask the listings API for: every city the city map places in
+ * the counties this search covers (own county, plus the region when
+ * `nearby`). Empty when the map knows none of them, which falls back to a
+ * statewide read.
+ */
+export function areaCities(state, counties, cityMap, { nearby = false } = {}) {
+  const byState = (cityMap || {})[String(state || '').toUpperCase()] || {};
+  const wanted = rentalCounties(state, counties, { nearby }).map(normCounty);
+  const out = [];
+  for (const [key, inCounties] of Object.entries(byState)) {
+    if (inCounties.some((c) => wanted.includes(normCounty(c)))) out.push(cityName(key));
+  }
+  return out;
 }
 
 /**

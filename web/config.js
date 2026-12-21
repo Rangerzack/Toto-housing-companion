@@ -140,6 +140,9 @@ export const CITY_COUNTIES = {
     'albany': ['Stearns'], 'melrose': ['Stearns'], 'paynesville': ['Stearns'],
     'st. joseph': ['Stearns'], 'saint joseph': ['Stearns'], 'kimball': ['Stearns'],
     'richmond': ['Stearns'], 'rockville': ['Stearns'], 'holdingford': ['Stearns'],
+    'avon': ['Stearns'], 'st. stephen': ['Stearns'], 'saint stephen': ['Stearns'],
+    'belgrade': ['Stearns'], 'brooten': ['Stearns'], 'eden valley': ['Stearns', 'Meeker'],
+    'freeport': ['Stearns'], 'st. augusta': ['Stearns'], 'saint augusta': ['Stearns'],
     // Benton
     'sauk rapids': ['Benton'], 'foley': ['Benton'], 'rice': ['Benton'],
     'gilman': ['Benton'],
