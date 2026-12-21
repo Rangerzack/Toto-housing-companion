@@ -1,0 +1,115 @@
+// Run with: deno test --allow-env --allow-read supabase/functions
+import { assertEquals } from 'jsr:@std/assert@1';
+import { pickOrder, syncCities, syncRun } from './index.ts';
+
+Deno.test("the sync covers Annum's markets first", () => {
+  const cities = syncCities();
+  assertEquals(cities[0], { state_code: 'OR', city: 'Medford', priority: true });
+  const firstOther = cities.findIndex((c) => !c.priority && c.state_code === 'OR');
+  const grants = cities.findIndex((c) => c.city === 'Grants Pass');
+  if (grants > firstOther) throw new Error('Josephine is in the market');
+  if (!cities.some((c) => c.city === 'Saint Cloud' && c.priority)) throw new Error('St. Cloud area first in MN');
+  if (!cities.some((c) => c.city === 'Portland' && !c.priority)) throw new Error('the rest of the state too');
+});
+
+Deno.test('never-synced cities first, then the stalest', () => {
+  const c = (city: string, synced_at: string | null) => ({ state_code: 'OR', city, synced_at, attempted_at: null });
+  const order = pickOrder([c('A', '2026-12-02'), c('B', null), c('C', '2026-12-01'), c('D', null)], new Set(['OR|D']));
+  assertEquals(order.map((x) => x.city), ['D', 'B', 'C', 'A']);
+});
+
+// Fake PostgREST + fake API in one fetch.
+function world(sizes: Record<string, number>, throttleAfter = Infinity) {
+  const listings = new Map<string, any>();
+  const sync = new Map<string, any>();
+  const real = globalThis.fetch;
+  let apiCalls = 0;
+  globalThis.fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    const method = init.method ?? 'GET';
+    if (url.host === 'api.test') {
+      apiCalls++;
+      if (apiCalls > throttleAfter) return new Response('{}', { status: 429 });
+      const city = url.searchParams.get('city') ?? '';
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      const total = sizes[city] ?? 0;
+      const data = Array.from({ length: Math.max(0, Math.min(20, total - offset)) }, (_, i) => ({ id: `${city}-${offset + i}`, city }));
+      return new Response(JSON.stringify({ data, meta: { total, limit: 20, offset } }));
+    }
+    const table = url.pathname.split('/').pop();
+    const p = url.searchParams;
+    const eq = (k: string) => decodeURIComponent(p.get(k)?.replace(/^eq\./, '') ?? '');
+    if (table === 'rental_sync_cities' && method === 'POST') {
+      for (const r of JSON.parse(String(init.body))) {
+        const k = `${r.state_code}|${r.city}`;
+        if (!sync.has(k)) sync.set(k, { ...r, synced_at: null, attempted_at: null });
+      }
+      return new Response(null, { status: 201 });
+    }
+    if (table === 'rental_sync_cities' && method === 'GET') return new Response(JSON.stringify([...sync.values()]));
+    if (table === 'rental_sync_cities' && method === 'PATCH') {
+      Object.assign(sync.get(`${eq('state_code')}|${eq('city')}`), JSON.parse(String(init.body)));
+      return new Response(null, { status: 204 });
+    }
+    if (table === 'rental_listings' && method === 'POST') {
+      for (const r of JSON.parse(String(init.body))) listings.set(`${r.state_code}|${r.listing_id}`, r);
+      return new Response(null, { status: 201 });
+    }
+    if (table === 'rental_listings' && method === 'DELETE') {
+      const before = p.get('synced_at')!.replace(/^lt\./, '');
+      for (const [k, r] of listings) if (r.city === eq('city') && r.synced_at < before) listings.delete(k);
+      return new Response(null, { status: 204 });
+    }
+    throw new Error(`unexpected ${method} ${url}`);
+  }) as typeof fetch;
+  return { listings, sync, restore: () => { globalThis.fetch = real; }, calls: () => apiCalls };
+}
+
+const env = (budget: number, at = '2026-12-21T19:00:00.000Z') => ({
+  restUrl: 'https://db.test/rest/v1',
+  serviceKey: 'service',
+  template: 'https://api.test/properties?state={state}',
+  apiHeaders: {},
+  budget,
+  now: () => new Date(at),
+});
+
+Deno.test('stores every listing of each city it reaches and records the city as synced', async () => {
+  const w = world({ Medford: 371, Ashland: 151 });
+  try {
+    const result = await syncRun(env(30));
+    assertEquals(result.synced[0], { city: 'Medford', state: 'OR', stored: 371, total: 371 });
+    assertEquals(result.synced[1].stored, 151);
+    assertEquals(w.sync.get('OR|Medford').synced_at, '2026-12-21T19:00:00.000Z');
+    assertEquals([...w.listings.values()].filter((r) => r.city === 'Medford').length, 371);
+    assertEquals(w.calls() <= 30, true);
+  } finally {
+    w.restore();
+  }
+});
+
+Deno.test('a throttle stops the run without storing a half-read city', async () => {
+  const w = world({ Medford: 371 }, 5);
+  try {
+    const result = await syncRun(env(100));
+    assertEquals(result.stopped_by, '429');
+    assertEquals(w.listings.size, 0);
+    assertEquals(w.sync.get('OR|Medford').synced_at, null);
+  } finally {
+    w.restore();
+  }
+});
+
+Deno.test('a resync drops listings the API no longer has', async () => {
+  const w = world({ Medford: 3 });
+  try {
+    await syncRun(env(3, '2026-12-21T19:00:00.000Z'));
+    w.listings.set('OR|gone', { listing_id: 'gone', state_code: 'OR', city: 'Medford', raw: {}, synced_at: '2026-12-20T00:00:00.000Z' });
+    w.sync.get('OR|Medford').synced_at = null;
+    await syncRun(env(1000, '2026-12-21T20:00:00.000Z'));
+    assertEquals(w.listings.has('OR|gone'), false);
+    assertEquals(w.listings.size, 3);
+  } finally {
+    w.restore();
+  }
+});

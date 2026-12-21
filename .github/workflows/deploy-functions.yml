@@ -1,6 +1,6 @@
 name: Deploy Supabase edge functions
 
-# Deploys housing-search, toto-intake and toto-assistant. housing-search
+# Deploys housing-search, housing-sync, toto-intake and toto-assistant. housing-search
 # proxies the private housing data
 # API so its key never ships to the browser (web/config.js points the
 # frontend here instead of at the API).
@@ -42,6 +42,16 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: supabase functions deploy housing-search --project-ref vhhcicawkhokncnhzboe --no-verify-jwt --yes
+
+      # housing-sync fills rental_listings for the sync-listings workflow. It
+      # checks the service-role key itself (which may not be a JWT), so the
+      # gateway's JWT check is off. Shares HOUSING_API_URL / HOUSING_API_KEY.
+      - name: Deploy housing-sync
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          sed -i 's/?v=__BUILD__//g' web/*.js
+          supabase functions deploy housing-sync --project-ref vhhcicawkhokncnhzboe --no-verify-jwt --yes
 
       # The signed-in functions keep JWT verification ON: callers send the
       # person's session token, and each function also checks it itself.

@@ -1,0 +1,39 @@
+name: Sync rental listings
+
+# Copies Range Lab rental listings into rental_listings (migration 0025) a
+# batch of cities at a time by calling the housing-sync edge function, which
+# stays inside the API's per-minute quota. A full pass over every city in
+# web/config.js CITY_COUNTIES takes a few hours of runs; Annum's markets
+# (Jackson, Josephine, Douglas, Coos, Curry; Stearns, Benton, Sherburne) go
+# first. Needs only the existing SUPABASE_ACCESS_TOKEN repo secret: the
+# function accepts the project's service-role key, fetched here and masked.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-listings
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Run one sync batch
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          KEY=$(supabase projects api-keys --project-ref vhhcicawkhokncnhzboe -o json | jq -r '.[] | select(.name == "service_role") | .api_key')
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then echo "No service_role key returned"; exit 1; fi
+          echo "::add-mask::$KEY"
+          curl -sS --fail-with-body --max-time 400 -X POST \
+            -H "Authorization: Bearer $KEY" \
+            https://vhhcicawkhokncnhzboe.supabase.co/functions/v1/housing-sync \
+            | jq '{stopped_by, cities_total, not_synced_this_run, synced: [.synced[] | "\(.state) \(.city): \(.stored)/\(.total)"]}'

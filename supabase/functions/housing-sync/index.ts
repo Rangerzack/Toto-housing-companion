@@ -1,0 +1,185 @@
+// ---------------------------------------------------------------------------
+// housing-sync — copies Range Lab rental listings into rental_listings
+// ---------------------------------------------------------------------------
+// The listings API has no county filter, serves 20 rows a page and throttles
+// at about a minute's worth of pages (Retry-After: 60), so a live search of
+// a five-county market came back partial. This function fills a stored copy
+// instead (migration 0025; zack chose it 2026-12-21): each run reads a batch
+// of cities from web/config.js CITY_COUNTIES, oldest-synced first and
+// Annum's markets before the rest, inside a per-run request budget, and
+// stops at the first throttle. The sync-listings workflow calls it on a
+// schedule; web/housing.js fetchAreaListings() reads the result.
+//
+// Callable only with the project's service-role key (the workflow fetches
+// it with SUPABASE_ACCESS_TOKEN), so nobody else can spend the API quota.
+// Secrets: HOUSING_API_URL, HOUSING_API_KEY (shared with housing-search);
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+import { CITY_COUNTIES } from '../../../web/config.js';
+import { areaCities, RENTAL_REGIONS } from '../../../web/housing.js';
+import { upstreamTarget } from '../housing-search/index.ts';
+
+// Annum's markets go first while the table fills (and stay first on ties).
+const PRIORITY: Record<string, string[]> = {
+  OR: RENTAL_REGIONS.OR,
+  MN: ['Stearns', 'Benton', 'Sherburne'],
+};
+const STATES = ['OR', 'MN'];
+const BUDGET = Number(Deno.env.get('SYNC_REQUEST_BUDGET') ?? '80');
+const MAX_ROWS_PER_CITY = 2000;
+
+type City = { state_code: string; city: string; synced_at: string | null; attempted_at: string | null };
+
+/** Every city the sync covers, Annum's markets first. */
+export function syncCities(): { state_code: string; city: string; priority: boolean }[] {
+  const out: { state_code: string; city: string; priority: boolean }[] = [];
+  for (const state of STATES) {
+    const first = areaCities(state, PRIORITY[state] ?? [], CITY_COUNTIES);
+    const all = areaCities(state, Object.values((CITY_COUNTIES as Record<string, Record<string, string[]>>)[state] ?? {}).flat(), CITY_COUNTIES);
+    for (const city of first) out.push({ state_code: state, city, priority: true });
+    for (const city of all) if (!first.includes(city)) out.push({ state_code: state, city, priority: false });
+  }
+  return out;
+}
+
+/** Never-synced first (markets before the rest), then the stalest. */
+export function pickOrder(cities: City[], priority: Set<string>): City[] {
+  const key = (c: City) => `${c.state_code}|${c.city}`;
+  return [...cities].sort((a, b) => {
+    if ((a.synced_at == null) !== (b.synced_at == null)) return a.synced_at == null ? -1 : 1;
+    const pa = priority.has(key(a)), pb = priority.has(key(b));
+    if (pa !== pb) return pa ? -1 : 1;
+    return String(a.synced_at ?? a.attempted_at ?? '').localeCompare(String(b.synced_at ?? b.attempted_at ?? ''));
+  });
+}
+
+class Throttled extends Error {}
+
+export async function syncRun(env: {
+  restUrl: string;
+  serviceKey: string;
+  template: string;
+  apiHeaders: Record<string, string>;
+  budget?: number;
+  now?: () => Date;
+}) {
+  const db = { apikey: env.serviceKey, Authorization: `Bearer ${env.serviceKey}`, 'Content-Type': 'application/json' };
+  const now = env.now ?? (() => new Date());
+  let budget = env.budget ?? BUDGET;
+  const rest = async (path: string, init: RequestInit = {}) => {
+    const res = await fetch(`${env.restUrl}/${path}`, { ...init, headers: { ...db, ...(init.headers ?? {}) } });
+    if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path.split('?')[0]}: ${res.status} ${await res.text()}`);
+    return res;
+  };
+
+  // Register every city (new towns added to CITY_COUNTIES join here).
+  const wanted = syncCities();
+  await rest('rental_sync_cities?on_conflict=state_code,city', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(wanted.map(({ state_code, city }) => ({ state_code, city }))),
+  });
+  const known: City[] = await (await rest('rental_sync_cities?select=state_code,city,synced_at,attempted_at')).json();
+  const inScope = new Set(wanted.map((c) => `${c.state_code}|${c.city}`));
+  const priority = new Set(wanted.filter((c) => c.priority).map((c) => `${c.state_code}|${c.city}`));
+  const order = pickOrder(known.filter((c) => inScope.has(`${c.state_code}|${c.city}`)), priority);
+
+  const page = async (url: string) => {
+    if (budget <= 0) throw new Throttled('budget');
+    budget--;
+    const res = await fetch(url, { headers: env.apiHeaders });
+    if (res.status === 429) {
+      await res.body?.cancel();
+      throw new Throttled('429');
+    }
+    if (!res.ok) throw new Error(`Housing API returned ${res.status}`);
+    return await res.json();
+  };
+
+  const done: { city: string; state: string; stored: number; total: number }[] = [];
+  let stoppedBy: string | null = null;
+  for (const c of order) {
+    const startedAt = now().toISOString();
+    const target = upstreamTarget(env.template, new URLSearchParams({ state: c.state_code, city: c.city }));
+    const sep = target.includes('?') ? '&' : '?';
+    try {
+      const first = await page(target);
+      const rows: any[] = Array.isArray(first?.data) ? [...first.data] : [];
+      const total = typeof first?.meta?.total === 'number' ? first.meta.total : rows.length;
+      const size = rows.length;
+      const end = Math.min(total, MAX_ROWS_PER_CITY);
+      // Don't start a city the budget can't finish, unless it's the first.
+      if (size && Math.ceil((end - size) / size) > budget && done.length) {
+        stoppedBy = 'budget';
+        break;
+      }
+      for (let offset = size; size > 0 && offset < end; offset += size) {
+        const next = await page(`${target}${sep}offset=${offset}`);
+        if (Array.isArray(next?.data)) rows.push(...next.data);
+      }
+      const seen = new Set<string>();
+      const records = [];
+      for (const raw of rows) {
+        const id = raw?.id == null ? null : String(raw.id);
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        records.push({ listing_id: id, state_code: c.state_code, city: c.city, raw, synced_at: startedAt });
+      }
+      for (let i = 0; i < records.length; i += 500) {
+        await rest('rental_listings?on_conflict=state_code,listing_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify(records.slice(i, i + 500)),
+        });
+      }
+      // Listings the API no longer has for this city.
+      const q = `state_code=eq.${encodeURIComponent(c.state_code)}&city=eq.${encodeURIComponent(c.city)}&synced_at=lt.${encodeURIComponent(startedAt)}`;
+      await rest(`rental_listings?${q}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      await rest(`rental_sync_cities?state_code=eq.${encodeURIComponent(c.state_code)}&city=eq.${encodeURIComponent(c.city)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ synced_at: startedAt, attempted_at: startedAt, api_total: total, stored: records.length, last_error: null }),
+      });
+      done.push({ city: c.city, state: c.state_code, stored: records.length, total });
+    } catch (error) {
+      const throttled = error instanceof Throttled;
+      await rest(`rental_sync_cities?state_code=eq.${encodeURIComponent(c.state_code)}&city=eq.${encodeURIComponent(c.city)}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ attempted_at: startedAt, last_error: throttled ? `stopped: ${(error as Error).message}` : String((error as Error).message).slice(0, 300) }),
+      });
+      if (throttled) {
+        stoppedBy = (error as Error).message;
+        break;
+      }
+    }
+  }
+  const remaining = order.length - done.length;
+  return { synced: done, stopped_by: stoppedBy, cities_total: order.length, not_synced_this_run: remaining };
+}
+
+export async function handler(request: Request): Promise<Response> {
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const presented = (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  if (!serviceKey || presented !== serviceKey) {
+    return new Response(JSON.stringify({ error: 'Not allowed.' }), { status: 401 });
+  }
+  const template = Deno.env.get('HOUSING_API_URL');
+  const apiKey = Deno.env.get('HOUSING_API_KEY');
+  if (!template) return new Response(JSON.stringify({ error: 'HOUSING_API_URL is not set.' }), { status: 503 });
+  const headerName = Deno.env.get('HOUSING_API_KEY_HEADER') ?? 'X-Api-Key';
+  const apiHeaders: Record<string, string> = {};
+  if (apiKey) apiHeaders[headerName] = headerName.toLowerCase() === 'authorization' ? `Bearer ${apiKey}` : apiKey;
+  try {
+    const result = await syncRun({
+      restUrl: `${Deno.env.get('SUPABASE_URL')}/rest/v1`,
+      serviceKey,
+      template,
+      apiHeaders,
+    });
+    return new Response(JSON.stringify(result), { headers: { 'Content-Type': 'application/json' } });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: (error as Error).message }), { status: 500 });
+  }
+}
+
+if (import.meta.main) Deno.serve(handler);

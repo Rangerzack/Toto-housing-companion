@@ -303,6 +303,57 @@ export async function fetchListings({ url, headers = {}, state, county, cities =
     .filter(Boolean);
 }
 
+// How old a stored city may be before the search reads it live instead.
+export const STORED_MAX_AGE_DAYS = 7;
+
+const inList = (values) => `in.(${values.map((v) => `"${String(v).replace(/["\\]/g, '')}"`).join(',')})`;
+
+/**
+ * Listings for an area, read from the stored copy (rental_listings, filled
+ * by the housing-sync function) for every city synced in the last
+ * STORED_MAX_AGE_DAYS, and live through housing-search for the rest. The
+ * live API throttles a big area; the stored copy never does. Any failure of
+ * the stored read falls back to a live read, so a missing table or an
+ * unfinished sync costs nothing.
+ */
+export async function fetchAreaListings({ restUrl, url, headers = {}, state, county, cities = [], now = Date.now() }) {
+  if (!restUrl || !cities.length) return fetchListings({ url, headers, state, county, cities });
+  let fresh = [];
+  let rows = [];
+  try {
+    const st = encodeURIComponent(String(state || '').toUpperCase());
+    const since = new Date(now - STORED_MAX_AGE_DAYS * 86_400_000).toISOString();
+    const synced = await fetch(
+      `${restUrl}/rental_sync_cities?select=city&state_code=eq.${st}&city=${encodeURIComponent(inList(cities))}&synced_at=gte.${encodeURIComponent(since)}`,
+      { headers },
+    );
+    if (!synced.ok) throw new Error(`sync state ${synced.status}`);
+    fresh = (await synced.json()).map((r) => r.city);
+    const PAGE = 1000;
+    for (let offset = 0; fresh.length; offset += PAGE) {
+      const res = await fetch(
+        `${restUrl}/rental_listings?select=raw&state_code=eq.${st}&city=${encodeURIComponent(inList(fresh))}&order=listing_id&limit=${PAGE}&offset=${offset}`,
+        { headers },
+      );
+      if (!res.ok) throw new Error(`stored listings ${res.status}`);
+      const page = await res.json();
+      rows.push(...page.map((r) => r.raw));
+      if (page.length < PAGE) break;
+    }
+  } catch {
+    return fetchListings({ url, headers, state, county, cities });
+  }
+  const stored = rows.map(normalizeListing).filter(Boolean);
+  const rest = cities.filter((c) => !fresh.includes(c));
+  if (!rest.length) return stored;
+  try {
+    return [...stored, ...(await fetchListings({ url, headers, state, county, cities: rest }))];
+  } catch (error) {
+    if (stored.length) return stored;
+    throw error;
+  }
+}
+
 /** Rent at the common 30%-of-gross-income affordability guideline. */
 export function monthlyBudget(annualIncome) {
   if (annualIncome == null) return null;

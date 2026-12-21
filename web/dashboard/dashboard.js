@@ -15,8 +15,8 @@ import {
 } from '../profile.js?v=__BUILD__';
 import { matchProfileToPrograms, matchProfileToListings, matchMoveIn } from '../profile-match.js?v=__BUILD__';
 import { fetchProgramCatalogue, fetchLimitRows, lookupLimit } from '../data-api.js?v=__BUILD__';
-import { fetchListings, bedroomsLabel, areaCities, includesNearby } from '../housing.js?v=__BUILD__';
-import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
+import { fetchAreaListings, bedroomsLabel, areaCities, includesNearby } from '../housing.js?v=__BUILD__';
+import { HOUSING_API_URL, HOUSING_API_HEADERS, LISTINGS_REST_URL, CITY_COUNTIES, ASSISTANT_ENABLED } from '../config.js?v=__BUILD__';
 import { $, el, renderAccountNav, setMessage } from '../account-ui.js?v=__BUILD__';
 import { documentsSection } from '../documents.js?v=__BUILD__';
 import { plainProgramText } from '../plain-text.js?v=__BUILD__';
@@ -398,7 +398,8 @@ async function renderRentals(host) {
 
   let listings = [];
   try {
-    listings = await fetchListings({
+    listings = await fetchAreaListings({
+      restUrl: LISTINGS_REST_URL,
       url: HOUSING_API_URL,
       headers: HOUSING_API_HEADERS,
       state: answers.state,

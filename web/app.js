@@ -5,6 +5,7 @@ import {
   STATES,
   HOUSING_API_URL,
   HOUSING_API_HEADERS,
+  LISTINGS_REST_URL,
   CITY_COUNTIES,
 } from './config.js?v=__BUILD__';
 import { screenAll, questionImpact, moveInPrograms } from './matcher.js?v=__BUILD__';
@@ -17,7 +18,7 @@ import {
   lookupLimit,
 } from './data-api.js?v=__BUILD__';
 import {
-  fetchListings,
+  fetchAreaListings,
   screenListings,
   rentalCounties,
   nearbyCounties,
@@ -999,7 +1000,8 @@ async function loadListings() {
   listings = null;
   listingsError = null;
   try {
-    listings = await fetchListings({
+    listings = await fetchAreaListings({
+      restUrl: LISTINGS_REST_URL,
       url: HOUSING_API_URL,
       headers: HOUSING_API_HEADERS,
       state: answers.state,
