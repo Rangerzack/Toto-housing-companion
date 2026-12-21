@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { confidenceOf, isRelevant, resourceToProgram, resourcesAsPrograms } from '../web/range-resources.js';
+import { confidenceOf, isRelevant, leadName, resourceToProgram, resourcesAsPrograms, tidyCase } from '../web/range-resources.js';
 import { evaluateProgram, hasUsableRules } from '../web/matcher.js';
 
 const today = new Date('2026-12-21');
@@ -49,4 +49,38 @@ Deno.test('researched programs are not duplicated, irrelevant rows are dropped',
     { state_code: 'OR', county: 'Jackson', raw: { ...full, id: 'r3', category: 'medical' } },
   ];
   assertEquals(resourcesAsPrograms(rows, researched, today).map((p) => p.program_id), ['RANGE-API-r2']);
+});
+
+Deno.test('an agency researched under a longer administrator cell is not repeated', () => {
+  assertEquals(leadName('Housing Authority of Jackson County (HAJC), HUD-funded'), 'Housing Authority of Jackson County');
+  const researched = [{ state_code: 'OR', program_name: 'Housing Choice Voucher Program (Section 8)',
+    administrator: 'Housing Authority of Jackson County (HAJC), a federal Public Housing Agency funded by HUD' }];
+  const hajc = { ...full, id: 'h1', name: 'Housing Authority Of Jackson County', subcategory: 'HOUSING CHOICE VOUCHER PROGRAM' };
+  assertEquals(resourcesAsPrograms([{ raw: hajc, state_code: 'OR', county: 'Jackson' }], researched, today).length, 0);
+});
+
+Deno.test('shouting subcategories are shown in title case', () => {
+  assertEquals(tidyCase('ENERGY AND RENT ASSISTANCE FOR UPPER ROGUE COMMUNITIES'), 'Energy and Rent Assistance for Upper Rogue Communities');
+  assertEquals(tidyCase('Ramp Program'), 'Ramp Program');
+  const p = resourceToProgram({ ...full, subcategory: 'MINT WARMING CENTER' }, today);
+  assertEquals(p.category, 'Housing assistance — Mint Warming Center');
+});
+
+Deno.test('several services from one organisation are named by service', () => {
+  const a = { ...full, id: 'o1', name: 'Ohra', category: 'houseless-crisis-shelter', subcategory: 'OHRA EMERGENCY SHELTER' };
+  const b = { ...full, id: 'o2', name: 'Ohra', category: 'resource-navigation', subcategory: 'JACKSON COUNTY | CONTINUUM OF CARE SCREENINGS', description: 'Access point for housing placement.' };
+  const c = { ...full, id: 'o3', name: 'Solo Org', subcategory: 'RENT HELP' };
+  const names = resourcesAsPrograms([a, b, c].map((raw) => ({ raw, state_code: 'OR', county: 'Jackson' })), [], today).map((p) => p.program_name);
+  assertEquals(names, ['Ohra Emergency Shelter', 'Ohra: Continuum of Care Screenings', 'Solo Org']);
+});
+
+Deno.test('a passing mention of renting gear is not housing', () => {
+  assertEquals(isRelevant({ id: 'd', name: "David's Chair", category: 'disability', subcategory: 'TRACK CHAIR PROGRAM', description: 'Rentals of track chairs for outdoor activities.' }), false);
+});
+
+Deno.test('phone numbers read as phone numbers', async () => {
+  const { tidyPhone } = await import('../web/range-resources.js');
+  assertEquals(tidyPhone('+15416312235'), '(541) 631-2235');
+  assertEquals(tidyPhone('211'), '211');
+  assertEquals(resourceToProgram({ ...full, contact_phone: '+15416312235' }, today).contacts.phone, '(541) 631-2235');
 });
