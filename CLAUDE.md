@@ -149,6 +149,24 @@ e.g. "commercial", "office space", a 3-5 year lease), so the screener, the
 dashboard and the hub never show it. Silence about use keeps a listing. A broken
 listings feed degrades to an inline note; it never blocks program results.
 
+## Range resources (mixed into programs)
+
+Range's resource directory (`/api/v1/resources`, Toto's key has
+`resources:read`) is stored for Annum's markets only (`RESOURCE_MARKETS` in
+housing-sync: the OR five, MN Stearns/Benton/Sherburne, CA Orange) in
+`range_resources` (migration 0026), one county x category a day, by
+`housing-sync?sync=resources` from the sync-listings workflow.
+`web/range-resources.js` keeps housing-related categories (housing,
+shelter, utilities always; financial, navigation, legal, veterans, DV,
+seniors, disability only when the listing mentions housing or bills), drops
+ones already researched (same name as a program or administrator), and turns
+each into a program with no structured rules (so never "likely") and a
+confidence of High / Medium / Low from how complete it is: what it offers,
+who qualifies, how to reach them, address/hours, how to get in, reviewed in
+the last year (zack, 2026-12-21: confidence, not verified). The matcher's
+note for them is `rangeNote()`. `fetchProgramCatalogue()` merges them, so the
+screener, hub, Matches and Ask Toto all see them.
+
 ## Affordable properties (waitlists)
 
 `data/affordable_properties.csv` (built by `scripts/build_affordable.py` from
