@@ -1,7 +1,8 @@
-name: Sync rental listings
+name: Sync rental listings and resources
 
-# Copies Range Lab rental listings into rental_listings (migration 0025) a
-# batch of cities at a time by calling the housing-sync edge function, which
+# Copies Range Lab rental listings into rental_listings (migration 0025) and
+# Range's resource directory into range_resources (migration 0026, once a
+# day per county and category), a batch at a time by calling the housing-sync edge function, which
 # stays inside the API's per-minute quota. Only Annum's markets are stored
 # (Jackson, Josephine, Douglas, Coos, Curry; Stearns, Benton, Sherburne);
 # a full pass takes a few runs. Needs only the existing SUPABASE_ACCESS_TOKEN repo secret: the
@@ -50,6 +51,12 @@ jobs:
               "https://vhhcicawkhokncnhzboe.supabase.co/functions/v1/housing-sync?probe=$PROBE&$PROBE_QUERY" | jq .
             exit 0
           fi
+          # Resources first: each county and category is due once a day, so
+          # most runs skip straight past this.
+          curl -sS --fail-with-body --max-time 400 -X POST \
+            -H "Authorization: Bearer $KEY" \
+            "https://vhhcicawkhokncnhzboe.supabase.co/functions/v1/housing-sync?sync=resources" \
+            | jq '{resources: .}'
           curl -sS --fail-with-body --max-time 400 -X POST \
             -H "Authorization: Bearer $KEY" \
             https://vhhcicawkhokncnhzboe.supabase.co/functions/v1/housing-sync \

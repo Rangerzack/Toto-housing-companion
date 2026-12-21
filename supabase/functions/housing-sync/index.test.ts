@@ -130,3 +130,57 @@ Deno.test('accepts the env key, or a key Auth admin accepts, and nothing else', 
     globalThis.fetch = real;
   }
 });
+
+Deno.test('resources: each market county and category is read in full, once a day', async () => {
+  const { syncResources, RESOURCE_MARKETS } = await import('./index.ts');
+  const stored = new Map<string, any>();
+  const sync = new Map<string, any>();
+  const apiAsked: string[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = new URL(String(input));
+    const method = init.method ?? 'GET';
+    if (url.host === 'api.test') {
+      apiAsked.push(url.pathname + url.search);
+      const county = url.searchParams.get('county'), category = url.searchParams.get('category');
+      const offset = Number(url.searchParams.get('offset') ?? 0);
+      const total = county === 'Jackson' && category === 'utilities' ? 130 : 0;
+      const data = Array.from({ length: Math.max(0, Math.min(100, total - offset)) }, (_, i) => ({ id: `u${offset + i}`, status: 'active', category }));
+      return new Response(JSON.stringify({ data, meta: { total, limit: 100, offset } }));
+    }
+    const table = url.pathname.split('/').pop();
+    const p = url.searchParams;
+    const k = () => ['state_code', 'county', 'category'].map((f) => p.get(f)!.replace(/^eq\./, '')).join('|');
+    if (table === 'range_resource_sync' && method === 'POST') {
+      for (const r of JSON.parse(String(init.body))) {
+        const key = `${r.state_code}|${r.county}|${r.category}`;
+        if (!sync.has(key)) sync.set(key, { ...r, synced_at: null, attempted_at: null });
+      }
+      return new Response(null, { status: 201 });
+    }
+    if (table === 'range_resource_sync' && method === 'GET') return new Response(JSON.stringify([...sync.values()]));
+    if (table === 'range_resource_sync' && method === 'PATCH') {
+      Object.assign(sync.get(k()), JSON.parse(String(init.body)));
+      return new Response(null, { status: 204 });
+    }
+    if (table === 'range_resources' && method === 'POST') {
+      for (const r of JSON.parse(String(init.body))) stored.set(r.resource_id, r);
+      return new Response(null, { status: 201 });
+    }
+    if (table === 'range_resources' && method === 'DELETE') return new Response(null, { status: 204 });
+    throw new Error(`unexpected ${method} ${url}`);
+  }) as typeof fetch;
+  try {
+    const env = { restUrl: 'https://db.test/rest/v1', serviceKey: 's', template: 'https://api.test/api/v1/properties?state={state}', apiHeaders: {}, budget: 500, now: () => new Date('2026-12-21T20:00:00Z') };
+    const first = await syncResources(env);
+    assertEquals(stored.size, 130);
+    const areas = Object.values(RESOURCE_MARKETS).flat().length;
+    assertEquals(first.due, sync.size);
+    if (sync.size < areas * 3) throw new Error('every county x category registered');
+    if (!apiAsked.some((u) => u.includes('county=Orange'))) throw new Error('Orange County resources too');
+    const second = await syncResources({ ...env, now: () => new Date('2026-12-21T21:00:00Z') });
+    assertEquals(second.due, 0);
+  } finally {
+    globalThis.fetch = real;
+  }
+});

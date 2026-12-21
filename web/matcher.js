@@ -256,6 +256,13 @@ export function isGuidanceOnly(program) {
 }
 
 export const NO_RULES_NOTE = 'Eligibility details not on file — contact them to check.';
+// Range directory listings (web/range-resources.js) say how complete they are
+// instead of being verified or not (zack, 2026-12-21).
+export function rangeNote(program) {
+  const v = program.verification || {};
+  const level = String(v.confidence_level || 'Low').toLowerCase();
+  return `From Range's resource directory, ${level} confidence. ${v.data_gaps || ''} Contact them to check you qualify.`.replace(/\s+/g, ' ').trim();
+}
 export const UNVERIFIED_NOTE = 'Not yet verified — confirm the details with them.';
 
 // Circumstances the person can tell us about, paired with the prose column
@@ -546,7 +553,7 @@ export function evaluateProgram(program, answers, lookup, proportional) {
   const rulesOnFile = hasUsableRules(program);
   const verified = isVerified(program);
   if (!verified) { checks.unshift(UNVERIFIED_NOTE); open.unshift(null); }
-  if (!rulesOnFile) { checks.unshift(NO_RULES_NOTE); open.unshift(null); }
+  if (!rulesOnFile) { checks.unshift(program.source === 'range' ? rangeNote(program) : NO_RULES_NOTE); open.unshift(null); }
   const forVoucherHolders = requiresExistingVoucher(program);
   if (forVoucherHolders) { checks.unshift(VOUCHER_PREREQ_NOTE); open.unshift(null); }
 

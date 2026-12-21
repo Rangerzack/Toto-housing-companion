@@ -17,6 +17,7 @@
 import { CITY_COUNTIES } from '../../../web/config.js';
 import { areaCities, RENTAL_REGIONS } from '../../../web/housing.js';
 import { upstreamTarget } from '../housing-search/index.ts';
+import { SYNC_CATEGORIES } from '../../../web/range-resources.js';
 
 // Annum's markets: the only counties stored. Orange County, CA has no
 // listings in the API (state=CA total 0), so it is not walked.
@@ -25,6 +26,10 @@ export const MARKETS: Record<string, string[]> = {
   MN: ['Stearns', 'Benton', 'Sherburne'],
 };
 const STATES = ['OR', 'MN'];
+// Resources also cover Orange County, CA (Range has resources there, though
+// no rental listings).
+export const RESOURCE_MARKETS: Record<string, string[]> = { ...MARKETS, CA: ['Orange'] };
+const RESOURCES_MAX_AGE_MS = 24 * 3_600_000;
 const PROBE_PATHS = ['resources', 'housing-resources'];
 const BUDGET = Number(Deno.env.get('SYNC_REQUEST_BUDGET') ?? '80');
 const MAX_ROWS_PER_CITY = 2000;
@@ -184,6 +189,112 @@ export async function isServiceKey(presented: string, serviceKey: string): Promi
   }
 }
 
+type Area = { state_code: string; county: string; category: string; synced_at: string | null; attempted_at: string | null };
+
+/**
+ * One pass over Range's resource directory for Annum's markets: each county
+ * and category (web/range-resources.js SYNC_CATEGORIES) older than a day is
+ * read in full (100 a page) and replaces what was stored for it. Stops at
+ * the first throttle or when the request budget runs out.
+ */
+export async function syncResources(env: {
+  restUrl: string;
+  serviceKey: string;
+  template: string;
+  apiHeaders: Record<string, string>;
+  budget?: number;
+  now?: () => Date;
+}) {
+  const db = { apikey: env.serviceKey, Authorization: `Bearer ${env.serviceKey}`, 'Content-Type': 'application/json' };
+  const now = env.now ?? (() => new Date());
+  let budget = env.budget ?? BUDGET;
+  const rest = async (path: string, init: RequestInit = {}) => {
+    const res = await fetch(`${env.restUrl}/${path}`, { ...init, headers: { ...db, ...(init.headers ?? {}) } });
+    if (!res.ok) throw new Error(`${init.method ?? 'GET'} ${path.split('?')[0]}: ${res.status} ${await res.text()}`);
+    return res;
+  };
+  const wanted: Omit<Area, 'synced_at' | 'attempted_at'>[] = [];
+  for (const [state_code, counties] of Object.entries(RESOURCE_MARKETS)) {
+    for (const county of counties) for (const category of SYNC_CATEGORIES) wanted.push({ state_code, county, category });
+  }
+  await rest('range_resource_sync?on_conflict=state_code,county,category', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify(wanted),
+  });
+  const key = (a: { state_code: string; county: string; category: string }) => `${a.state_code}|${a.county}|${a.category}`;
+  const inScope = new Set(wanted.map(key));
+  const areas: Area[] = (await (await rest('range_resource_sync?select=state_code,county,category,synced_at,attempted_at')).json())
+    .filter((a: Area) => inScope.has(key(a)))
+    .filter((a: Area) => !a.synced_at || now().getTime() - Date.parse(a.synced_at) > RESOURCES_MAX_AGE_MS)
+    .sort((a: Area, b: Area) => String(a.synced_at ?? '').localeCompare(String(b.synced_at ?? '')));
+
+  const page = async (url: URL) => {
+    if (budget <= 0) throw new Throttled('budget');
+    budget--;
+    const res = await fetch(url, { headers: env.apiHeaders });
+    if (res.status === 429) {
+      await res.body?.cancel();
+      throw new Throttled('429');
+    }
+    if (!res.ok) throw new Error(`Range API returned ${res.status}`);
+    return await res.json();
+  };
+
+  const done: string[] = [];
+  let stoppedBy: string | null = null;
+  for (const a of areas) {
+    const startedAt = now().toISOString();
+    const where = `state_code=eq.${encodeURIComponent(a.state_code)}&county=eq.${encodeURIComponent(a.county)}&category=eq.${encodeURIComponent(a.category)}`;
+    try {
+      const rows: any[] = [];
+      let total = 0;
+      for (let offset = 0; offset === 0 || offset < Math.min(total, 2000); offset += 100) {
+        const url = new URL('/api/v1/resources', env.template);
+        url.searchParams.set('state', a.state_code);
+        url.searchParams.set('county', a.county);
+        url.searchParams.set('category', a.category);
+        url.searchParams.set('limit', '100');
+        if (offset) url.searchParams.set('offset', String(offset));
+        const body = await page(url);
+        const data = Array.isArray(body?.data) ? body.data : [];
+        total = typeof body?.meta?.total === 'number' ? body.meta.total : data.length;
+        rows.push(...data);
+        if (!data.length) break;
+      }
+      const records = rows
+        .filter((r) => r?.id != null && (r.status == null || r.status === 'active'))
+        .map((raw) => ({ resource_id: String(raw.id), state_code: a.state_code, county: a.county, category: a.category, raw, synced_at: startedAt }));
+      for (let i = 0; i < records.length; i += 500) {
+        await rest('range_resources?on_conflict=resource_id', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify(records.slice(i, i + 500)),
+        });
+      }
+      await rest(`range_resources?${where}&synced_at=lt.${encodeURIComponent(startedAt)}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      await rest(`range_resource_sync?${where}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ synced_at: startedAt, attempted_at: startedAt, api_total: total, stored: records.length, last_error: null }),
+      });
+      done.push(`${a.state_code} ${a.county} ${a.category}: ${records.length}/${total}`);
+    } catch (error) {
+      const throttled = error instanceof Throttled;
+      await rest(`range_resource_sync?${where}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ attempted_at: startedAt, last_error: throttled ? `stopped: ${(error as Error).message}` : String((error as Error).message).slice(0, 300) }),
+      });
+      if (throttled) {
+        stoppedBy = (error as Error).message;
+        break;
+      }
+    }
+  }
+  return { synced: done, stopped_by: stoppedBy, due: areas.length };
+}
+
 export async function handler(request: Request): Promise<Response> {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
   const presented = (request.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
@@ -220,6 +331,20 @@ export async function handler(request: Request): Promise<Response> {
       sample: rows.slice(0, 2),
       text: body ? undefined : text.slice(0, 500),
     }), { headers: { 'Content-Type': 'application/json' } });
+  }
+  if (new URL(request.url).searchParams.get('sync') === 'resources') {
+    try {
+      const result = await syncResources({
+        restUrl: `${Deno.env.get('SUPABASE_URL')}/rest/v1`,
+        serviceKey,
+        template,
+        apiHeaders,
+        budget: Number(Deno.env.get('SYNC_RESOURCE_BUDGET') ?? '40'),
+      });
+      return new Response(JSON.stringify(result), { headers: { 'Content-Type': 'application/json' } });
+    } catch (error) {
+      return new Response(JSON.stringify({ error: (error as Error).message }), { status: 500 });
+    }
   }
   try {
     const result = await syncRun({

@@ -13,6 +13,7 @@
 // Callers keep whatever cache they need.
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js?v=__BUILD__';
+import { resourcesAsPrograms } from './range-resources.js?v=__BUILD__';
 
 const PUBLIC_HEADERS = {
   apikey: SUPABASE_ANON_KEY,
@@ -92,7 +93,29 @@ export async function fetchProgramCatalogue() {
     apply_link: applyLinks.get(row.program_id) || null,
   }));
 
+  // Range's resource directory for Annum's markets, mixed in after the
+  // researched programs (web/range-resources.js). A failure only leaves
+  // them out; it never blocks results.
+  const resources = await fetchRangeResources().catch(() => []);
+  programs.push(...resourcesAsPrograms(resources, programs));
+
   return { programs, proportionalStandards };
+}
+
+async function fetchRangeResources() {
+  const PAGE = 1000;
+  const rows = [];
+  for (let offset = 0; offset < 20_000; offset += PAGE) {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/range_resources?select=state_code,county,raw&order=resource_id&limit=${PAGE}&offset=${offset}`,
+      { headers: PUBLIC_HEADERS },
+    );
+    if (!response.ok) break;
+    const page = await response.json();
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  return rows;
 }
 
 /**
