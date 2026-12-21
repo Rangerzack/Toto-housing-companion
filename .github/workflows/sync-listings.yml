@@ -2,10 +2,9 @@ name: Sync rental listings
 
 # Copies Range Lab rental listings into rental_listings (migration 0025) a
 # batch of cities at a time by calling the housing-sync edge function, which
-# stays inside the API's per-minute quota. A full pass over every city in
-# web/config.js CITY_COUNTIES takes a few hours of runs; Annum's markets
-# (Jackson, Josephine, Douglas, Coos, Curry; Stearns, Benton, Sherburne) go
-# first. Needs only the existing SUPABASE_ACCESS_TOKEN repo secret: the
+# stays inside the API's per-minute quota. Only Annum's markets are stored
+# (Jackson, Josephine, Douglas, Coos, Curry; Stearns, Benton, Sherburne);
+# a full pass takes a few runs. Needs only the existing SUPABASE_ACCESS_TOKEN repo secret: the
 # function accepts the project's service-role key, fetched here and masked.
 on:
   schedule:

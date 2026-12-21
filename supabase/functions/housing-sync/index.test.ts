@@ -2,14 +2,15 @@
 import { assertEquals } from 'jsr:@std/assert@1';
 import { pickOrder, syncCities, syncRun } from './index.ts';
 
-Deno.test("the sync covers Annum's markets first", () => {
-  const cities = syncCities();
-  assertEquals(cities[0], { state_code: 'OR', city: 'Medford', priority: true });
-  const firstOther = cities.findIndex((c) => !c.priority && c.state_code === 'OR');
-  const grants = cities.findIndex((c) => c.city === 'Grants Pass');
-  if (grants > firstOther) throw new Error('Josephine is in the market');
-  if (!cities.some((c) => c.city === 'Saint Cloud' && c.priority)) throw new Error('St. Cloud area first in MN');
-  if (!cities.some((c) => c.city === 'Portland' && !c.priority)) throw new Error('the rest of the state too');
+Deno.test("the sync stores only Annum's markets", () => {
+  const cities = syncCities().map((c) => c.city);
+  assertEquals(cities[0], 'Medford');
+  for (const c of ['Grants Pass', 'Roseburg', 'Coos Bay', 'Brookings', 'Saint Cloud', 'Sauk Rapids', 'Elk River']) {
+    if (!cities.includes(c)) throw new Error(`missing ${c}`);
+  }
+  for (const c of ['Portland', 'Eugene', 'Klamath Falls', 'Brainerd', 'Saint Paul']) {
+    if (cities.includes(c)) throw new Error(`${c} is outside Annum's markets`);
+  }
 });
 
 Deno.test('never-synced cities first, then the stalest', () => {

@@ -128,8 +128,8 @@ cities it falls back to a 500-row statewide read. Searches read a stored copy
 first (zack chose it 2026-12-21): `rental_listings` + `rental_sync_cities`
 (migration 0025, public read, service-role writes) are filled by the
 `housing-sync` edge function, which the sync-listings workflow calls every
-15 minutes; each run reads a batch of `CITY_COUNTIES` cities (Annum's
-markets first, then the stalest) inside an 80-request budget and stops at
+15 minutes; each run reads a batch of `CITY_COUNTIES` cities in Annum's
+markets only (zack, 2026-12-21; `MARKETS` in housing-sync), stalest first, inside an 80-request budget and stops at
 the first 429. `fetchAreaListings()` uses stored rows for cities synced in
 the last 7 days and the live search for the rest, and falls back to live
 entirely if the stored read fails. A town missing from

@@ -5,8 +5,8 @@
 // at about a minute's worth of pages (Retry-After: 60), so a live search of
 // a five-county market came back partial. This function fills a stored copy
 // instead (migration 0025; zack chose it 2026-12-21): each run reads a batch
-// of cities from web/config.js CITY_COUNTIES, oldest-synced first and
-// Annum's markets before the rest, inside a per-run request budget, and
+// of cities in Annum's markets from web/config.js CITY_COUNTIES,
+// oldest-synced first, inside a per-run request budget, and
 // stops at the first throttle. The sync-listings workflow calls it on a
 // schedule; web/housing.js fetchAreaListings() reads the result.
 //
@@ -18,25 +18,30 @@ import { CITY_COUNTIES } from '../../../web/config.js';
 import { areaCities, RENTAL_REGIONS } from '../../../web/housing.js';
 import { upstreamTarget } from '../housing-search/index.ts';
 
-// Annum's markets go first while the table fills (and stay first on ties).
-const PRIORITY: Record<string, string[]> = {
+// Annum's markets: the only counties stored. Orange County, CA has no
+// listings in the API (state=CA total 0), so it is not walked.
+export const MARKETS: Record<string, string[]> = {
   OR: RENTAL_REGIONS.OR,
   MN: ['Stearns', 'Benton', 'Sherburne'],
 };
 const STATES = ['OR', 'MN'];
+const PROBE_PATHS = ['resources', 'housing-resources'];
 const BUDGET = Number(Deno.env.get('SYNC_REQUEST_BUDGET') ?? '80');
 const MAX_ROWS_PER_CITY = 2000;
 
 type City = { state_code: string; city: string; synced_at: string | null; attempted_at: string | null };
 
-/** Every city the sync covers, Annum's markets first. */
+/**
+ * Every city the sync covers: Annum's markets only (zack, 2026-12-21: "only
+ * populate the database with resources in the ANNUM markets"). Elsewhere a
+ * search still reads the live API.
+ */
 export function syncCities(): { state_code: string; city: string; priority: boolean }[] {
   const out: { state_code: string; city: string; priority: boolean }[] = [];
   for (const state of STATES) {
-    const first = areaCities(state, PRIORITY[state] ?? [], CITY_COUNTIES);
-    const all = areaCities(state, Object.values((CITY_COUNTIES as Record<string, Record<string, string[]>>)[state] ?? {}).flat(), CITY_COUNTIES);
-    for (const city of first) out.push({ state_code: state, city, priority: true });
-    for (const city of all) if (!first.includes(city)) out.push({ state_code: state, city, priority: false });
+    for (const city of areaCities(state, MARKETS[state] ?? [], CITY_COUNTIES)) {
+      out.push({ state_code: state, city, priority: true });
+    }
   }
   return out;
 }
@@ -169,6 +174,31 @@ export async function handler(request: Request): Promise<Response> {
   const headerName = Deno.env.get('HOUSING_API_KEY_HEADER') ?? 'X-Api-Key';
   const apiHeaders: Record<string, string> = {};
   if (apiKey) apiHeaders[headerName] = headerName.toLowerCase() === 'authorization' ? `Bearer ${apiKey}` : apiKey;
+  // ?probe=resources|housing-resources: one read-only call to see the shape
+  // of Range's resource endpoints before they are stored (2026-12-21).
+  const probe = new URL(request.url).searchParams.get('probe');
+  if (probe) {
+    if (!PROBE_PATHS.includes(probe)) return new Response(JSON.stringify({ error: 'Unknown probe.' }), { status: 400 });
+    const params = new URL(request.url).searchParams;
+    const target = new URL(`/api/v1/${probe}`, template);
+    for (const name of ['state', 'county', 'city', 'category', 'limit']) {
+      const v = params.get(name);
+      if (v && /^[A-Za-z0-9 .'-]{1,40}$/.test(v)) target.searchParams.set(name, v);
+    }
+    const res = await fetch(target, { headers: apiHeaders });
+    const text = await res.text();
+    let body: any = null;
+    try { body = JSON.parse(text); } catch { /* not JSON */ }
+    const rows = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : [];
+    return new Response(JSON.stringify({
+      url: target.pathname + target.search,
+      status: res.status,
+      meta: body?.meta ?? null,
+      keys: rows[0] ? Object.keys(rows[0]) : [],
+      sample: rows.slice(0, 2),
+      text: body ? undefined : text.slice(0, 500),
+    }), { headers: { 'Content-Type': 'application/json' } });
+  }
   try {
     const result = await syncRun({
       restUrl: `${Deno.env.get('SUPABASE_URL')}/rest/v1`,
