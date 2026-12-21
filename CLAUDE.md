@@ -159,7 +159,9 @@ housing-sync: the OR five, MN Stearns/Benton/Sherburne, CA Orange) in
 `web/range-resources.js` keeps housing-related categories (housing,
 shelter, utilities always; financial, navigation, legal, veterans, DV,
 seniors, disability only when the listing mentions housing or bills), drops
-ones already researched (same name as a program or administrator), and turns
+ones already researched (same name as a program or administrator, or the
+agency at the start of an administrator cell), names an organisation's
+several listings by service, and turns
 each into a program with no structured rules (so never "likely") and a
 confidence of High / Medium / Low from how complete it is: what it offers,
 who qualifies, how to reach them, address/hours, how to get in, reviewed in
