@@ -17,7 +17,7 @@ import { fetchProgramCatalogue, fetchLimitRows, lookupLimit, fetchAffordable } f
 import { HOUSING_API_URL, HOUSING_API_HEADERS, CITY_COUNTIES } from '../config.js?v=__BUILD__';
 import { fetchListings, screenListings, nearbyCounties, rentalCounties, bedroomsLabel } from '../housing.js?v=__BUILD__';
 import { screenAffordable, waitlistLabel, WAITLIST_NOTE, waitlistState, WAITLIST_COMING_SOON } from '../affordable.js?v=__BUILD__';
-import { planLines, readPlan, writePlan, isChosen, trackingFor, statusInfo } from '../hub/plan.js?v=__BUILD__';
+import { planLines, readPlan, writePlan, isChosen, trackingFor, statusInfo, splitByRelevance } from '../hub/plan.js?v=__BUILD__';
 import { readAnswers, rememberAnswer, mergeSaved, persistChoice, waitlistSnapshot } from '../plan/plan-state.js?v=__BUILD__';
 import { phoneLink, pickCrisisLine } from '../crisis.js?v=__BUILD__';
 import { plainProgramText, applicantText } from '../plain-text.js?v=__BUILD__';
@@ -52,7 +52,8 @@ let rentals = [];
 let properties;        // undefined = loading
 let waitlists = [];
 let limits = null;
-const shown = { rentals: PAGE, waitlists: PAGE, programs: PAGE };
+const shown = { rentals: PAGE, waitlists: PAGE, programs: PAGE, others: PAGE };
+let othersOpen = false;
 const filters = {
   tab: 'recommended',
   need: 'all',
@@ -399,7 +400,24 @@ function waitlistsBody(limit = null) {
 function programsBody() {
   const rows = visiblePrograms();
   if (!rows.length) return [p('No programs match these filters. Turn a filter off to see more.', 'mempty')];
-  return [list('programs', rows.slice(0, shown.programs).map(programCard)), moreButton('programs', rows.length, 'programs')];
+  // A need picked in the filter shows all of it; otherwise lower-relevance
+  // resources wait behind a disclosure (MATCH-3, presentation only).
+  const { main, others } = filters.need === 'all' ? splitByRelevance(rows, lineOf) : { main: rows, others: [] };
+  const out = [];
+  if (main.length) out.push(list('programs', main.slice(0, shown.programs).map(programCard)), moreButton('programs', main.length, 'programs'));
+  else out.push(p('Nothing here is a close fit for what you asked about yet. The resources below may still help, and 211 can talk it through.', 'mempty'));
+  if (others.length) {
+    const more = el('details', { class: 'mothers' }, [
+      el('summary', { text: `More helpful resources (${others.length})` }),
+      p('Services that are less tied to what you asked about, or whose details Toto hasn’t been able to check yet. Contact them to confirm.', 'hint'),
+      list('others', others.slice(0, shown.others).map(programCard)),
+      moreButton('others', others.length, 'resources'),
+    ]);
+    if (othersOpen || !main.length) more.open = true;
+    more.addEventListener('toggle', () => { othersOpen = more.open; });
+    out.push(more);
+  }
+  return out;
 }
 
 function section(id, title, sub, body, seeAll) {

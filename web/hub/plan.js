@@ -126,6 +126,21 @@ export function programsOutsideResults(plan, lines) {
   return out;
 }
 
+// Pilot readiness MATCH-3: lower-relevance programs (tax help, employment,
+// anything outside the needs the person named, and records with no rules on
+// file or not yet verified) are kept but shown after the rest, behind a
+// "More helpful resources" disclosure. Presentation only: verdicts and the
+// matcher's order are untouched, and a need filter shows everything in it.
+export const isOtherResource = (m, lineId) => lineId === 'other' || m.rulesOnFile === false || m.verified === false;
+
+/** { main, others } in the matcher's order. lineOf: program_id -> need id. */
+export function splitByRelevance(matches, lineOf) {
+  const main = [];
+  const others = [];
+  for (const m of matches) (isOtherResource(m, lineOf.get(m.program.program_id) || 'other') ? others : main).push(m);
+  return { main, others };
+}
+
 /** Needs decided (chosen or skipped) out of all needs. */
 export function planProgress(lines, plan) {
   const decided = lines.filter((l) => choicesFor(plan, l.id).length || plan.skipped.has(l.id)).length;
