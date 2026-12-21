@@ -114,3 +114,19 @@ Deno.test('a resync drops listings the API no longer has', async () => {
     w.restore();
   }
 });
+
+Deno.test('accepts the env key, or a key Auth admin accepts, and nothing else', async () => {
+  const { isServiceKey } = await import('./index.ts');
+  Deno.env.set('SUPABASE_URL', 'https://db.test');
+  const real = globalThis.fetch;
+  globalThis.fetch = ((_: string, init: RequestInit) =>
+    Promise.resolve(new Response('[]', { status: (init.headers as Record<string, string>).apikey === 'other-form' ? 200 : 401 }))) as typeof fetch;
+  try {
+    assertEquals(await isServiceKey('env-key', 'env-key'), true);
+    assertEquals(await isServiceKey('other-form', 'env-key'), true);
+    assertEquals(await isServiceKey('anon', 'env-key'), false);
+    assertEquals(await isServiceKey('', 'env-key'), false);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
