@@ -119,8 +119,13 @@ with an **Available rentals** section: live listings from Range Lab's
 Housing Data API, fetched through the `housing-search` Supabase edge
 function (`supabase/functions/housing-search/`) so the private `rl_live_…`
 key never ships to the browser. The function holds `HOUSING_API_URL` and
-`HOUSING_API_KEY` as Supabase secrets and follows `{data, meta.total}`
-pagination to 500 rows; the deploy-functions workflow ships it (needs the
+`HOUSING_API_KEY` as Supabase secrets. The API has no county filter and
+~27,000 rows a state (20 a page, city names matched case-sensitively), so
+the frontend sends `cities=` (every `CITY_COUNTIES` city in the counties
+searched, `areaCities()`) and the function reads each city in full,
+retrying throttled pages (`meta.partial` if one never comes back); without
+cities it falls back to a 500-row statewide read. A town missing from
+`CITY_COUNTIES` is never searched, so add towns as they turn up; the deploy-functions workflow ships it (needs the
 `SUPABASE_ACCESS_TOKEN` repo secret). `web/housing.js` (no DOM, testable
 alone) normalizes and screens listings; the API has no county field, so
 `CITY_COUNTIES` in `web/config.js` maps cities to counties — unmapped

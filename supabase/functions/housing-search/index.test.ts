@@ -1,6 +1,7 @@
 // Run with: deno test --allow-env supabase/functions
 import { assertEquals } from 'jsr:@std/assert@1';
-import { handler, resetRateLimit } from './index.ts';
+import { handler, resetPageCache, resetRateLimit, setRetryBase } from './index.ts';
+setRetryBase(1);
 
 const KEY = 'sb_publishable_test';
 Deno.env.set('PUBLISHABLE_KEY', KEY);
@@ -11,6 +12,7 @@ const realFetch = globalThis.fetch;
 let upstreamCalls: string[] = [];
 function mockUpstream() {
   upstreamCalls = [];
+  resetPageCache();
   globalThis.fetch = ((input: string | URL | Request) => {
     upstreamCalls.push(String(input));
     return Promise.resolve(new Response(JSON.stringify({ data: [] }), { status: 200 }));
@@ -83,7 +85,7 @@ Deno.test('forwards valid narrowing params and drops malformed ones', async () =
 });
 
 Deno.test('reads every page up to 500 rows', async () => {
-  resetRateLimit();
+  resetRateLimit(); resetPageCache();
   upstreamCalls = [];
   globalThis.fetch = ((input: string | URL | Request) => {
     const url = String(input);
@@ -96,5 +98,76 @@ Deno.test('reads every page up to 500 rows', async () => {
   const body = await res.json();
   assertEquals(body.data.length, 500);
   assertEquals(upstreamCalls.length, 25);
+  globalThis.fetch = realFetch;
+});
+
+// A paged fake API: `sizes` gives each city's listing count; 20 rows a page.
+function pagedUpstream(sizes: Record<string, number>, fail: (url: string, n: number) => number | null = () => null) {
+  upstreamCalls = [];
+  resetPageCache();
+  const tries = new Map<string, number>();
+  globalThis.fetch = ((input: string | URL | Request) => {
+    const url = String(input);
+    upstreamCalls.push(url);
+    const n = (tries.get(url) ?? 0) + 1;
+    tries.set(url, n);
+    const status = fail(url, n);
+    if (status) return Promise.resolve(new Response('{"error":"slow down"}', { status }));
+    const params = new URL(url).searchParams;
+    const city = params.get('city') ?? '';
+    const offset = Number(params.get('offset') ?? 0);
+    const total = sizes[city] ?? 0;
+    const rows = Array.from({ length: Math.max(0, Math.min(20, total - offset)) }, (_, i) => ({ id: `${city}-${offset + i}`, city }));
+    return Promise.resolve(new Response(JSON.stringify({ data: rows, meta: { total, limit: 20, offset } })));
+  }) as typeof fetch;
+}
+
+Deno.test('reads every listing in each named city, not a statewide sample', async () => {
+  resetRateLimit();
+  pagedUpstream({ Medford: 371, Ashland: 151, 'Central Point': 50 });
+  const res = await handler(req('state=OR&county=Jackson&cities=' + encodeURIComponent('Medford,Ashland,Central Point,Prospect')));
+  const body = await res.json();
+  assertEquals(res.status, 200);
+  assertEquals(body.data.length, 572);
+  assertEquals(body.meta.total, 572);
+  assertEquals(body.meta.partial, false);
+  assertEquals(upstreamCalls.every((u) => u.startsWith('https://upstream.test/properties?state=OR&county=Jackson&city=')), true);
+  globalThis.fetch = realFetch;
+});
+
+Deno.test('drops malformed city names and merges duplicates', async () => {
+  resetRateLimit();
+  pagedUpstream({ Medford: 5 });
+  const res = await handler(req('state=OR&county=Jackson&cities=' + encodeURIComponent('Medford,Medford,x&limit=9,<b>')));
+  const body = await res.json();
+  assertEquals(body.data.length, 5);
+  assertEquals(upstreamCalls.length, 1);
+  globalThis.fetch = realFetch;
+});
+
+Deno.test('retries a page the API throttles instead of dropping it', async () => {
+  resetRateLimit();
+  pagedUpstream({ Medford: 60 }, (url, n) => (url.includes('offset=20') && n === 1 ? 429 : null));
+  const body = await (await handler(req('state=OR&county=Jackson&cities=Medford'))).json();
+  assertEquals(body.data.length, 60);
+  assertEquals(body.meta.partial, false);
+  globalThis.fetch = realFetch;
+});
+
+Deno.test('says so when a page never comes back', async () => {
+  resetRateLimit();
+  pagedUpstream({ Medford: 60 }, (url) => (url.includes('offset=40') ? 503 : null));
+  const body = await (await handler(req('state=OR&county=Jackson&cities=Medford'))).json();
+  assertEquals(body.data.length, 40);
+  assertEquals(body.meta.partial, true);
+  globalThis.fetch = realFetch;
+});
+
+Deno.test('passes the API error on when every city fails', async () => {
+  resetRateLimit();
+  pagedUpstream({}, () => 401);
+  const res = await handler(req('state=OR&county=Jackson&cities=Medford,Ashland'));
+  assertEquals(res.status, 401);
+  await res.body?.cancel();
   globalThis.fetch = realFetch;
 });
