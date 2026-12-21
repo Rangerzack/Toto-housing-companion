@@ -10,6 +10,15 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   workflow_dispatch:
+    inputs:
+      probe:
+        description: 'Instead of syncing, show the shape of a Range endpoint (resources or housing-resources)'
+        required: false
+        default: ''
+      probe_query:
+        description: 'Query for the probe, e.g. state=OR&county=Jackson&limit=2'
+        required: false
+        default: ''
 
 concurrency:
   group: sync-listings
@@ -20,18 +29,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
+      # The key comes from the Management API with curl rather than the
+      # Supabase CLI: setup-cli's "latest" lookup hits GitHub's anonymous
+      # rate limit when this runs every 15 minutes.
       - name: Run one sync batch
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROBE: ${{ inputs.probe }}
+          PROBE_QUERY: ${{ inputs.probe_query }}
         run: |
           set -euo pipefail
-          KEY=$(supabase projects api-keys --project-ref vhhcicawkhokncnhzboe -o json | jq -r '.[] | select(.name == "service_role") | .api_key')
+          KEY=$(curl -sS --fail-with-body \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/vhhcicawkhokncnhzboe/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role") | .api_key][0]')
           if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then echo "No service_role key returned"; exit 1; fi
           echo "::add-mask::$KEY"
+          if [ -n "${PROBE:-}" ]; then
+            curl -sS --max-time 60 -H "Authorization: Bearer $KEY" \
+              "https://vhhcicawkhokncnhzboe.supabase.co/functions/v1/housing-sync?probe=$PROBE&$PROBE_QUERY" | jq .
+            exit 0
+          fi
           curl -sS --fail-with-body --max-time 400 -X POST \
             -H "Authorization: Bearer $KEY" \
             https://vhhcicawkhokncnhzboe.supabase.co/functions/v1/housing-sync \
