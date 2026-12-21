@@ -332,7 +332,7 @@ Detailed workflows live in skills; this section is the standard.
   unhoused always stay, first) and orders the rest by impact; `screenAll()`'s
   `questions` (Ask Toto's ask_next, the results "sharpen" notice) come from
   `rankQuestions()`. Simulated over 270 MN/OR households: 7.2 boxes -> 5.0 (MN),
-  3.9 (OR). Orange County CA has no programs loaded yet.
+  3.9 (OR). Orange County CA programs have been loaded since 2026-12-19.
 - **Ranking quality** (2026-12-19): programs only for existing voucher
   holders (FSS, portability, voucher homeownership; `requiresExistingVoucher()`
   reads the rule text) are never "likely", say so, and sort after everything
@@ -355,4 +355,4 @@ JHCDC call about its 2025 table (issue #2); paste the 13 MN cell fixes into
 the MASTER sheet; tenure research for 6 OR programs; agency intake-script
 outreach; MN rental programs to come later by design. OR-SMI (FFY2026) expired
 2026-09-30, so Oregon SMI programs show income as "check" until FFY2027
-figures are loaded.
+figures are loaded: inventory and loading steps in `docs/oregon-smi-ffy2027.md`.
